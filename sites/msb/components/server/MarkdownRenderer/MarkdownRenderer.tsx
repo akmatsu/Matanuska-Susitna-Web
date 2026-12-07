@@ -3,7 +3,6 @@ import remarkGfm from 'remark-gfm';
 import remarkDirective from 'remark-directive';
 import { Process, Step, DocCollectionWrapper } from './components';
 import remarkDirectiveRehype from 'remark-directive-rehype';
-import { ActionButtonWrapper } from './components/PrimaryActionButton';
 import { InternalLink } from './components/InternalLink';
 import { visit } from 'unist-util-visit';
 import { MDIframe } from './components/MdIframe';
@@ -44,7 +43,6 @@ export function MarkdownRenderer(props: { children?: string | null }) {
     'process',
     'step',
     'doc-collection',
-    'primary-action-button',
     'internal-link',
     'iframe',
     'calloutBlock',
@@ -89,7 +87,6 @@ export function MarkdownRenderer(props: { children?: string | null }) {
           );
         },
         'doc-collection': DocCollectionWrapper,
-        'primary-action-button': ActionButtonWrapper,
         'internal-link': InternalLink,
         iframe: MDIframe,
         calloutblock: MdCallout,

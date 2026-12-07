@@ -147,6 +147,45 @@ export async function cmsGetUntyped(
     cache?: RequestCache;
   },
 ): Promise<unknown> {
+  return cmsFetch(path, { ...options, method: 'GET' });
+}
+
+/** API paths that support POST. */
+export type CmsPostPath = {
+  [P in keyof paths]: paths[P] extends { post: object } ? P : never;
+}[keyof paths];
+
+/** The JSON body a POST path takes. */
+export type CmsPostBody<P extends CmsPostPath> = paths[P]['post'] extends {
+  requestBody: { content: { 'application/json': infer B } };
+}
+  ? B
+  : never;
+
+/**
+ * Typed POST request to the CMS sites API, for endpoints that answer
+ * `204 No Content`. Never cached.
+ *
+ * Server-only: it sends the site's API key.
+ */
+export async function cmsPost<P extends CmsPostPath>(
+  path: P,
+  body: CmsPostBody<P>,
+): Promise<void> {
+  await cmsFetch(path, { method: 'POST', body, cache: 'no-store' });
+}
+
+async function cmsFetch(
+  path: string,
+  options: {
+    method: 'GET' | 'POST';
+    path?: Record<string, string>;
+    query?: Record<string, unknown>;
+    body?: unknown;
+    next?: CmsCacheConfig;
+    cache?: RequestCache;
+  },
+): Promise<unknown> {
   // Read the env at call time, not at import time, so a missing value
   // fails the request that needs it with a clear message.
   const baseUrl = requireEnv('CMS_API_URL').replace(/\/+$/, '');
@@ -155,12 +194,16 @@ export async function cmsGetUntyped(
   const filledPath = fillPathParams(path, options.path);
   const search = toSearchParams(options.query);
   const url = `${baseUrl}${filledPath}${search.size ? `?${search}` : ''}`;
+  const hasBody = options.body !== undefined;
 
   const res = await fetch(url, {
+    method: options.method,
     headers: {
       Accept: 'application/json',
       Authorization: `Bearer ${apiKey}`,
+      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
     },
+    ...(hasBody ? { body: JSON.stringify(options.body) } : {}),
     // The API never redirects. A redirect means CMS_API_URL points at the
     // wrong server (often a sign-in page), so fail instead of following it
     // and sending the API key along.
@@ -187,6 +230,8 @@ export async function cmsGetUntyped(
       path: filledPath,
     });
   }
+
+  if (res.status === 204) return null;
 
   const contentType = res.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) {

@@ -39,6 +39,9 @@ result.data.tags; // type error: not included
 - **`getService()`** / **`getTopic()`** / **`getOrgUnit()`** return `null` on a 404. Other non-2xx responses throw a `CmsApiError` with `status`, `path` and, for a 422, `errors`.
 - **`listServices()`** / **`listTopics()`** / **`listOrgUnits()`** return one page.
 - **`listAllServices()`** / **`listAllTopics()`** / **`listAllOrgUnits()`** walk every page.
+- **`listAlerts()`** returns every site-wide alert. Alert `body` is markdown.
+- **`listAllRedirects()`** returns every redirect. `to.target` is null when the target is missing or unpublished; don't redirect then.
+- **`recordPageView({ pageType, pageId })`** posts a page view. `pageType` is a Keystone list name (`PAGE_VIEW_TYPES`). Use `isValidPageView()` on anything that comes from a browser.
 - Org units are returned even when `showPage` is `false`. The site decides whether they get a page. Use `filter: { showPage: true }` for lists of pages.
 
 ## Draft previews

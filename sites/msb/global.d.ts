@@ -10,7 +10,6 @@ declare module 'react' {
       process: ComponentProps<typeof Process>;
       step: ComponentProps<typeof Step>;
       'doc-collection': { id: string };
-      'primary-action-button': { label: string };
       'internal-link': ComponentProps<typeof InternalLink>;
       calloutblock: ComponentProps<typeof MdCallout>;
       columns: React.HTMLAttributes<HTMLDivElement> & { count?: string };
