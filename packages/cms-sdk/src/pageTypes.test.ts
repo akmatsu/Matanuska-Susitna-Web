@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// `server-only` throws outside a React Server Components build.
+vi.mock('server-only', () => ({}));
+
+import * as sdk from './index';
+
+const fetchMock = vi.fn();
+
+function jsonResponse(body: unknown) {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+const emptyPage = {
+  data: [],
+  links: { first: null, last: null, prev: null, next: null },
+  meta: {
+    current_page: 1,
+    from: null,
+    last_page: 1,
+    links: [],
+    path: null,
+    per_page: 100,
+    to: null,
+    total: 0,
+  },
+};
+
+beforeEach(() => {
+  vi.stubEnv('CMS_API_URL', 'http://cms.test/api/sites/v1');
+  vi.stubEnv('CMS_API_KEY', 'test-key');
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  fetchMock.mockReset();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+/**
+ * Every page type built with `pageResource()`: its functions, the API path
+ * segment, and the draft path segment. This catches a typo in a path.
+ */
+const pageTypes = [
+  [sdk.getPark, sdk.getParkDraft, sdk.listParks, 'parks', 'park'],
+  [sdk.getTrail, sdk.getTrailDraft, sdk.listTrails, 'trails', 'trail'],
+  [
+    sdk.getFacility,
+    sdk.getFacilityDraft,
+    sdk.listFacilities,
+    'facilities',
+    'facility',
+  ],
+] as const;
+
+describe.each(pageTypes)(
+  'page type functions',
+  (get, getDraft, list, resource, draft) => {
+    it(`${resource}: gets by slug with tags`, async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ data: {} }));
+
+      await get('x');
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe(`http://cms.test/api/sites/v1/${resource}/x`);
+      expect(init.next.tags).toEqual([
+        'cms',
+        `cms:${resource}`,
+        `cms:${resource}:x`,
+      ]);
+    });
+
+    it(`${resource}: gets a draft without caching`, async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ data: {} }));
+
+      await getDraft({ id: '7', expires: 1, signature: 'sig' });
+
+      const [url, init] = fetchMock.mock.calls[0];
+      expect(url).toBe(
+        `http://cms.test/api/sites/v1/${draft}-drafts/7?expires=1&signature=sig`,
+      );
+      expect(init.cache).toBe('no-store');
+    });
+
+    it(`${resource}: lists with filters`, async () => {
+      fetchMock.mockResolvedValue(jsonResponse(emptyPage));
+
+      await list({ filter: { slug: ['a', 'b'] } });
+
+      expect(fetchMock.mock.calls[0][0]).toBe(
+        `http://cms.test/api/sites/v1/${resource}?filter%5Bslug%5D=a%2Cb`,
+      );
+    });
+  },
+);

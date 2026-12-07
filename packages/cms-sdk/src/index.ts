@@ -12,3 +12,6 @@ export * from './orgUnits';
 export * from './alerts';
 export * from './redirects';
 export * from './pageViews';
+export * from './parks';
+export * from './trails';
+export * from './facilities';

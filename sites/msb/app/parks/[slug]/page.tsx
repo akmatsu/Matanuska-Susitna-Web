@@ -1,89 +1,41 @@
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getPark } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  PageAddress,
-  PageHours,
-  PageListItems,
-} from '@/components/static/Page';
-import { gql } from '@msb/js-sdk/gql';
-import { BasePage } from '@/components/static/BasePage';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+import { PARK_INCLUDES } from './parkIncludes';
+import { ParkView } from './ParkView';
 
-const metaQuery = gql(`
-  query GetParkMeta($slug: String!) {
-    park(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('park', metaQuery, slug);
-};
-
-const getPark = gql(`
-  query GetPark(
-    $slug: String!
-    $now: DateTime!
-  ) {
-    park(where: { slug: $slug }) {
-      ...BasePageInfo
-      address {
-        ...AddressFields
-      }
-      hours {
-        ...HourList
-      }
-      trails {
-        ...PageList
-      }
-      facilities {
-        ...PageList
-      }
-    }
-  }
-`);
-
-export default async function Page(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-  const { data, error } = await getClientHandler({
-    query: getPark,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Parks come from the Laravel CMS REST API. Metadata and the page make
+ * the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadPark(slug: string) {
+  return getPark(slug, {
+    include: PARK_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching community data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadPark(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function ParkPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadPark(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  if (!data?.park) {
-    console.error('Park not found for slug:', slug);
-    return notFound();
-  }
-
-  const page = data.park;
-
-  return (
-    <BasePage
-      data={page}
-      pageContainerProps={{ className: 'relative' }}
-      rightSide={
-        <>
-          <PageAddress address={page.address} />
-          <PageHours hours={page.hours} />
-          <PageListItems items={page.trails} title="Trails" />
-          <PageListItems items={page.facilities} title="Facilities" />
-        </>
-      }
-    />
-  );
+  return <ParkView result={result} />;
 }

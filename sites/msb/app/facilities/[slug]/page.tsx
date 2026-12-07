@@ -1,85 +1,41 @@
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getFacility } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  PageAddress,
-  PageHours,
-  PageListItems,
-} from '@/components/static/Page';
-import { gql } from '@msb/js-sdk/gql';
-import { BasePage } from '@/components/static/BasePage';
-import { getClientHandler } from '@/utils/apollo/utils';
+import { FACILITY_INCLUDES } from './facilityIncludes';
+import { FacilityView } from './FacilityView';
 
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+type Props = { params: Promise<{ slug: string }> };
 
-const metaQuery = gql(`
-  query GetFacilityMeta($slug: String!) {
-    facility(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
-
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('facility', metaQuery, slug);
-};
-
-const getFacilityPage = gql(`
-  query GetFacility(
-    $slug: String!
-    $now: DateTime!
-  ) {
-    facility(where: { slug: $slug }) {
-      ...BasePageInfo
-      park {
-        ...PageList
-      }
-      address {
-        ...AddressFields
-      }
-      hours {
-        ...HourList
-      }
-    }
-  }
-`);
-
-export default async function Page(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-  const { data, error } = await getClientHandler({
-    query: getFacilityPage,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Facilitys come from the Laravel CMS REST API. Metadata and the page make
+ * the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadFacility(slug: string) {
+  return getFacility(slug, {
+    include: FACILITY_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching community data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadFacility(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function FacilityPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadFacility(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  const page = data?.facility;
-
-  if (!page) {
-    console.error('Facility not found for slug:', slug);
-    return notFound();
-  }
-
-  return (
-    <BasePage
-      data={page}
-      rightSide={
-        <>
-          <PageAddress address={page.address} />
-          <PageHours hours={page.hours} />
-          {page.park && <PageListItems items={[page.park]} title="Parks" />}
-        </>
-      }
-    />
-  );
+  return <FacilityView result={result} />;
 }
