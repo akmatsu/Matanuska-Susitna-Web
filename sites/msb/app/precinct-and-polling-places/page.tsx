@@ -1,78 +1,34 @@
-import { BasePage } from '@/components/static/BasePage';
-import { PageListItems } from '@/components/static/Page';
-import { PageFacilities } from '@/components/static/Page/PageFacilities/PageFacilities';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getTopic } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
-import { PollingPlaces } from '@matsugov/ui/PollingPlaces';
-import { ProseWrapper } from '@/components/static/ProseWrapper';
+import { TOPIC_INCLUDES } from '../[slug]/topicIncludes';
+import { PRECINCT_TOPIC_SLUG, PrecinctView } from './PrecinctView';
 
-const metaQuery = gql(`
-  query GetPrecinctMeta {
-    topic(where: { slug: "precinct-and-polling-places" }) {
-      title
-      description
-    }
-  }
-`);
-
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('topic', metaQuery, slug);
-};
-
-const query = gql(`
-  query GetPrecinct($now: DateTime!) {
-    topic(where: { slug: "precinct-and-polling-places" }) {
-      ...BasePageInfo 
-      boards {
-        ...PageList
-      }
-      trails {
-        ...PageList
-      }
-      parks {
-        ...PageList
-      }
-      facilities(orderBy:  {
-         title: asc
-      }) {
-        ...FacilitiesList
-      }            
-    }
-  }
-`);
-
-export default async function page() {
-  const { data } = await getClientHandler({
-    query,
-    variables: {
-      now: new Date().toISOString(),
-    },
+/** Metadata and the page make the same request; Next memoizes it. */
+function loadTopic() {
+  return getTopic(PRECINCT_TOPIC_SLUG, {
+    include: TOPIC_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  const topic = data?.topic;
+export async function generateMetadata(): Promise<Metadata> {
+  const result = await loadTopic();
+  if (!result) return {};
 
-  if (!topic) return notFound();
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
 
-  return (
-    <BasePage
-      data={topic}
-      rightSide={
-        <>
-          <PageFacilities facilities={topic.facilities} />
-          <PageListItems items={topic.trails} title="Trails" />
-          <PageListItems items={topic.parks} title="Parks" />
-        </>
-      }
-    >
-      <PageListItems items={topic.boards} title="Boards" />
-      <ProseWrapper>
-        <PollingPlaces />
-      </ProseWrapper>
-    </BasePage>
-  );
+export default async function PrecinctPage() {
+  const result = await loadTopic();
+
+  if (!result) {
+    return notFound();
+  }
+
+  return <PrecinctView result={result} />;
 }
