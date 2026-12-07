@@ -1,15 +1,5 @@
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { PageSection } from '../PageSection';
 import { FacilityCard, type FacilityCardData } from './PageFacilityCard';
-
-const facilitiesListFragment = gql(`
-  fragment FacilitiesList on Facility {
-    id
-    title
-    slug
-    description
-  }
-`);
 
 export type FacilityListData = FacilityCardData & { id: string };
 
@@ -31,13 +21,4 @@ export function PageFacilitiesView({
       </ul>
     </PageSection>
   );
-}
-
-/** For Keystone GraphQL pages. Maps the `FacilitiesList` fragment to the view. */
-export function PageFacilities(props: {
-  title?: string;
-  facilities?: FragmentType<typeof facilitiesListFragment>[] | null;
-}) {
-  const facilities = getFragmentData(facilitiesListFragment, props.facilities);
-  return <PageFacilitiesView title={props.title} facilities={facilities} />;
 }
