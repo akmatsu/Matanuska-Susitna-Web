@@ -85,6 +85,8 @@ const pageTypes: PageTypeRow[] = [
     'public-notices',
     'public-notice',
   ],
+  [sdk.getPlan, sdk.getPlanDraft, sdk.listPlans, 'plans', 'plan'],
+  [sdk.getPolicy, sdk.getPolicyDraft, sdk.listPolicies, 'policies', 'policy'],
 ];
 
 describe.each(pageTypes)(

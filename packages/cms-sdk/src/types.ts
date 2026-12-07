@@ -62,3 +62,7 @@ export type AssemblyDistrict = WithTipTap<Schemas['AssemblyDistrictResource']>;
 /** An image. Use `description` as the alt text. */
 export type CmsImage = Schemas['ImageResource'];
 export type PublicNotice = WithTipTap<Schemas['PublicNoticeResource']>;
+export type Plan = WithTipTap<Schemas['PlanResource']>;
+export type Policy = WithTipTap<Schemas['PolicyResource']>;
+/** A plan document with its label, e.g. the current adopted plan. */
+export type PlanDocument = Schemas['PlanDocumentResource'];

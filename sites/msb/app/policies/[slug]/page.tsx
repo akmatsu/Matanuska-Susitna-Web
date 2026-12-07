@@ -1,56 +1,41 @@
-import { BasePage } from '@/components/static/BasePage';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getPolicy } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { POLICY_INCLUDES } from './policyIncludes';
+import { PolicyView } from './PolicyView';
 
-const metaQuery = gql(`
-    query GetPolicyMeta($slug: String!) {
-        policy(where: { slug: $slug }) {
-            title
-            description
-        }
-    }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('policy', metaQuery, slug);
-};
-
-const PolicyQuery = gql(`
-    query GetPolicy($slug: String!, $now: DateTime!) {
-        policy(where: { slug: $slug }) {
-          ...BasePageInfo
-        }
-    }
-  `);
-
-export default async function PolicyPage(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-
-  const { data, error } = await getClientHandler({
-    query: PolicyQuery,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Policy pages come from the Laravel CMS REST API. Metadata and the page
+ * make the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadPolicy(slug: string) {
+  return getPolicy(slug, {
+    include: POLICY_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching policy page data:', error);
-    throw error;
-  }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadPolicy(slug);
+  if (!result) return {};
 
-  if (!data?.policy) {
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function PolicyPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadPolicy(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  const page = data.policy;
-
-  return <BasePage data={page} />;
+  return <PolicyView result={result} />;
 }
