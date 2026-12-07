@@ -1,31 +1,24 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
+import { RichContent } from '@/components/server/RichContent';
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const ElectionPageHeaderFragment = gql(`
-  fragment ElectionPageHeader on ElectionsPage {
-    howElectionsWork
-    title
-    description
-  }`);
+import type { ElectionsPageData, RichTextContext } from '../electionIncludes';
 
 export function ElectionPageHeader(props: {
-  data?: FragmentType<typeof ElectionPageHeaderFragment> | null;
+  page: ElectionsPageData;
+  context: RichTextContext;
 }) {
-  const data = getFragmentData(ElectionPageHeaderFragment, props.data);
-  if (!data) return null;
+  const { page } = props;
 
   return (
     <PageSection>
       <ProseWrapper>
-        <h1>{data.title}</h1>
+        <h1>{page.title}</h1>
         <p className="mb-0 italic">
           Ensuring fair, transparent, and accessible elections for all Borough
           residents
         </p>
 
-        <MarkdownRenderer>{data.howElectionsWork}</MarkdownRenderer>
+        <RichContent doc={page.howElectionsWorkContent} {...props.context} />
       </ProseWrapper>
     </PageSection>
   );

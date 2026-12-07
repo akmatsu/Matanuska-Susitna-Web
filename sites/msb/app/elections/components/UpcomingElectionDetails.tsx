@@ -1,41 +1,19 @@
 import { DateTime } from '@/components/client/DateTime';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { PageSection } from '@/components/static/Page';
-
-const UpcomingElectionDetailsFragment = gql(`
-  fragment UpcomingElectionDetails on Election {
-    electionDate
-    candidateFilingStartDate
-    candidateFilingDeadline
-    earlyVotingStartDate
-    absenteeApplicationDeadline
-    voterRegistrationDeadline
-  }
-`);
-
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
+import type { CurrentElection } from '../electionIncludes';
 
 export function UpcomingElectionDetails(props: {
-  data?: FragmentType<typeof UpcomingElectionDetailsFragment> | null;
+  election?: CurrentElection | null;
 }) {
-  const data = getFragmentData(UpcomingElectionDetailsFragment, props.data);
+  const data = props.election;
   if (!data) return null;
 
   const tableValues = [
     {
       label: 'Election Date',
       value: data.electionDate ? (
-        <DateTime date={normalizeDate(data.electionDate)} formatStr="PPP" />
+        <DateTime date={data.electionDate} formatStr="PPP" />
       ) : (
         'TBD'
       ),
@@ -45,15 +23,8 @@ export function UpcomingElectionDetails(props: {
       value:
         data.candidateFilingStartDate && data.candidateFilingDeadline ? (
           <>
-            <DateTime
-              date={normalizeDate(data.candidateFilingStartDate)}
-              formatStr="PPPp"
-            />{' '}
-            -{' '}
-            <DateTime
-              date={normalizeDate(data.candidateFilingDeadline)}
-              formatStr="PPPp"
-            />
+            <DateTime date={data.candidateFilingStartDate} formatStr="PPPp" /> -{' '}
+            <DateTime date={data.candidateFilingDeadline} formatStr="PPPp" />
           </>
         ) : (
           'TBD'
@@ -62,10 +33,7 @@ export function UpcomingElectionDetails(props: {
     {
       label: 'Early/Absentee Voting Begins',
       value: data.earlyVotingStartDate ? (
-        <DateTime
-          date={normalizeDate(data.earlyVotingStartDate)}
-          formatStr="PPP"
-        />
+        <DateTime date={data.earlyVotingStartDate} formatStr="PPP" />
       ) : (
         'TBD'
       ),
@@ -73,10 +41,7 @@ export function UpcomingElectionDetails(props: {
     {
       label: 'Absentee Application Deadline',
       value: data.absenteeApplicationDeadline ? (
-        <DateTime
-          date={normalizeDate(data.absenteeApplicationDeadline)}
-          formatStr="PPP"
-        />
+        <DateTime date={data.absenteeApplicationDeadline} formatStr="PPP" />
       ) : (
         'TBD'
       ),
@@ -84,10 +49,7 @@ export function UpcomingElectionDetails(props: {
     {
       label: 'Voter Registration Deadline',
       value: data.voterRegistrationDeadline ? (
-        <DateTime
-          date={normalizeDate(data.voterRegistrationDeadline)}
-          formatStr="PPP"
-        />
+        <DateTime date={data.voterRegistrationDeadline} formatStr="PPP" />
       ) : (
         'TBD'
       ),

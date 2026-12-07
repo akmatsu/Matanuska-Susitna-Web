@@ -2,92 +2,32 @@ import { DateTime } from '@/components/client/DateTime';
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
 import { DataTable } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { format, subDays } from 'date-fns';
 import v from 'voca';
-
-const GetEarlyVotingLocations = gql(`
-  fragment GetEarlyVotingLocations on Query {
-    electionsPage {
-      hideEarlyVotingLocations
-      earlyVotingLocations(orderBy:  {
-         order: asc
-      }) {
-        order
-        title
-        address {
-          lineOne
-          lineTwo
-          city
-          state
-          zip
-        }
-        hours {
-          id
-          day
-          open
-          close
-        }
-      }
-    }
-
-    elections(take: 1, orderBy: { electionDate: desc}) {
-      earlyVotingStartDate
-      electionDate
-      absenteeVotingApplication {
-        ...DocumentLink
-      }
-      absenteeApplicationDeadline
-    }
-  }
-`);
-
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
+import type { CurrentElection, ElectionsPageData } from '../electionIncludes';
 
 export function EarlyVotingLocations(props: {
-  data?: FragmentType<typeof GetEarlyVotingLocations>;
+  page: ElectionsPageData;
+  election?: CurrentElection | null;
 }) {
-  const data = getFragmentData(GetEarlyVotingLocations, props.data);
-  const page = data?.electionsPage;
-  const currentElection = data?.elections?.[0];
-  if (page?.hideEarlyVotingLocations || !page?.earlyVotingLocations?.length)
+  const { page, election: currentElection } = props;
+  if (page.hideEarlyVotingLocations || !page.earlyVotingLocations.length)
     return null;
+
+  const votingStart = currentElection?.earlyVotingStartDate;
+  // Early voting runs through the day before the election.
+  const votingEnd = currentElection?.electionDate
+    ? subDays(new Date(currentElection.electionDate), 1)
+    : undefined;
 
   return (
     <PageSection title="Early Voting Locations" headerSize="lg">
       <ProseWrapper>
         <p>
           Early/Absentee In-Person voting will begin on{' '}
-          <DateTime
-            date={normalizeDate(currentElection?.earlyVotingStartDate)}
-            formatStr="PPP"
-          />
-          , and continue through{' '}
-          <DateTime
-            date={
-              currentElection?.electionDate
-                ? (() => {
-                    const normalized = normalizeDate(
-                      currentElection.electionDate,
-                    );
-                    return normalized
-                      ? subDays(new Date(normalized), 1)
-                      : undefined;
-                  })()
-                : undefined
-            }
-            formatStr="PPP"
-          />
-          , at the following locations and times:
+          <DateTime date={votingStart} formatStr="PPP" />, and continue through{' '}
+          <DateTime date={votingEnd} formatStr="PPP" />, at the following
+          locations and times:
         </p>
         <DataTable
           data={page.earlyVotingLocations}
@@ -120,33 +60,12 @@ export function EarlyVotingLocations(props: {
                         <span className="font-semibold">
                           {hour.day === 'weekdays'
                             ? 'Monday - Friday'
-                            : v.titleCase(hour.day || '')}
+                            : v.titleCase(hour.day)}
                           :
                         </span>{' '}
                         <span>
-                          {hour.open && (
-                            <span>
-                              {format(
-                                new Date().setHours(
-                                  +hour.open.split(':')[0],
-                                  +hour.open.split(':')[1],
-                                ),
-                                'h:mm a',
-                              )}
-                            </span>
-                          )}{' '}
-                          -{' '}
-                          {hour.close && (
-                            <span>
-                              {format(
-                                new Date().setHours(
-                                  +hour.close.split(':')[0],
-                                  +hour.close.split(':')[1],
-                                ),
-                                'h:mm a',
-                              )}
-                            </span>
-                          )}
+                          <span>{formatTime(hour.open)}</span> -{' '}
+                          <span>{formatTime(hour.close)}</span>
                         </span>
                       </div>
                     ))}
@@ -167,23 +86,8 @@ export function EarlyVotingLocations(props: {
                 ) : (
                   <>
                     <span className="font-semibold">
-                      {(() => {
-                        const startDate = normalizeDate(
-                          currentElection?.earlyVotingStartDate,
-                        );
-                        return startDate
-                          ? format(startDate, 'MMM d, yyyy')
-                          : '';
-                      })()}{' '}
-                      -{' '}
-                      {(() => {
-                        const endDate = normalizeDate(
-                          currentElection?.electionDate,
-                        );
-                        return endDate
-                          ? format(subDays(new Date(endDate), 1), 'MMM d, yyyy')
-                          : '';
-                      })()}
+                      {votingStart ? format(votingStart, 'MMM d, yyyy') : ''} -{' '}
+                      {votingEnd ? format(votingEnd, 'MMM d, yyyy') : ''}
                     </span>
                     : <span>Normal business hours</span>
                   </>
@@ -207,4 +111,10 @@ export function EarlyVotingLocations(props: {
       </ProseWrapper>
     </PageSection>
   );
+}
+
+/** Formats a 24-hour time like "17:00" as "5:00 PM". */
+function formatTime(time: string) {
+  const [hours, minutes] = time.split(':');
+  return format(new Date().setHours(+hours, +minutes), 'h:mm a');
 }

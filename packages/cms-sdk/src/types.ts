@@ -47,7 +47,12 @@ export type Alert = Schemas['AlertResource'];
 export type Redirect = Schemas['RedirectResource'];
 
 /** Rich text pages share this: `content` is typed with the TipTap node union. */
-type WithTipTap<T> = Omit<T, 'content'> & { content: TipTapDoc | null };
+type WithTipTap<T> = WithTipTapFields<T, 'content' & keyof T>;
+
+/** Types the named rich text fields with the TipTap node union. */
+type WithTipTapFields<T, K extends keyof T> = Omit<T, K> & {
+  [P in K]: TipTapDoc | null;
+};
 
 export type Park = WithTipTap<Schemas['ParkResource']>;
 export type Trail = WithTipTap<Schemas['TrailResource']>;
@@ -70,3 +75,33 @@ export type PlanDocument = Schemas['PlanDocumentResource'];
 export type Board = WithTipTap<Schemas['BoardResource']>;
 /** The Boards & Commissions page. */
 export type BoardPage = WithTipTap<Schemas['BoardPageResource']>;
+
+/** A ballot proposition. `description` is markdown; `descriptionContent` is the same text as TipTap. */
+export type Proposition = WithTipTapFields<
+  Schemas['PropositionResource'],
+  'descriptionContent'
+>;
+/** An election's results. `isOfficial` is false while they are unofficial. */
+export type ElectionResult = Schemas['ElectionResultResource'];
+/**
+ * An election. Each rich text field has a markdown twin (`voterInfoBody`
+ * for `voterInfoContent`, and so on). Render the TipTap one.
+ */
+export type Election = Omit<
+  WithTipTapFields<
+    Schemas['ElectionResource'],
+    | 'content'
+    | 'voterInfoContent'
+    | 'absenteeVotingContent'
+    | 'candidateContent'
+    | 'officesToBeFilledContent'
+    | 'electionOfficialContent'
+  >,
+  'propositions'
+> & { propositions?: Proposition[] };
+/** The Elections page. Its rich text fields have markdown twins too. */
+export type ElectionsPage = WithTipTapFields<
+  Schemas['ElectionsPageResource'],
+  'howElectionsWorkContent' | 'pollingPlaceContent'
+>;
+export type EarlyVotingLocation = Schemas['EarlyVotingLocationResource'];

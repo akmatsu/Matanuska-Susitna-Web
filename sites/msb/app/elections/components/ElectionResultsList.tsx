@@ -1,54 +1,36 @@
-import { DocumentLink } from '@/components/static/DocumentLink';
+import { DocumentLinkView } from '@/components/static/DocumentLink';
 import { DataTable } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { Election, ElectionResult } from '@msb/cms-sdk';
 
-const ElectionResultsListFragment = gql(`
-  fragment ElectionResultsList on Election {
-    title
-    electionDate
-    result {
-      document {
-        title
-        ...DocumentLink
-      }
-      isOfficial
-    }
-  }
-`);
+/** One row of the results table. */
+export type ElectionResultRow = Pick<
+  Election,
+  'id' | 'title' | 'electionDate'
+> & { result: ElectionResult | null };
 
 export function ElectionResultsList(props: {
-  data?: FragmentType<typeof ElectionResultsListFragment>[] | null;
+  elections?: ElectionResultRow[] | null;
 }) {
-  const data = getFragmentData(ElectionResultsListFragment, props.data);
-
-  if (!data) {
-    return null;
-  }
+  if (!props.elections) return null;
 
   return (
     <div className="not-prose mt-4">
       <DataTable
-        data={data}
+        data={props.elections}
         columns={[
           {
             key: 'title',
             label: 'Election',
-            cell: (value, row) => {
-              const title = row.title ? String(row.title) : '';
-              const electionDate = row.electionDate
-                ? String(row.electionDate)
-                : '';
-              const docTitle = row.result?.document?.title
-                ? String(row.result.document.title)
-                : '';
-              return title || electionDate || docTitle || '';
-            },
+            cell: (_, row) =>
+              row.title || row.electionDate || row.result?.document?.title,
           },
           {
             key: 'result',
             label: 'Results',
-            cell: (value, row) => (
-              <DocumentLink data={row.result?.document}>View</DocumentLink>
+            cell: (_, row) => (
+              <DocumentLinkView document={row.result?.document}>
+                View
+              </DocumentLinkView>
             ),
           },
         ]}

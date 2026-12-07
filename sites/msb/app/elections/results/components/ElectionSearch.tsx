@@ -1,67 +1,48 @@
 'use client';
-import { gql } from '@msb/js-sdk/gql';
-import { ElectionResultsList } from '../../components/ElectionResultsList';
-import { useSuspenseQuery } from '@msb/js-sdk/apollo';
-import { useState } from 'react';
 import { TextField } from '@matsugov/ui/TextField';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState, useTransition } from 'react';
 
-const getResults = gql(`
-  query GetResults($search: String) {
-    elections(
-      orderBy:  {
-         electionDate: desc
-      }
-      where: {
-        AND: [
-          {
-            OR: [
-              { title: { contains: $search, mode: insensitive } },
-              { result: { document: { title: { contains: $search, mode: insensitive } } } },
-              { result: { document: { description: { contains: $search, mode: insensitive } } } }
-            ]
-          },
-          {
-            result:  {
-               document: {
-                  title: {
-                    contains: ""
-                  }
-               }
-            }
-          }
-        ]
-    }) {
-      id
-      ...ElectionResultsList
-    }
-  }
-`);
+/**
+ * The search box for election results. It only puts the text in the URL
+ * (`?q=`). The page reads it on the server and asks the CMS, because the
+ * CMS API can't be called from the browser.
+ */
+export function ElectionSearch(props: { defaultValue?: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [search, setSearch] = useState(props.defaultValue ?? '');
+  const [isPending, startTransition] = useTransition();
+  const applied = useRef(props.defaultValue ?? '');
 
-export function ElectionSearch() {
-  const [search, setSearch] = useState('');
-  const { data, error } = useSuspenseQuery(getResults, {
-    variables: {
-      search,
-    },
-  });
+  useEffect(() => {
+    const value = search.trim();
+    if (value === applied.current) return;
 
-  if (error) {
-    console.error('Error fetching election results:', error);
-    return;
-  }
-  const results = data?.elections;
+    // Wait until typing pauses, so each key press isn't a request.
+    const timeout = setTimeout(() => {
+      applied.current = value;
+      const query = value ? `?${new URLSearchParams({ q: value })}` : '';
+      startTransition(() => {
+        router.replace(`${pathname}${query}`, { scroll: false });
+      });
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [search, pathname, router]);
 
   return (
-    <>
-      <div className="w-full mt-4">
-        <TextField
-          id="search-election-results"
-          placeholder="Search..."
-          className="w-full"
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-      <ElectionResultsList data={results} />
-    </>
+    <div className="mt-4 w-full">
+      <TextField
+        id="search-election-results"
+        label="Search election results"
+        showLabel={false}
+        placeholder="Search..."
+        className="w-full"
+        value={search}
+        loading={isPending}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+    </div>
   );
 }

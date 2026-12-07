@@ -7,7 +7,7 @@ export function DateTime({
   fallback = 'TBD',
   className,
 }: {
-  date?: Date | number | string;
+  date?: Date | number | string | null;
   formatStr?: string;
   fallback?: string;
   className?: string;

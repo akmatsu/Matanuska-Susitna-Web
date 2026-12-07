@@ -1,52 +1,23 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
-import { DocumentLinkButton } from '@/components/static/DocumentLink';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
+import { DocumentLinkButtonView } from '@/components/static/DocumentLink';
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const GetAbsenteeVotingInfo = gql(`
-  fragment GetAbsenteeVotingInfo on Query {
-    electionsPage {
-      stateElectionContact {
-        phone
-        name
-        ...ContactFields
-      }
-      boroughElectionContact {
-        phone
-        name
-        ...ContactFields
-      }
-    }
-
-    elections(take: 1, orderBy: { electionDate: desc}) {
-      earlyVotingStartDate
-      electionDate
-      absenteeVotingApplication {
-        ...DocumentLink
-      }
-      absenteeVotingBody
-      absenteeApplicationDeadline
-    }
-  }
-`);
+import type { CurrentElection, RichTextContext } from '../electionIncludes';
 
 export function AbsenteeVotingInfo(props: {
-  data?: FragmentType<typeof GetAbsenteeVotingInfo> | null;
+  election?: CurrentElection | null;
+  context?: RichTextContext;
 }) {
-  const data = getFragmentData(GetAbsenteeVotingInfo, props?.data);
-
-  const page = data?.electionsPage;
-  const currentElection = data?.elections?.[0];
-  if (!page) return null;
+  const election = props.election;
 
   return (
     <PageSection title="Early/Absentee Voting Information" headerSize="lg">
       <ProseWrapper>
-        {currentElection?.absenteeVotingBody ? (
-          <MarkdownRenderer>
-            {currentElection?.absenteeVotingBody}
-          </MarkdownRenderer>
+        {hasRichContent(election?.absenteeVotingContent) ? (
+          <RichContent
+            doc={election.absenteeVotingContent}
+            {...props.context}
+          />
         ) : (
           <>
             <p>
@@ -54,8 +25,8 @@ export function AbsenteeVotingInfo(props: {
               mailed to them by submitting an Absentee By-Mail Ballot
               Application not later than seven days prior to Election Day.
             </p>
-            <DocumentLinkButton
-              data={currentElection?.absenteeVotingApplication}
+            <DocumentLinkButtonView
+              document={election?.absenteeVotingApplication}
               color="primary"
               className="not-prose"
             />

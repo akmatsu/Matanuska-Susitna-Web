@@ -1,39 +1,24 @@
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
 import { EmailLink, PhoneLink } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { Contact } from '@msb/cms-sdk';
 
-const ElectionContactFragment = gql(`
-  fragment ElectionContact on ElectionsPage {
-    boroughElectionContact {
-      name
-      phone
-      email
-    }
-  }
-`);
+export function ElectionPageContact(props: { contact?: Contact | null }) {
+  const contact = props.contact;
 
-export function ElectionPageContact(props: {
-  data?: FragmentType<typeof ElectionContactFragment> | null;
-}) {
-  const data = getFragmentData(ElectionContactFragment, props.data);
   return (
     <PageSection title="Contact Us" headerSize="lg">
       <ProseWrapper>
-        <p>
-          If you have any questions, please contact the{' '}
-          {data?.boroughElectionContact?.name} at:
-        </p>
+        <p>If you have any questions, please contact the {contact?.name} at:</p>
         <ul>
-          {data?.boroughElectionContact?.email && (
+          {contact?.email && (
             <li>
-              Email: <EmailLink email={data.boroughElectionContact.email} />
+              Email: <EmailLink email={contact.email} />
             </li>
           )}
-          {data?.boroughElectionContact?.phone && (
+          {contact?.phone && (
             <li>
-              Phone:{' '}
-              <PhoneLink phoneNumber={data.boroughElectionContact.phone} />
+              Phone: <PhoneLink phoneNumber={contact.phone} />
             </li>
           )}
         </ul>

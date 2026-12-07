@@ -88,6 +88,13 @@ const pageTypes: PageTypeRow[] = [
   [sdk.getPlan, sdk.getPlanDraft, sdk.listPlans, 'plans', 'plan'],
   [sdk.getPolicy, sdk.getPolicyDraft, sdk.listPolicies, 'policies', 'policy'],
   [sdk.getBoard, sdk.getBoardDraft, sdk.listBoards, 'boards', 'board'],
+  [
+    sdk.getElection,
+    sdk.getElectionDraft,
+    sdk.listElections,
+    'elections',
+    'election',
+  ],
 ];
 
 describe.each(pageTypes)(
@@ -142,5 +149,34 @@ describe('getBoardPage', () => {
       'http://cms.test/api/sites/v1/board-page?include=applicationForm',
     );
     expect(init.next.tags).toEqual(['cms', 'cms:board-page']);
+  });
+});
+
+describe('getElectionsPage', () => {
+  it('gets the single page with its tag', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: {} }));
+
+    await sdk.getElectionsPage({ include: ['earlyVotingLocations'] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      'http://cms.test/api/sites/v1/elections-page?include=earlyVotingLocations',
+    );
+    expect(init.next.tags).toEqual(['cms', 'cms:elections-page']);
+  });
+});
+
+describe('listElections', () => {
+  it('sends boolean and search filters', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(emptyPage));
+
+    await sdk.listElections({
+      filter: { hasResult: true, search: 'a, b' },
+      sort: '-electionDate',
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://cms.test/api/sites/v1/elections?sort=-electionDate&filter%5BhasResult%5D=true&filter%5Bsearch%5D=a%2C+b',
+    );
   });
 });
