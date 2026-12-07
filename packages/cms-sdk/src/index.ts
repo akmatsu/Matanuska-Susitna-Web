@@ -23,3 +23,5 @@ export * from './policies';
 
 export * from './boards';
 export * from './boardPage';
+export * from './elections';
+export * from './electionsPage';

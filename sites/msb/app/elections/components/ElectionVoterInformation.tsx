@@ -1,41 +1,22 @@
-import { gql } from '../../../../../packages/sdk/src/graphql/gql';
-import { FragmentType, getFragmentData } from '@msb/js-sdk/gql';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
 import { Link } from '@/components/static/Link';
 import { PhoneLink } from '@/components/static/PhoneLink';
 import { DateTime } from '@/components/client/DateTime';
 import { PageSection } from '@/components/static/Page';
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
-
-const ElectionVoterInformationFragment = gql(`
-  fragment ElectionVoterInformation on Election {    
-    voterRegistrationDeadline
-    electionDate
-    voterInfoBody
-  }
-`);
-
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
+import type { CurrentElection, RichTextContext } from '../electionIncludes';
 
 export function ElectionVoterInformation(props: {
-  data?: FragmentType<typeof ElectionVoterInformationFragment> | null;
+  election?: CurrentElection | null;
+  context?: RichTextContext;
 }) {
-  const data = getFragmentData(ElectionVoterInformationFragment, props.data);
+  const data = props.election;
 
   return (
     <PageSection title="Voter Information and Resources" headerSize="lg">
       <ProseWrapper>
-        {data?.voterInfoBody ? (
-          <MarkdownRenderer>{data.voterInfoBody}</MarkdownRenderer>
+        {hasRichContent(data?.voterInfoContent) ? (
+          <RichContent doc={data.voterInfoContent} {...props.context} />
         ) : (
           <>
             <p>
@@ -49,13 +30,10 @@ export function ElectionVoterInformation(props: {
             {data?.electionDate && data?.voterRegistrationDeadline && (
               <p className="font-bold">
                 The deadline to qualify to vote in the{' '}
+                <DateTime date={data.electionDate} formatStr="yyyy" /> Election
+                is{' '}
                 <DateTime
-                  date={normalizeDate(data.electionDate)}
-                  formatStr="yyyy"
-                />{' '}
-                Election is{' '}
-                <DateTime
-                  date={normalizeDate(data.voterRegistrationDeadline)}
+                  date={data.voterRegistrationDeadline}
                   formatStr="PPP"
                 />
                 .

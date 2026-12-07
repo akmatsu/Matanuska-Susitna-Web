@@ -1,23 +1,12 @@
-import { DocumentLinkButton } from '@/components/static/DocumentLink';
+import { DocumentLinkButtonView } from '@/components/static/DocumentLink';
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const GetData = gql(`
-  fragment GetInitiativeAndReferendumProcess on Query {
-    electionsPage {
-      referendumProcessDocument {
-        ...DocumentLink
-      }
-    }
-  }
-`);
+import type { CmsDocument } from '@msb/cms-sdk';
 
 export function InitiativeAndReferendumProcess(props: {
-  data: FragmentType<typeof GetData>;
+  document?: CmsDocument | null;
 }) {
-  const data = getFragmentData(GetData, props.data);
-  if (!data?.electionsPage?.referendumProcessDocument) return null;
+  if (!props.document) return null;
 
   return (
     <PageSection title="Initiative/Referendum Process" headerSize="lg">
@@ -30,8 +19,8 @@ export function InitiativeAndReferendumProcess(props: {
             </p>
           </div>
           <div className="md:col-span-2 md:block">
-            <DocumentLinkButton
-              data={data.electionsPage.referendumProcessDocument}
+            <DocumentLinkButtonView
+              document={props.document}
               className="not-prose md:w-full"
               color="primary"
             />

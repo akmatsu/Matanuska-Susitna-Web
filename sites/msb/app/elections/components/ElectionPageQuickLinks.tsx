@@ -1,148 +1,73 @@
-import { DocumentLinkButton } from '@/components/static/DocumentLink';
+import { DocumentLinkButtonView } from '@/components/static/DocumentLink';
 import { LinkButton } from '@/components/static/LinkButton';
-import { ExternalActionButton } from '@/components/static/Page/ExternalActionButtont';
+import { ExternalLinkButton } from '@/components/static/Page/ExternalActionButtont';
 import { PageSection } from '@/components/static/Page/PageSection';
 import { DropdownButton } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { ExternalLink } from '@msb/cms-sdk';
 import { Fragment } from 'react';
-
-const ElectionPageQuickLinksFragment = gql(`
-  fragment ElectionPageQuickLinks on Election {
-    candidates {
-      ...DocumentLink
-    }
-    documents {
-      id
-      title
-      file {
-        url
-      }
-      ...DocumentLink
-    }
-
-    absenteeVotingApplication {
-      ...DocumentLink
-    }
-    
-    result {
-      document {
-        ...DocumentLink
-      }
-    }
-
-    electionBrochure {
-      id
-      title
-      file {
-        url
-      }
-      ...DocumentLink
-    }
-
-    electionBallots {
-      id
-      title
-      file {
-        url
-      }
-      ...DocumentLink
-    }
-
-    propositionsCount
-  }
-`);
-
-const ElectionsPageQuickLinksOfficalFragment = gql(`
-  fragment ElectionOfficialApp on ElectionsPage {
-    electionOfficialApplicationUrl {
-      ...ExternalActionButton
-    }
-  }
-`);
+import type { CurrentElection } from '../electionIncludes';
 
 export function ElectionPageQuickLinks(props: {
-  data?: FragmentType<typeof ElectionPageQuickLinksFragment> | null;
-  electionOfficialData?: FragmentType<
-    typeof ElectionsPageQuickLinksOfficalFragment
-  > | null;
+  election?: CurrentElection | null;
+  electionOfficialApplicationUrl?: ExternalLink | null;
 }) {
-  const data = getFragmentData(ElectionPageQuickLinksFragment, props.data);
-  const electionOfficialData = getFragmentData(
-    ElectionsPageQuickLinksOfficalFragment,
-    props.electionOfficialData,
-  );
+  const data = props.election;
   if (!data) return null;
-
-  const documents = [
-    {
-      label: 'Sample Election Ballots',
-      value: data.electionBallots,
-    },
-    {
-      label: 'Election Brochure',
-      value: data.electionBrochure,
-    },
-  ];
 
   return (
     <PageSection title="Quick Links">
       <div className="flex flex-col gap-2">
-        <DocumentLinkButton
-          data={data.result?.document}
+        <DocumentLinkButtonView
+          document={data.result?.document}
           color="primary"
           block
         />
-        {!!data.documents?.length &&
-          data.documents.map((doc) => (
-            <Fragment key={doc.id}>
-              <DocumentLinkButton data={doc} color="primary" block />
+        {data.documents.map((doc) => (
+          <Fragment key={doc.id}>
+            <DocumentLinkButtonView document={doc} color="primary" block />
 
-              {doc.title === 'Notice of Election' &&
-                documents.map((doc, index) => {
-                  if (!doc.value) return null;
-                  if (Array.isArray(doc.value)) {
-                    if (doc.value.length === 0) return null;
-                    return (
-                      <DropdownButton
-                        key={index}
-                        label={doc.label}
-                        items={doc.value.map((item) => ({
-                          label: item.title || '',
-                          value: item.id,
-                          href: item.file?.url,
-                        }))}
-                        buttonProps={{ color: 'primary', block: true }}
-                      />
-                    );
-                  } else {
-                    if (!doc.value) return null;
-                    return (
-                      <DocumentLinkButton
-                        data={doc.value}
-                        key={doc.value.id}
-                        color="primary"
-                        block
-                      />
-                    );
-                  }
-                })}
-            </Fragment>
-          ))}
+            {/* The ballots and brochure are listed right after the notice. */}
+            {doc.title === 'Notice of Election' && (
+              <>
+                {data.electionBallots.length > 0 && (
+                  <DropdownButton
+                    label="Sample Election Ballots"
+                    items={data.electionBallots.map((item) => ({
+                      label: item.title,
+                      value: item.id,
+                      href: item.url ?? undefined,
+                    }))}
+                    buttonProps={{ color: 'primary', block: true }}
+                  />
+                )}
+                <DocumentLinkButtonView
+                  document={data.electionBrochure}
+                  color="primary"
+                  block
+                />
+              </>
+            )}
+          </Fragment>
+        ))}
 
-        <DocumentLinkButton data={data.candidates} color="primary" block />
-        {!!data.propositionsCount && (
+        <DocumentLinkButtonView
+          document={data.candidates}
+          color="primary"
+          block
+        />
+        {data.propositions.length > 0 && (
           <LinkButton href="#ballot-propositions" color="primary" block>
             Propositions
           </LinkButton>
         )}
 
-        <ExternalActionButton
-          action={electionOfficialData?.electionOfficialApplicationUrl}
+        <ExternalLinkButton
+          link={props.electionOfficialApplicationUrl}
           color="primary"
           block
         />
-        <DocumentLinkButton
-          data={data.absenteeVotingApplication}
+        <DocumentLinkButtonView
+          document={data.absenteeVotingApplication}
           color="primary"
           block
         />

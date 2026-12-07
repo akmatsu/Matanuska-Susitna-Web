@@ -2,7 +2,7 @@ import { LinkButton } from '@/components/static/LinkButton';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
 import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import type { ExternalLink, InternalLink } from '@msb/cms-sdk';
-import { ReactNode } from 'react';
+import { ComponentProps, ReactNode } from 'react';
 import { ActionButton } from './ActionButton';
 
 const ExternalActionFields = gql(`
@@ -162,5 +162,26 @@ export function PageActions(props: {
       secondaryActions={props.secondaryActions?.map(toExternalActionData)}
       actionsSlot={<InternalActionsList actions={props.actions} />}
     />
+  );
+}
+
+/**
+ * A button for one REST internal link. Shows nothing when the target is
+ * missing, unpublished or unsafe.
+ */
+export function InternalLinkButton({
+  link,
+  ...props
+}: { link?: InternalLink | null } & Omit<
+  ComponentProps<typeof LinkButton>,
+  'href'
+>) {
+  const [item] = toInternalActionLinks(link ? [link] : []);
+  if (!item) return null;
+
+  return (
+    <LinkButton href={item.href} {...props}>
+      {item.label}
+    </LinkButton>
   );
 }

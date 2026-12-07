@@ -1,62 +1,43 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
 import { Link } from '@/components/static/Link';
 import { LinkButton } from '@/components/static/LinkButton';
-// import { LinkButton } from '@/components/static/LinkButton';
 import { PageSection } from '@/components/static/Page';
-import { ActionButton } from '@/components/static/Page/ActionButton';
+import { InternalLinkButton } from '@/components/static/Page/PageActions';
 import { PhoneLink } from '@/components/static/PhoneLink';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const ElectionPollingPlacesFragment = gql(`
-  fragment ElectionPollingPlaces on ElectionsPage {
-    pollingPlacesLink {
-      ... ActionFields
-    }
-    pollingPlaceBody
-    stateElectionContact {
-      title
-      phone
-    }
-    
-    boroughElectionContact {
-      title
-      phone
-    }
-  }
-`);
+import type { ElectionsPageData, RichTextContext } from '../electionIncludes';
 
 export function ElectionPollingPlaces(props: {
-  data?: FragmentType<typeof ElectionPollingPlacesFragment> | null;
+  page: ElectionsPageData;
+  context: RichTextContext;
 }) {
-  const data = getFragmentData(ElectionPollingPlacesFragment, props.data);
+  const { page } = props;
 
   return (
     <PageSection title="Polling Places & Precincts" headerSize="lg">
       <ProseWrapper>
-        {data?.pollingPlaceBody ? (
-          <MarkdownRenderer>{data.pollingPlaceBody}</MarkdownRenderer>
+        {hasRichContent(page.pollingPlaceContent) ? (
+          <RichContent doc={page.pollingPlaceContent} {...props.context} />
         ) : (
-          <>
-            <p>
-              The precincts and polling places for the Matanuska-Susitna Borough
-              are on the Polling Places & Precincts Page. If you don&apos;t know
-              your assigned polling place, you may find it online by using the{' '}
-              <Link href="https://www.elections.alaska.gov/election-polls/">
-                Alaska State Division of Elections Online Polling Place Locator
-              </Link>
-              , or contact the Alaska State Division of Elections at{' '}
-              <PhoneLink phoneNumber={data?.stateElectionContact?.phone} />{' '}
-              (toll free), or the Borough Clerk&apos;s Office at{' '}
-              <PhoneLink phoneNumber={data?.boroughElectionContact?.phone} />.
-            </p>
-          </>
+          <p>
+            The precincts and polling places for the Matanuska-Susitna Borough
+            are on the Polling Places & Precincts Page. If you don&apos;t know
+            your assigned polling place, you may find it online by using the{' '}
+            <Link href="https://www.elections.alaska.gov/election-polls/">
+              Alaska State Division of Elections Online Polling Place Locator
+            </Link>
+            , or contact the Alaska State Division of Elections at{' '}
+            <PhoneLink phoneNumber={page.stateElectionContact?.phone} /> (toll
+            free), or the Borough Clerk&apos;s Office at{' '}
+            <PhoneLink phoneNumber={page.boroughElectionContact?.phone} />.
+          </p>
         )}
-        {data?.pollingPlacesLink ? (
-          <ActionButton
-            action={data?.pollingPlacesLink}
+        {page.pollingPlacesLink ? (
+          <InternalLinkButton
+            link={page.pollingPlacesLink}
             className="not-prose"
-            block={false}
+            target="_blank"
+            color="primary"
           />
         ) : (
           <LinkButton

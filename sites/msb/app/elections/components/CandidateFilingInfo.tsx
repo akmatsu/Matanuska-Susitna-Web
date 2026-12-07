@@ -1,59 +1,25 @@
 import { DateTime } from '@/components/client/DateTime';
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
 import { CodeLink } from '@/components/static/CodeLink';
-import { DocumentLink } from '@/components/static/DocumentLink';
+import { DocumentLinkView } from '@/components/static/DocumentLink';
 import { PageSection } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const CandidateFilingInfoFragment = gql(`
-  fragment CandidateFilingInfo on Election {
-    title
-    candidates {
-      id
-      ...DocumentLink
-    }
-    electionDate
-    officesToBeFilled
-    candidateFilingStartDate
-    candidateFilingDeadline
-    candidateBody
-    candidateFilingDocuments {
-      id
-      ...DocumentLink
-    }
-  }
-`);
-
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
+import type { CurrentElection, RichTextContext } from '../electionIncludes';
 
 export function CandidateFilingInfo(props: {
-  data?: FragmentType<typeof CandidateFilingInfoFragment> | null;
+  election?: CurrentElection | null;
+  context?: RichTextContext;
 }) {
-  const data = getFragmentData(CandidateFilingInfoFragment, props.data);
+  const data = props.election;
   const isWithinFilingPeriod = checkIsWithinFilingPeriod();
 
   function checkIsWithinFilingPeriod() {
     if (!data) return false;
 
     const deadline = data.candidateFilingDeadline;
-    if (typeof deadline !== 'string' && typeof deadline !== 'number') {
-      return false;
-    }
+    if (!deadline) return false;
 
-    const now = new Date();
-    const end = new Date(deadline);
-
-    return now <= end;
+    return new Date() <= new Date(deadline);
   }
 
   if (!isWithinFilingPeriod || !data) {
@@ -63,35 +29,32 @@ export function CandidateFilingInfo(props: {
   return (
     <PageSection title="Candidate Filing Information" headerSize="lg">
       <ProseWrapper>
-        {data?.candidateBody ? (
-          <MarkdownRenderer>{data?.candidateBody}</MarkdownRenderer>
+        {hasRichContent(data.candidateContent) ? (
+          <RichContent doc={data.candidateContent} {...props.context} />
         ) : (
           <>
             <p>
-              The candidate filing period for {data?.title} starts on{' '}
+              The candidate filing period for {data.title} starts on{' '}
               <span className="font-semibold">
                 <DateTime
-                  date={normalizeDate(data?.candidateFilingStartDate)}
+                  date={data.candidateFilingStartDate}
                   formatStr="PPPp"
                 />
               </span>{' '}
               and ends on{' '}
               <span className="font-semibold">
                 <DateTime
-                  date={normalizeDate(data?.candidateFilingDeadline)}
+                  date={data.candidateFilingDeadline}
                   formatStr="PPPp"
                 />
               </span>
             </p>
             <ul>
-              {data?.candidateFilingDocuments?.map((doc) => {
-                if (!doc) return null;
-                return (
-                  <li key={doc.id}>
-                    <DocumentLink data={doc} />
-                  </li>
-                );
-              })}
+              {data.candidateFilingDocuments.map((doc) => (
+                <li key={doc.id}>
+                  <DocumentLinkView document={doc} />
+                </li>
+              ))}
             </ul>
             <blockquote className="rounded border-l-green-500 bg-green-100 not-italic">
               <h3 className="mt-0">Candidate Qualifications</h3>
@@ -125,17 +88,17 @@ export function CandidateFilingInfo(props: {
             <p>
               The Matanuska-Susitna Borough will hold a regular election on{' '}
               <span className="font-semibold">
-                <DateTime
-                  date={normalizeDate(data.electionDate)}
-                  formatStr="PPPP"
-                />
+                <DateTime date={data.electionDate} formatStr="PPPP" />
               </span>
               .
             </p>
-            {data?.officesToBeFilled && (
+            {hasRichContent(data.officesToBeFilledContent) && (
               <>
                 <p> The following offices will be filled in this election:</p>
-                <MarkdownRenderer>{data.officesToBeFilled}</MarkdownRenderer>
+                <RichContent
+                  doc={data.officesToBeFilledContent}
+                  {...props.context}
+                />
               </>
             )}
           </>

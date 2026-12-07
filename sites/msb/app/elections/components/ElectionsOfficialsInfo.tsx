@@ -1,60 +1,22 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
-// import { DocumentLinkButton } from '@/components/static/DocumentLink';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
 import { PageSection } from '@/components/static/Page';
-import { ExternalActionButton } from '@/components/static/Page/ExternalActionButtont';
+import { ExternalLinkButton } from '@/components/static/Page/ExternalActionButtont';
 import { PhoneLink } from '@/components/static/PhoneLink';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-
-const ElectionOfficialsInfoFragment = gql(`
-  fragment ElectionsOfficialsInfo on Election {
-    electionOfficialApplicationDeadline
-    electionOfficialBody
-  }
-`);
-
-const ElectionOfficialContactFragment = gql(`
-  fragment ElectionOfficialContact on ElectionsPage {
-    boroughElectionContact {
-      name
-      email
-      phone
-    }
-    electionOfficialApplicationUrl {
-      ...ExternalActionButton
-    }
-  }
-`);
-
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
+import type {
+  CurrentElection,
+  ElectionsPageData,
+  RichTextContext,
+} from '../electionIncludes';
 
 export function ElectionOfficialsInfo(props: {
-  data?: FragmentType<typeof ElectionOfficialsInfoFragment> | null;
-  contactData?: FragmentType<typeof ElectionOfficialContactFragment> | null;
+  election?: CurrentElection | null;
+  page: ElectionsPageData;
+  context?: RichTextContext;
 }) {
-  const data = getFragmentData(ElectionOfficialsInfoFragment, props.data);
-  const contactData = getFragmentData(
-    ElectionOfficialContactFragment,
-    props.contactData,
-  );
-
-  const isAfterDeadline = data?.electionOfficialApplicationDeadline
-    ? (() => {
-        const normalized = normalizeDate(
-          data.electionOfficialApplicationDeadline,
-        );
-        return normalized ? new Date() > new Date(normalized) : false;
-      })()
-    : false;
+  const { election: data, page } = props;
+  const deadline = data?.electionOfficialApplicationDeadline;
+  const isAfterDeadline = !!deadline && new Date() > new Date(deadline);
 
   if (isAfterDeadline) {
     return null;
@@ -63,8 +25,8 @@ export function ElectionOfficialsInfo(props: {
   return (
     <PageSection title="Elections Officials Wanted" headerSize="lg">
       <ProseWrapper>
-        {data?.electionOfficialBody ? (
-          <MarkdownRenderer>{data.electionOfficialBody}</MarkdownRenderer>
+        {hasRichContent(data?.electionOfficialContent) ? (
+          <RichContent doc={data.electionOfficialContent} {...props.context} />
         ) : (
           <>
             <p className="font-bold">
@@ -81,15 +43,13 @@ export function ElectionOfficialsInfo(props: {
             </p>
             <p>
               Applications are also available by contacting the{' '}
-              {contactData?.boroughElectionContact?.name} at{' '}
-              <PhoneLink
-                phoneNumber={contactData?.boroughElectionContact?.phone}
-              />
-              . In order to serve, you must be a registered voter of the
-              Borough. Training and compensation are provided.
+              {page.boroughElectionContact?.name} at{' '}
+              <PhoneLink phoneNumber={page.boroughElectionContact?.phone} />. In
+              order to serve, you must be a registered voter of the Borough.
+              Training and compensation are provided.
             </p>
-            <ExternalActionButton
-              action={contactData?.electionOfficialApplicationUrl}
+            <ExternalLinkButton
+              link={page.electionOfficialApplicationUrl}
               color="primary"
               className="not-prose"
             />
