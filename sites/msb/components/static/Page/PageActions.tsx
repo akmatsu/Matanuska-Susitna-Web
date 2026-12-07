@@ -71,13 +71,22 @@ export function PageActionsView(props: {
 }
 
 /**
+ * Where a REST internal link goes: the target's site path, or its URL.
+ * Null when the target is missing, unpublished or has an unsafe URL (the
+ * CMS doesn't sanitize links on save).
+ */
+export function internalLinkHref(link?: InternalLink | null): string | null {
+  return safeLinkHref(link?.target?.path ?? link?.target?.url);
+}
+
+/**
  * The REST internal-link actions that can be shown. Links whose target is
  * missing or unpublished are left out. The CMS doesn't sanitize links on
  * save, so an unsafe URL (like `javascript:`) is left out too.
  */
 function toInternalActionLinks(actions?: InternalLink[] | null) {
   return (actions ?? []).flatMap((action) => {
-    const href = safeLinkHref(action.target?.path ?? action.target?.url);
+    const href = internalLinkHref(action);
     if (!action.target || !href) return [];
     return [
       { id: action.id, href, label: action.label || action.target.title },

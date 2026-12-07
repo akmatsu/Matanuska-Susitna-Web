@@ -1,82 +1,44 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
 import { PageContainer } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { gql } from '@msb/js-sdk/gql';
 import { Text } from '@matsugov/ui/Text';
 import { notFound } from 'next/navigation';
 import { listAllOrgUnits } from '@msb/cms-sdk';
 import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
-import { getClientHandler } from '@/utils/apollo/utils';
 import { LinkIconCard } from '@/components/static/LinkIconCard';
 import { DarkFlatCard } from '@/components/static/LandingPage/ProminentCard';
+import { LandingPageBody } from '@/components/static/landing/LandingPageBody';
+import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
 
-const metaQuery = gql(`
-  query GetDepartmentsPageMeta {
-    landingPage(where: { title: "Departments" }) {
-      title
-      description
-    }
-  }
-`);
+const LANDING_PAGE_KEY = 'departments';
 
-export async function generateMetadata() {
-  try {
-    const { data } = await getClientHandler({
-      query: metaQuery,
-    });
-    return {
-      title: `MSB - ${data?.landingPage?.title || 'Departments'}`,
-      description: data?.landingPage?.description,
-    };
-  } catch (error: any) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    if (error.networkError?.result?.errors) {
-      console.error(
-        'Network error: ',
-        JSON.stringify(error.networkError.result.errors, null, 2),
-      );
-    }
-
-    throw error;
-  }
+export function generateMetadata() {
+  return landingPageMetadata(LANDING_PAGE_KEY, 'Departments');
 }
 
 const pageSize = 'lg';
 
-const query = gql(`
-  query GetDepartmentsPage {
-    landingPage(where: {title: "Departments"}) {
-      heroImage
-      title
-      description
-      body
-    }
-  }
-`);
-
 export default async function DepartmentsPage() {
-  // The page text still comes from Keystone. The org units come from the
-  // Laravel CMS, sorted by title.
-  const [{ data }, orgUnits] = await Promise.all([
-    getClientHandler({ query }),
+  // The org units are sorted by title.
+  const [result, orgUnits] = await Promise.all([
+    loadLandingPage(LANDING_PAGE_KEY),
     listAllOrgUnits({
       filter: { unitType: ['department', 'office'], showPage: true },
       revalidate: NEXT_DEFAULT_REVALIDATE,
     }),
   ]);
-  const page = data?.landingPage;
 
   const offices = orgUnits.filter((o) => o.unitType === 'office');
   const departments = orgUnits.filter((o) => o.unitType === 'department');
 
-  if (!page) return notFound();
+  if (!result) return notFound();
+  const page = result.data;
 
   return (
     <div className="flex flex-col gap-8">
       <PageContainer size={pageSize}>
         <ProseWrapper>
           <h1>{page.title}</h1>
-          <MarkdownRenderer>{page.body}</MarkdownRenderer>
+          <LandingPageBody result={result} />
         </ProseWrapper>
       </PageContainer>
       <section className="bg-surface-primary pb-8 text-white">

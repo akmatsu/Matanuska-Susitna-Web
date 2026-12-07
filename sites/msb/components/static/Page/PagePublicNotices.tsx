@@ -28,13 +28,14 @@ function timeOf(value: string | null) {
   return value ? new Date(value).getTime() : 0;
 }
 
-export function PagePublicNoticesView(props: {
-  items?: PagePublicNoticeData[] | null;
-}) {
-  const items = props.items;
-  if (!items?.length) return null;
-
-  const sorted = [...items].sort((a, b) => {
+/**
+ * Sorts notices for display: by urgency number, lowest first, then newest
+ * first. The first one is flagged.
+ */
+export function sortPublicNotices<T extends PagePublicNoticeData>(
+  items: readonly T[],
+): T[] {
+  return [...items].sort((a, b) => {
     const aPriority = a.urgency ?? Infinity;
     const bPriority = b.urgency ?? Infinity;
     if (aPriority === bPriority) {
@@ -43,6 +44,15 @@ export function PagePublicNoticesView(props: {
 
     return aPriority - bPriority;
   });
+}
+
+export function PagePublicNoticesView(props: {
+  items?: PagePublicNoticeData[] | null;
+}) {
+  const items = props.items;
+  if (!items?.length) return null;
+
+  const sorted = sortPublicNotices(items);
 
   return (
     <PageSection title="Public Notices & Announcements">

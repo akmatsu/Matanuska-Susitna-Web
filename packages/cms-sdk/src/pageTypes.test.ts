@@ -95,6 +95,7 @@ const pageTypes: PageTypeRow[] = [
     'elections',
     'election',
   ],
+  [sdk.getEvent, sdk.getEventDraft, sdk.listEvents, 'events', 'event'],
 ];
 
 describe.each(pageTypes)(

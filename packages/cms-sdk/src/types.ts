@@ -105,3 +105,19 @@ export type ElectionsPage = WithTipTapFields<
   'howElectionsWorkContent' | 'pollingPlaceContent'
 >;
 export type EarlyVotingLocation = Schemas['EarlyVotingLocationResource'];
+
+/** An event. Named CmsEvent so it doesn't clash with the DOM `Event` type. */
+export type CmsEvent = WithTipTap<Schemas['EventResource']>;
+/** The home page. */
+export type HomePage = Schemas['HomePageResource'];
+/** A card that links to a page, shown on the home page and landing pages. */
+export type Highlight = Schemas['HighlightResource'];
+/** A link with an icon in the home page's toolbelt. */
+export type FeaturedItem = Schemas['FeaturedItemResource'];
+/**
+ * A landing page, like Government. `content` is null until the page is
+ * saved once with the rich text editor. Fall back to markdown `body` then.
+ */
+export type LandingPage = WithTipTap<Schemas['LandingPageResource']>;
+/** A page and its view count, from the top pages list. */
+export type TopPage = Schemas['TopPageResource'];

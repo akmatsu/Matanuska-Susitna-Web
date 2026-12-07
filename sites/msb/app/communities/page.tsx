@@ -1,123 +1,43 @@
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
 import notFound from '../not-found';
 import { Hero } from '@matsugov/ui';
 import { PageContainer, PageSection } from '@/components/static/Page';
 import clsx from 'clsx';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
 import { LinkButton } from '@/components/static/LinkButton';
 import { Link } from '@/components/static/Link';
 import { HomePageHighlightCard } from '@/components/static/landing/HomePageHighlightCard';
-import { EventInfo } from '@/components/static/Page/EventInfo';
+import { LandingPageBody } from '@/components/static/landing/LandingPageBody';
+import { EventInfoView } from '@/components/static/Page/EventInfo';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
+import { listAllCommunities, listEvents } from '@msb/cms-sdk';
 
-const metaQuery = gql(`
-  query GetCommunitiesPageMeta {
-    landingPage(where: { title: "Communities" }) {
-      title
-      description
-    }
-  }
-`);
+const LANDING_PAGE_KEY = 'communities';
 
-export async function generateMetadata() {
-  try {
-    const { data } = await getClientHandler({
-      query: metaQuery,
-    });
-    return {
-      title: `MSB - ${data?.landingPage?.title || 'Communities'}`,
-      description: data?.landingPage?.description,
-    };
-  } catch (error: any) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    if (error.networkError?.result?.errors) {
-      console.error(
-        'Network error: ',
-        JSON.stringify(error.networkError.result.errors, null, 2),
-      );
-    }
-
-    throw error;
-  }
+export function generateMetadata() {
+  return landingPageMetadata(LANDING_PAGE_KEY, 'Communities');
 }
 
-const query = gql(`
-  query CommunitiesPage($now: DateTime!) {
-    landingPage(where: {
-      title: "Communities"
-    }) {
-      heroImage
-      title
-      description
-      body
-      highlights(orderBy: {
-        priority: asc
-      }, take:3) {
-        id
-        createdAt
-        priority
-        ...HomePageHighlightCard
-      }
-    }
-
-    cities: communities(where: {
-      type:  {
-         equals: "city"
-      }
-    }) {
-      id
-      title
-      slug
-    }
-
-    towns: communities(where: {
-      type:  {
-         not:  {
-            equals: "city"
-         }
-      }
-    }) {
-      id
-      title
-      slug
-    }
-
-    events(take: 4, orderBy: {
-      startDate: desc
-    }, where: {
-      communities:  {
-         some:  {
-            status:  {
-               equals: "published"
-            }
-         }
-      }
-      startDate:  {
-         gte: $now
-      }
-    }) {
-      id
-      ...EventInfo
-    }
-  }
-`);
-
 export default async function Communities() {
-  const { data } = await getClientHandler({
-    query,
-    variables: {
-      now: new Date().toISOString(),
-    },
-  });
+  const [result, communities, events] = await Promise.all([
+    loadLandingPage(LANDING_PAGE_KEY),
+    listAllCommunities({ sort: 'title', revalidate: NEXT_DEFAULT_REVALIDATE }),
+    // Upcoming events of published communities. Keystone sorted these
+    // latest start first, and that order is kept.
+    listEvents({
+      filter: { upcoming: true, hasCommunity: true },
+      sort: '-startDate',
+      perPage: 4,
+      revalidate: NEXT_DEFAULT_REVALIDATE,
+    }),
+  ]);
 
-  const page = data?.landingPage;
-  if (!page) return notFound();
+  if (!result) return notFound();
+  const page = result.data;
 
-  const cities = data.cities;
-  const towns = data.towns;
-  const events = data.events;
-  const highlights = page.highlights;
+  const cities = communities.filter((c) => c.communityType === 'city');
+  const towns = communities.filter((c) => c.communityType !== 'city');
+  const highlights = page.highlights.slice(0, 3);
 
   return (
     <>
@@ -132,18 +52,14 @@ export default async function Communities() {
             <ProseWrapper>
               <section>
                 <h1 className="mt-0">{page.title}</h1>
-                {page.body ? (
-                  <MarkdownRenderer>{page.body}</MarkdownRenderer>
-                ) : (
-                  <p>{page.description}</p>
-                )}
+                <LandingPageBody result={result} />
               </section>
               <section className="border-msb-base-light border-y pt-1 pb-4">
                 <h2 className="mt-0">Borough Communities</h2>
                 <section>
                   <h3 className="mt-0 text-lg">Cities</h3>
                   <ul className="not-prose flex flex-col items-stretch justify-center gap-4 sm:flex-row">
-                    {cities?.map((city) => (
+                    {cities.map((city) => (
                       <li key={city.id} className="w-full">
                         <LinkButton
                           href={`/communities/${city.slug}`}
@@ -160,7 +76,7 @@ export default async function Communities() {
                 <section>
                   <h3 className="text-lg">Communities</h3>
                   <ul className="not-prose grid grid-cols-2 gap-2">
-                    {towns?.map((town) => (
+                    {towns.map((town) => (
                       <li key={town.id}>
                         <Link href={`/communities/${town.slug}`}>
                           {town.title}
@@ -237,17 +153,17 @@ export default async function Communities() {
             <div className="col-span-5 sm:col-span-2">
               <ul className="not-prose flex flex-col gap-4">
                 {highlights.map((item) => (
-                  <HomePageHighlightCard data={item} key={item.id} />
+                  <HomePageHighlightCard highlight={item} key={item.id} />
                 ))}
               </ul>
             </div>
           )}
         </div>
-        {!!events?.length && (
+        {!!events.data.length && (
           <PageSection title="Upcoming Events">
             <ul>
-              {events.map((event) => (
-                <EventInfo key={event.id} data={event} />
+              {events.data.map((event) => (
+                <EventInfoView key={event.id} event={event} />
               ))}
             </ul>
           </PageSection>

@@ -1,41 +1,10 @@
-import { getRedirectUrl } from '@/utils/stringHelpers';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { FeaturedItem } from '@msb/cms-sdk';
 import Link from 'next/link';
+import { internalLinkHref } from './PageActions';
 
-const toolbeltHighlightFragment = gql(`
-  fragment ToolbeltHighlight on featuredItem {
-    icon
-    linkedItem {
-      label      
-      item {
-        __typename
-        ... on BasePageWithSlug {
-          id
-          slug
-          title
-        }
-
-        ... on Url {
-          id
-          url
-          title          
-        }
-
-        ... on BasePage {
-          id
-          title
-        }
-      }
-    }
-  }
-`);
-
-export function ToolbeltHighlight(props: {
-  data: FragmentType<typeof toolbeltHighlightFragment>;
-}) {
-  const item = getFragmentData(toolbeltHighlightFragment, props.data);
-
-  const url = getRedirectUrl(item.linkedItem?.item);
+export function ToolbeltHighlight(props: { item: FeaturedItem }) {
+  const { item } = props;
+  const url = internalLinkHref(item.linkedItem);
 
   if (!url) return null;
 
@@ -47,7 +16,9 @@ export function ToolbeltHighlight(props: {
       <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-14 items-center justify-center rounded-full transition-colors">
         <span className={`iconify size-8 ${item.icon} text-white`}></span>
       </div>
-      <span className="text-sm">{item.linkedItem?.label}</span>
+      <span className="text-sm">
+        {item.linkedItem?.label || item.linkedItem?.target?.title}
+      </span>
     </Link>
   );
 }

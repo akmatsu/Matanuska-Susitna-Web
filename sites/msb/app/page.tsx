@@ -3,50 +3,26 @@ import { Meetings } from '@/components/static/Meetings';
 import { SearchDynamicWrapper } from '../components/client/search/SearchDynamicWrapper';
 import { PublicNotices } from '@/components/static/landing/PublicNotices';
 import { Hero } from '@matsugov/ui';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
 import { PageToolbelt } from '@/components/static/Page/PageToolbelt';
 import { HomePageHighlights } from '@/components/static/landing/HomePageHighlights';
-
-const getHomePage = gql(`
-  query GetHomePage($take: Int, $orderBy: [PublicNoticeOrderByInput!]!, $date: DateTime!) {
-    homePage {
-      id
-      title
-      description
-      heroImage
-      ...ToolbeltItems
-    }
-
-    publicNotices(take: $take, orderBy: $orderBy, where: { OR: [{ unpublishAt: { gte: $date } }, { unpublishAt: { equals: null} }] }) {
-      ...PublicNoticeList
-    }
-
-    ...HomePageHighlights
-  }
-`);
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getHomePage, listPublicNotices } from '@msb/cms-sdk';
 
 export default async function Home() {
-  const { data, error } = await getClientHandler({
-    query: getHomePage,
-    variables: {
-      take: 5,
-      orderBy: [
-        {
-          urgency: 'desc',
-        },
-      ],
-      date: new Date().toISOString(),
-    },
-  });
+  const [homePage, notices] = await Promise.all([
+    getHomePage({
+      include: ['featuredItems', 'highlights'],
+      revalidate: NEXT_DEFAULT_REVALIDATE,
+    }),
+    listPublicNotices({
+      sort: '-urgency',
+      perPage: 5,
+      revalidate: NEXT_DEFAULT_REVALIDATE,
+    }),
+  ]);
 
-  if (error) {
-    console.error('Error fetching home page data:', error);
-    throw error;
-  }
-
-  const page = data?.homePage;
-  const publicNotices = data?.publicNotices || [];
+  const page = homePage?.data;
+  const publicNotices = notices.data;
 
   return (
     <div>
@@ -58,8 +34,8 @@ export default async function Home() {
           <SearchDynamicWrapper />
         </div>
       </Hero>
-      <PageToolbelt data={page} />
-      <HomePageHighlights data={data} />
+      <PageToolbelt items={page?.featuredItems} />
+      <HomePageHighlights highlights={page?.highlights} />
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <h2 className="mb-4 text-3xl font-bold">Upcoming Meetings</h2>
