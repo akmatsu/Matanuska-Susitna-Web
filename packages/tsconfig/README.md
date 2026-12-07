@@ -4,11 +4,11 @@ Shared TypeScript configurations for every package and site in this monorepo. Ea
 
 ## Presets
 
-| File           | Use for                                                               | Notes                                                              |
-| -------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `base.json`    | Anything else (Node scripts, plain TS libs).                          | Strict, ESM, bundler resolution, `noEmit`.                         |
-| `library.json` | Workspace packages (`@matsugov/ui`, `@msb/js-sdk`, `@msb/map`, etc.). | Extends `base` + `jsx: react-jsx` for component packages.          |
-| `nextjs.json`  | Next.js app tsconfigs (`sites/msb`, `sites/widgets`, `sites/myprop`). | Extends `base` + `jsx: preserve` and the `next` TypeScript plugin. |
+| File           | Use for                                                                | Notes                                                              |
+| -------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `base.json`    | Anything else (Node scripts, plain TS libs).                           | Strict, ESM, bundler resolution, `noEmit`.                         |
+| `library.json` | Workspace packages (`@matsugov/ui`, `@msb/cms-sdk`, `@msb/map`, etc.). | Extends `base` + `jsx: react-jsx` for component packages.          |
+| `nextjs.json`  | Next.js app tsconfigs (`sites/msb`, `sites/widgets`, `sites/myprop`).  | Extends `base` + `jsx: preserve` and the `next` TypeScript plugin. |
 
 ## Usage
 
