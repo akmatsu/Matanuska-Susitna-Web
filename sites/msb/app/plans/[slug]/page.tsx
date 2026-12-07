@@ -1,171 +1,48 @@
-import { BasePage } from '@/components/static/BasePage';
-import { DocumentLinkButton } from '@/components/static/DocumentLink';
-import { PageListItems, PageSection } from '@/components/static/Page';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getPlan } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { DropdownButton } from '../../../../../packages/ui/src/components';
-import { PageListItem } from '@/components/static/Page/PageListItem';
-import { PagesLinkList } from '@/components/static/Page/PagesLinkList';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+import { PLAN_INCLUDES } from './planIncludes';
+import { PlanView } from './PlanView';
 
-const metaQuery = gql(`
-  query GetPlanMeta($slug: String!) {
-    plan(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('plan', metaQuery, slug);
-};
-
-const PlanQuery = gql(`
-  query GetPlan($slug: String!, $now: DateTime!) {
-    plan(where: { slug: $slug }) {
-      ...BasePageInfo
-      type
-      parent {
-        ...PageItem
-      }
-      components {
-        ...PageLinkList
-      }
-      currentDocument {
-        label
-        document {
-          ...DocumentLink
-        }
-      }
-      effort {
-        url {
-          url
-        }
-      }
-      autoRedirectToExternalWebsite
-      draftDocument {
-        label
-        document {
-          ...DocumentLink
-        }
-      }
-      pastDocuments {
-        id
-        label
-        document {
-          file {
-            url
-          }
-          ...DocumentLink
-        }
-      }
-      parks {
-        ...PageList
-      }
-      facilities {
-        ...PageList
-      }
-      trails {
-        ...PageList
-      }
-      boards {
-        ...PageList
-      }
-    }
-  }
-`);
-
-export default async function PlanPage(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-
-  const { data, error } = await getClientHandler({
-    query: PlanQuery,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Plan pages come from the Laravel CMS REST API. Metadata and the page
+ * make the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadPlan(slug: string) {
+  return getPlan(slug, {
+    include: PLAN_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching plan data:', error);
-    throw error;
-  }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadPlan(slug);
+  if (!result) return {};
 
-  if (!data?.plan) {
-    console.error('Plan not found for slug:', slug);
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function PlanPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadPlan(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  const page = data.plan;
+  // Some plans live on another website. The draft preview doesn't redirect,
+  // so editors can still check the page.
+  const effortUrl = result.data.effort?.url;
+  if (result.data.autoRedirectToExternalWebsite && effortUrl) {
+    return redirect(effortUrl);
+  }
 
-  if (!!page.autoRedirectToExternalWebsite && page.effort?.url?.url)
-    return redirect(page.effort.url.url);
-
-  const currentDocumentLabel =
-    page.type === 'strategic' ? 'Current Plan' : 'Current Adopted Plan';
-
-  return (
-    <BasePage
-      data={page}
-      rightSide={
-        <>
-          {page.currentDocument?.document && (
-            <PageSection title={currentDocumentLabel}>
-              <DocumentLinkButton data={page.currentDocument.document} block>
-                {page.currentDocument.label}
-              </DocumentLinkButton>
-            </PageSection>
-          )}
-          {page.draftDocument?.document && (
-            <PageSection title="Draft Plan">
-              <DocumentLinkButton data={page.draftDocument.document} block>
-                {page.draftDocument.label}
-              </DocumentLinkButton>
-            </PageSection>
-          )}
-          {!!page.pastDocuments?.length && (
-            <PageSection title="Past Plans">
-              {page.pastDocuments.length > 2 ? (
-                page.pastDocuments.map((doc) => (
-                  <DocumentLinkButton key={doc.id} data={doc.document} block>
-                    {doc.label}
-                  </DocumentLinkButton>
-                ))
-              ) : (
-                <DropdownButton
-                  buttonProps={{
-                    block: true,
-                  }}
-                  label="View Past Plans"
-                  items={page.pastDocuments.map((doc) => ({
-                    label: doc.label || '',
-                    href: doc.document?.file?.url,
-                    value: doc.id,
-                  }))}
-                />
-              )}
-            </PageSection>
-          )}
-          {page.parent && (
-            <PageSection title="Parent Plan">
-              <PageListItem item={page.parent} />
-            </PageSection>
-          )}
-
-          <PagesLinkList data={page.components} title="Related Plans" />
-          <PageListItems items={page.facilities} title="Facilities" />
-          <PageListItems items={page.parks} title="Parks" />
-          <PageListItems items={page.trails} title="Trails" />
-          <PageListItems items={page.boards} title="Boards" />
-        </>
-      }
-    />
-  );
+  return <PlanView result={result} />;
 }

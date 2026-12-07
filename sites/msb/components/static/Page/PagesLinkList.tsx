@@ -1,30 +1,23 @@
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { PageSummary } from '@msb/cms-sdk';
 import { PageSection } from './PageSection';
 import { Link } from '../Link';
 import { ComponentProps } from 'react';
 
-const PageLinkListFragment = gql(`
-  fragment PageLinkList on BasePageWithSlug {
-    id
-    slug
-    title
-  }
-`);
+export type PageLinkData = Pick<PageSummary, 'id' | 'slug' | 'title' | 'path'>;
 
 export function PagesLinkList(props: {
-  data?: FragmentType<typeof PageLinkListFragment>[] | null;
+  pages?: PageLinkData[] | null;
   title: string;
   margins?: ComponentProps<typeof PageSection>['margins'];
 }) {
-  const data = getFragmentData(PageLinkListFragment, props.data);
-  if (!data?.length) return null;
+  if (!props.pages?.length) return null;
 
   return (
     <PageSection title={props.title} margins={props.margins}>
       <ul>
-        {data.map((page) => (
+        {props.pages.map((page) => (
           <li key={page.id}>
-            <Link href={`/${page.slug}`}>{page.title}</Link>
+            <Link href={page.path ?? `/${page.slug}`}>{page.title}</Link>
           </li>
         ))}
       </ul>

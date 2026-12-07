@@ -18,3 +18,5 @@ export * from './facilities';
 export * from './communities';
 export * from './assemblyDistricts';
 export * from './publicNotices';
+export * from './plans';
+export * from './policies';
