@@ -5,22 +5,10 @@ import {
   CardTitle,
   LinkCard,
 } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import clsx from 'clsx';
 import type { PublicNoticeSummary } from '@msb/cms-sdk';
 import Image from 'next/image';
 import Link from 'next/link';
-
-const PublicNoticeFields = gql(`
-  fragment PublicNoticeFields on PublicNotice {
-    id
-    title
-    description
-    slug
-    heroImage
-    urgency
-  }
-`);
 
 export type PublicNoticeCardData = Pick<
   PublicNoticeSummary,
@@ -99,34 +87,5 @@ export function PublicNoticeCardView({
         </>
       )}
     </LinkCard>
-  );
-}
-
-/** Maps the Keystone GraphQL public notice fragment to view data. */
-export function toPublicNoticeCardData(
-  ref: FragmentType<typeof PublicNoticeFields>,
-): PublicNoticeCardData {
-  const item = getFragmentData(PublicNoticeFields, ref);
-  return {
-    id: item.id,
-    title: item.title ?? '',
-    description: item.description ?? '',
-    slug: item.slug ?? '',
-    heroImage: item.heroImage ?? null,
-  };
-}
-
-export function PublicNoticeCard({
-  publicNotice,
-  flag,
-}: {
-  publicNotice: FragmentType<typeof PublicNoticeFields>;
-  flag?: boolean;
-}) {
-  return (
-    <PublicNoticeCardView
-      publicNotice={toPublicNoticeCardData(publicNotice)}
-      flag={flag}
-    />
   );
 }

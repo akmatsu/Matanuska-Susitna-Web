@@ -17,8 +17,7 @@ import { PageTopicsView, type TopicListData } from './Page/PageTopics';
 
 /**
  * Everything the standard content page layout shows. The field shapes follow
- * the CMS REST API, so REST pages can pass their data with little mapping.
- * Keystone GraphQL pages map their fragments to this shape in `BasePage`.
+ * the CMS REST API, so pages can pass their data with little mapping.
  */
 export type ContentPageData = {
   id: string;

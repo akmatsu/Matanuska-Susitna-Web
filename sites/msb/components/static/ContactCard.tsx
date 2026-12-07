@@ -1,28 +1,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { Card, CardBody, CardHeader, CardTitle } from '@matsugov/ui/Card';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { PhoneLink } from './PhoneLink';
 import { Text } from '@matsugov/ui/Text';
 import type { Contact, ExternalLink } from '@msb/cms-sdk';
-
-export const ContactFields = gql(`
-  fragment ContactFields on Contact {
-    id
-    name
-    phone
-    email
-    title
-    fax
-    website {
-      url {
-        url
-        title
-      }
-      label
-    }
-  }
-`);
 
 /** The contact fields the card shows. Shaped like the CMS REST API's Contact. */
 export type ContactCardData = Pick<
@@ -47,17 +28,17 @@ export function ContactCardView({
       <CardBody>
         <ul className="space-y-1">
           {c.phone && (
-            <li className="flex gap-1 items-center">
-              <div className="inline-flex items-center justify-center bg-primary p-1 rounded-full">
-                <span className="icon-[mdi--phone] text-white size-4" />{' '}
+            <li className="flex items-center gap-1">
+              <div className="bg-primary inline-flex items-center justify-center rounded-full p-1">
+                <span className="icon-[mdi--phone] size-4 text-white" />{' '}
               </div>
               <PhoneLink phoneNumber={c.phone} className="truncate" />
             </li>
           )}
           {c.email && (
-            <li className="flex gap-1 items-center">
-              <div className="inline-flex items-center justify-center bg-primary p-1 rounded-full">
-                <span className="icon-[mdi--email] text-white size-4" />
+            <li className="flex items-center gap-1">
+              <div className="bg-primary inline-flex items-center justify-center rounded-full p-1">
+                <span className="icon-[mdi--email] size-4 text-white" />
               </div>
               <Link href={`mailto:${c.email}`} className="truncate">
                 {c.email}
@@ -65,17 +46,17 @@ export function ContactCardView({
             </li>
           )}
           {c.fax && (
-            <li className="flex gap-1 items-center">
-              <div className="inline-flex items-center justify-center bg-primary p-1 rounded-full">
-                <span className="icon-[mdi--fax] text-white size-4" />
+            <li className="flex items-center gap-1">
+              <div className="bg-primary inline-flex items-center justify-center rounded-full p-1">
+                <span className="icon-[mdi--fax] size-4 text-white" />
               </div>
               <PhoneLink phoneNumber={c.fax} />
             </li>
           )}
           {c.website?.url && (
-            <li className="flex gap-1 items-center">
-              <div className="inline-flex items-center justify-center bg-primary p-1 rounded-full">
-                <span className="icon-[mdi--web] text-white size-4" />
+            <li className="flex items-center gap-1">
+              <div className="bg-primary inline-flex items-center justify-center rounded-full p-1">
+                <span className="icon-[mdi--web] size-4 text-white" />
               </div>
               <Link href={c.website.url}>
                 {c.website.label || c.website.title || c.website.url}
@@ -85,41 +66,5 @@ export function ContactCardView({
         </ul>
       </CardBody>
     </Card>
-  );
-}
-
-/** Maps the Keystone GraphQL contact fragment to the card's data shape. */
-export function toContactCardData(
-  contact: FragmentType<typeof ContactFields>,
-): ContactCardData {
-  const c = getFragmentData(ContactFields, contact);
-  return {
-    name: c.name ?? '',
-    title: c.title ?? null,
-    phone: c.phone ?? null,
-    email: c.email ?? null,
-    fax: c.fax ?? null,
-    website: c.website
-      ? {
-          label: c.website.label ?? '',
-          url: c.website.url?.url ?? null,
-          title: c.website.url?.title ?? null,
-        }
-      : null,
-  };
-}
-
-export function ContactCard({
-  contact,
-  isPrimary,
-}: {
-  contact: FragmentType<typeof ContactFields>;
-  isPrimary?: boolean;
-}) {
-  return (
-    <ContactCardView
-      contact={toContactCardData(contact)}
-      isPrimary={isPrimary}
-    />
   );
 }

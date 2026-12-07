@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - sites/widgets/**
-      - packages/sdk/**
+      - packages/cms-sdk/**
       - packages/ui/**
       - packages/tw-config/**
       - amplify.yml

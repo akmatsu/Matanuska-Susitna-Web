@@ -1,9 +1,9 @@
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkDirective from 'remark-directive';
-import { Process, Step, DocCollectionWrapper } from './components';
+import { Process, Step } from './components';
 import remarkDirectiveRehype from 'remark-directive-rehype';
-import { InternalLink } from './components/InternalLink';
+import { BrokenLink } from '@/components/static/BrokenLink';
 import { visit } from 'unist-util-visit';
 import { MDIframe } from './components/MdIframe';
 import { MdCallout } from './components/Callout';
@@ -86,8 +86,13 @@ export function MarkdownRenderer(props: { children?: string | null }) {
             </span>
           );
         },
-        'doc-collection': DocCollectionWrapper,
-        'internal-link': InternalLink,
+        // Keystone's markdown linked to records and document collections by
+        // Keystone id, which the Laravel CMS can't resolve. The link text is
+        // kept and shown as a broken link, like in rich text.
+        'doc-collection': () => null,
+        'internal-link': (props: { children?: React.ReactNode }) => (
+          <BrokenLink>{props.children}</BrokenLink>
+        ),
         iframe: MDIframe,
         calloutblock: MdCallout,
         columns: (props) => {

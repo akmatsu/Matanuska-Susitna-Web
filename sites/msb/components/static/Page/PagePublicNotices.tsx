@@ -1,22 +1,9 @@
 import { PageSection } from './PageSection';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import type { PublicNoticeSummary } from '@msb/cms-sdk';
 import {
   PublicNoticeCardView,
-  toPublicNoticeCardData,
   type PublicNoticeCardData,
 } from './PublicNoticeCard';
-
-const PagePublicNoticesFragment = gql(`
-  fragment PagePublicNotices on BasePageWithDefaultRelationships {
-    publicNotices(take: 5, orderBy: { urgency: desc }) {
-      id
-      urgency
-      publishAt
-      ...PublicNoticeFields
-    }
-  }
-`);
 
 export type PagePublicNoticeData = PublicNoticeCardData & {
   urgency: PublicNoticeSummary['urgency'] | null;
@@ -67,27 +54,4 @@ export function PagePublicNoticesView(props: {
       </ul>
     </PageSection>
   );
-}
-
-/** Maps the Keystone GraphQL page public notices fragment to view data. */
-export function toPagePublicNoticesData(
-  ref?: FragmentType<typeof PagePublicNoticesFragment>,
-): PagePublicNoticeData[] | null {
-  const data = getFragmentData(PagePublicNoticesFragment, ref);
-  if (!data) return null;
-
-  const items = 'publicNotices' in data ? data.publicNotices : null;
-  return (
-    items?.map((notice) => ({
-      ...toPublicNoticeCardData(notice),
-      urgency: notice.urgency ?? null,
-      publishAt: typeof notice.publishAt === 'string' ? notice.publishAt : null,
-    })) ?? null
-  );
-}
-
-export function PagePublicNotices(props: {
-  data?: FragmentType<typeof PagePublicNoticesFragment>;
-}) {
-  return <PagePublicNoticesView items={toPagePublicNoticesData(props.data)} />;
 }

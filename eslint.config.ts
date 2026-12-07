@@ -26,9 +26,6 @@ export default defineConfig(
     'out/**',
     'build/**',
     'next-env.d.ts',
-    'gql.ts',
-    'graphql.ts',
-    'packages/sdk/src/graphql/**',
     'packages/cms-sdk/src/generated/**',
   ]),
   {

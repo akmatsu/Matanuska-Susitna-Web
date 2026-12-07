@@ -11,13 +11,11 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@apollo/client-integration-nextjs": "catalog:",
     "@date-fns/tz": "catalog:",
     "@googleapis/calendar": "catalog:",
     "@matsugov/app-config": "workspace:^",
     "@matsugov/ui": "workspace:^",
     "@msb/cms-sdk": "workspace:^",
-    "@msb/js-sdk": "workspace:^",
     "@tiptap/core": "catalog:",
     "@tiptap/static-renderer": "catalog:",
     "@types/file-saver": "catalog:",

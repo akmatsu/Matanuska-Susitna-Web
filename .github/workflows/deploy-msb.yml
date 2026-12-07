@@ -7,7 +7,6 @@ on:
       - stage
     paths:
       - sites/msb/**
-      - packages/sdk/**
       - packages/cms-sdk/**
       - packages/ui/**
       - packages/tw-config/**
