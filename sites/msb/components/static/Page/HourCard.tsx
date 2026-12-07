@@ -1,13 +1,7 @@
 import { toTitleCase } from '@/utils/stringHelpers';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { OperatingHour } from '@msb/cms-sdk';
 
-const HourFields = gql(`
-  fragment HourFields on OperatingHour {
-    day
-    open
-    close
-  }
-`);
+export type HourData = Pick<OperatingHour, 'id' | 'day' | 'open' | 'close'>;
 
 function formatTo12Hour(value?: string | null) {
   if (!value) {
@@ -33,12 +27,10 @@ function formatTo12Hour(value?: string | null) {
   return `${hour12}:${minutes} ${period}`;
 }
 
-export function HourCard(props: { hour: FragmentType<typeof HourFields> }) {
-  const hour = getFragmentData(HourFields, props.hour);
-
+export function HourCard({ hour }: { hour: HourData }) {
   return (
     <div>
-      <p className="font-bold">{toTitleCase(hour.day!.replace(/-/g, ' '))}</p>
+      <p className="font-bold">{toTitleCase(hour.day.replace(/-/g, ' '))}</p>
       <p className="text-sm">
         {formatTo12Hour(hour.open)} - {formatTo12Hour(hour.close)}
       </p>

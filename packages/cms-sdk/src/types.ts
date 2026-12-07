@@ -45,3 +45,15 @@ export type Tag = Schemas['TagResource'];
 export type Alert = Schemas['AlertResource'];
 /** A redirect. `to.target` is null when the target is missing or unpublished. */
 export type Redirect = Schemas['RedirectResource'];
+
+/** Rich text pages share this: `content` is typed with the TipTap node union. */
+type WithTipTap<T> = Omit<T, 'content'> & { content: TipTapDoc | null };
+
+export type Park = WithTipTap<Schemas['ParkResource']>;
+export type Trail = WithTipTap<Schemas['TrailResource']>;
+export type Facility = WithTipTap<Schemas['FacilityResource']>;
+
+/** A street address. */
+export type Location = Schemas['LocationResource'];
+/** Opening hours for one day or range of days. `open`/`close` are 24-hour times. */
+export type OperatingHour = Schemas['OperatingHourResource'];

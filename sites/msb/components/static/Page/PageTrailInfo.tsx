@@ -1,37 +1,32 @@
 import clsx from 'clsx';
 import { PageSection } from './PageSection';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { Trail } from '@msb/cms-sdk';
 
-const trailInfoFragment = gql(`
-  fragment TrailInfo on Trail {
-    spring
-    summer
-    fall
-    winter
-    hiking
-    biking
-    horsebackRiding
-    crossCountrySkiing
-    snowshoeing
-    atv
-    dirtBiking
-    snowMachining
-    dogWalking
-    frisbeeGolf
-    running
-    mushing
-    open
-    difficulty
-    length
-    elevationChange
-    open
-  }
-`);
+export type TrailInfoData = Pick<
+  Trail,
+  | 'spring'
+  | 'summer'
+  | 'fall'
+  | 'winter'
+  | 'hiking'
+  | 'biking'
+  | 'horsebackRiding'
+  | 'crossCountrySkiing'
+  | 'snowshoeing'
+  | 'atv'
+  | 'dirtBiking'
+  | 'snowMachining'
+  | 'dogWalking'
+  | 'frisbeeGolf'
+  | 'running'
+  | 'mushing'
+  | 'open'
+  | 'difficulty'
+  | 'length'
+  | 'elevationChange'
+>;
 
-export function PageTrailInfo(props: {
-  trail: FragmentType<typeof trailInfoFragment>;
-}) {
-  const trail = getFragmentData(trailInfoFragment, props.trail);
+export function PageTrailInfo({ trail }: { trail: TrailInfoData }) {
   return (
     <>
       <PageSection title="Trails Seasons">

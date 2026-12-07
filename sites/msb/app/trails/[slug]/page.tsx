@@ -1,111 +1,41 @@
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getTrail } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import {
-  PageAddress,
-  PageListItems,
-  PageTrailInfo,
-} from '@/components/static/Page';
-import { gql } from '@msb/js-sdk/gql';
-import { BasePage } from '@/components/static/BasePage';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
-import { LinkButton } from '@/components/static/LinkButton';
-import v from 'voca';
+import { TRAIL_INCLUDES } from './trailIncludes';
+import { TrailView } from './TrailView';
 
-const metaQuery = gql(`
-  query GetTrailMeta(
-    $slug: String!
-  ) {
-    trail(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('trail', metaQuery, slug);
-};
-
-const trailQuery = gql(`
-  query GetTrail(
-    $slug: String!
-    $now: DateTime!
-  ) {
-    trail(where: { slug: $slug }) {
-      ...BasePageInfo
-      ...TrailInfo
-      park {
-        ...PageList
-      }
-      address {
-        ...AddressFields
-      }
-      maintainer
-    }
-  }
-`);
-
-export default async function Page(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-  const { data, error } = await getClientHandler({
-    query: trailQuery,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Trails come from the Laravel CMS REST API. Metadata and the page make
+ * the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadTrail(slug: string) {
+  return getTrail(slug, {
+    include: TRAIL_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching trail data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadTrail(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function TrailPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadTrail(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  const page = data?.trail;
-
-  if (!page) {
-    console.error('Trail not found for slug:', slug);
-    return notFound();
-  }
-
-  return (
-    <BasePage
-      data={page}
-      pageBodyProps={{
-        actionSlot: (
-          <>
-            {page.maintainer && (
-              <LinkButton
-                href={`/trails/updates?maintainer=${page.maintainer}`}
-                size="md"
-                color="primary"
-                className="not-prose"
-              >
-                View trail reports from{' '}
-                {page.maintainer
-                  .toLocaleLowerCase()
-                  .split(/[\s_]+/)
-                  .map((part) => v.capitalize(part))
-                  .join(' ')
-                  .split('-')
-                  .map((part) => v.capitalize(part))
-                  .join('-')}
-              </LinkButton>
-            )}
-          </>
-        ),
-      }}
-      rightSide={
-        <>
-          <PageAddress address={page.address} />
-          <PageTrailInfo trail={page} />
-          {page.park && <PageListItems items={[page.park]} title="Park" />}
-        </>
-      }
-    />
-  );
+  return <TrailView result={result} />;
 }
