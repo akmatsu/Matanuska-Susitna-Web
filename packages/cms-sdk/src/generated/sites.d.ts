@@ -527,7 +527,9 @@ export interface paths {
          * Get one landing page by its key
          * @description The key is the page's title as a URL slug, like `government`,
          *     `departments`, or `top-pages`. Highlights are sorted by priority
-         *     (lowest first), then by title.
+         *     (lowest first), then by title. Next to `data`, the response has the
+         *     records that the page's `content` links to (`references`) and the
+         *     document lists it shows (`documentCollections`).
          */
         get: operations["sites.v1.landing-pages.show"];
         put?: never;
@@ -1794,6 +1796,14 @@ export interface components {
             heroImage: string | null;
             /** @description Markdown. */
             body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown. It is null until the page is saved once after the
+             *     column was added, so a website should fall back to `body`.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
             highlights?: components["schemas"]["HighlightResource"][];
         };
         /** LocationResource */
@@ -3632,6 +3642,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["LandingPageResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
                     };
                 };
             };

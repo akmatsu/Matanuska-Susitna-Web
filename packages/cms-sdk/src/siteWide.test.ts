@@ -7,6 +7,9 @@ import { CmsApiError } from './core/client';
 import { listAlerts } from './alerts';
 import { listAllRedirects, listRedirects } from './redirects';
 import { recordPageView } from './pageViews';
+import { getHomePage } from './homePage';
+import { getLandingPage } from './landingPages';
+import { listTopPages } from './topPages';
 
 const fetchMock = vi.fn();
 
@@ -106,5 +109,59 @@ describe('recordPageView', () => {
     await expect(
       recordPageView({ pageType: 'Park', pageId: '!' }),
     ).rejects.toBeInstanceOf(CmsApiError);
+  });
+});
+
+describe('getHomePage', () => {
+  it('requests the includes and tags the request', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: { id: 1 } }));
+
+    await expect(
+      getHomePage({ include: ['featuredItems', 'highlights'] }),
+    ).resolves.toEqual({ data: { id: 1 } });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      'http://cms.test/api/sites/v1/home-page?include=featuredItems%2Chighlights',
+    );
+    expect(init.next.tags).toEqual(['cms', 'cms:home-page']);
+  });
+
+  it('returns null when there is no home page', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: 'Not found' }, 404));
+
+    await expect(getHomePage()).resolves.toBeNull();
+  });
+});
+
+describe('getLandingPage', () => {
+  it('gets the page by key with the list and item tags', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: {} }));
+
+    await getLandingPage('government', { include: ['highlights'] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      'http://cms.test/api/sites/v1/landing-pages/government?include=highlights',
+    );
+    expect(init.next.tags).toEqual([
+      'cms',
+      'cms:landing-pages',
+      'cms:landing-pages:government',
+    ]);
+  });
+});
+
+describe('listTopPages', () => {
+  it('sends the date range and limit', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: [] }));
+
+    await expect(
+      listTopPages({ from: '2026-11-01', limit: 8 }),
+    ).resolves.toEqual([]);
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://cms.test/api/sites/v1/top-pages?from=2026-11-01&limit=8',
+    );
   });
 });

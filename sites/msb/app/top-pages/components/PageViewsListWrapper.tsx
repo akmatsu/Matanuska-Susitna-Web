@@ -1,75 +1,32 @@
 'use client';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { Button, Table, Td, Th, THead, Tr } from '@matsugov/ui';
 import { Link } from '@/components/static/Link';
-import { getRedirectUrl } from '@/utils/stringHelpers';
 import { useState } from 'react';
-import { PageViewsListFragment as PVLF } from '@msb/js-sdk/graphql';
 
-const PageViewsListFragment = gql(`
-  fragment PageViewsList on TopPage {
-    pageId
-    item {
-      __typename
-      ... on BasePageWithSlug {
-        id
-        slug
-      }
-
-      ... on ElectionsPage {
-        id
-        title
-      }
-
-      ... on Url {
-        title
-        url
-      }
-
-      ... on AssemblyDistrict {
-        title
-        slug
-      }
-
-      ... on Topic {
-        title
-        slug
-      }
-
-      ... on BasePage {
-        title
-      }
-    }
-  }
-`);
+/** One page in the table. `rank` is its place by view count. */
+export type PageViewRow = {
+  key: string;
+  title: string;
+  href: string;
+  rank: number;
+};
 
 export function PageViewsListWrapper({
   defaultSortBy = 'popularity',
   ...props
 }: {
   title?: string;
-  data?: FragmentType<typeof PageViewsListFragment>[] | null;
+  rows: PageViewRow[];
   defaultSortBy?: 'popularity' | 'alphabetical';
 }) {
-  const data = getFragmentData(PageViewsListFragment, props.data);
   const [sortBy, setSortBy] = useState<'popularity' | 'alphabetical'>(
     defaultSortBy,
   );
 
-  if (!data) return null;
-
-  let viewsWithRanks: (PVLF & { rank: number })[] = [];
-  if (sortBy === 'popularity') {
-    viewsWithRanks = data.map((view, index) => ({ ...view, rank: index + 1 }));
-  } else if (sortBy === 'alphabetical') {
-    viewsWithRanks = data
-      .map((view, index) => ({ ...view, rank: index + 1 }))
-      .sort((a, b) => {
-        const titleA = a.item?.title || '';
-        const titleB = b.item?.title || '';
-        return titleA.localeCompare(titleB);
-      });
-  }
+  const rows =
+    sortBy === 'alphabetical'
+      ? [...props.rows].sort((a, b) => a.title.localeCompare(b.title))
+      : props.rows;
 
   return (
     <div>
@@ -108,12 +65,10 @@ export function PageViewsListWrapper({
           </Tr>
         </THead>
         <tbody>
-          {viewsWithRanks.map((page) => (
-            <Tr key={page.pageId}>
+          {rows.map((page) => (
+            <Tr key={page.key}>
               <Td>
-                <Link href={getRedirectUrl(page.item) || ''}>
-                  {page.item?.title}
-                </Link>
+                <Link href={page.href}>{page.title}</Link>
               </Td>
               <Td>{page.rank}</Td>
             </Tr>

@@ -1,125 +1,59 @@
-import { MarkdownRenderer } from '@/components/server/MarkdownRenderer';
 import { PublicNotices } from '@/components/static/landing';
 import { HomePageHighlightCard } from '@/components/static/landing/HomePageHighlightCard';
+import { LandingPageBody } from '@/components/static/landing/LandingPageBody';
 import { DarkFlatCard } from '@/components/static/LandingPage/ProminentCard';
 import { Link } from '@/components/static/Link';
 import { PageContainer } from '@/components/static/Page';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { getClientHandler } from '@/utils/apollo/utils';
 import { Hero } from '@matsugov/ui';
 import { Text } from '@matsugov/ui/Text';
-import { gql } from '@msb/js-sdk/gql';
-import { listAllOrgUnits } from '@msb/cms-sdk';
+import {
+  getBoard,
+  getTopic,
+  listAllOrgUnits,
+  listPublicNotices,
+} from '@msb/cms-sdk';
 import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
 import clsx from 'clsx';
 import { notFound } from 'next/navigation';
 
-const metaQuery = gql(`
-  query GetGovernmentPageMeta {
-    landingPage(where: { title: "Government" }) {
-      title
-      description
-    }
-  }
-`);
+const LANDING_PAGE_KEY = 'government';
 
-export async function generateMetadata() {
-  try {
-    const { data } = await getClientHandler({
-      query: metaQuery,
-    });
-    return {
-      title: `MSB - ${data?.landingPage?.title || 'Government'}`,
-      description: data?.landingPage?.description,
-    };
-  } catch (error: any) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    if (error.networkError?.result?.errors) {
-      console.error(
-        'Network error: ',
-        JSON.stringify(error.networkError.result.errors, null, 2),
-      );
-    }
-
-    throw error;
-  }
+export function generateMetadata() {
+  return landingPageMetadata(LANDING_PAGE_KEY, 'Government');
 }
 
-const query = gql(`
-  query GovernmentPage($date: DateTime!) {
-    landingPage(where:  {
-       title: "Government"
-    }) {
-      heroImage
-      title
-      description
-      body
-      highlights(orderBy:  {
-         priority: asc
-      }, take:2) {
-        id
-        createdAt
-        priority
-        ...HomePageHighlightCard
-      }
-    }
-
-    topic(where: {
-      slug: "mayor"
-    }) {
-      title
-      description
-    }
-
-    board(where: {
-      slug: "assembly"
-    }) {
-      title
-      description
-    }
-
-    publicNotices(take: 5, orderBy: { urgency: desc }, where: { OR: [{ unpublishAt: { gte: $date } }, { unpublishAt: { equals: null} }] } ) {
-      ...PublicNoticeList
-    }
-  }
-`);
-
 export default async function GovernmentPage() {
-  // The page text still comes from Keystone. The offices come from the
-  // Laravel CMS, sorted by title.
-  const [{ data }, offices] = await Promise.all([
-    getClientHandler({
-      query,
-      variables: {
-        date: new Date().toISOString(),
-      },
-    }),
+  const cache = { revalidate: NEXT_DEFAULT_REVALIDATE };
+  const [result, mayor, assembly, notices, offices] = await Promise.all([
+    loadLandingPage(LANDING_PAGE_KEY),
+    getTopic('mayor', cache),
+    getBoard('assembly', cache),
+    listPublicNotices({ sort: '-urgency', perPage: 5, ...cache }),
+    // Sorted by title.
     listAllOrgUnits({
       filter: { unitType: ['office'], showPage: true },
-      revalidate: NEXT_DEFAULT_REVALIDATE,
+      ...cache,
     }),
   ]);
 
-  if (!data) {
-    return notFound();
-  }
+  if (!result) return notFound();
 
-  const page = data.landingPage;
-  const publicNotices = data.publicNotices;
-  if (!page) return notFound();
-
-  const highlights = page.highlights;
+  const page = result.data;
+  const publicNotices = notices.data;
+  const highlights = page.highlights.slice(0, 2);
 
   const elected = [
     {
-      title: data.topic?.title,
-      description: data.topic?.description,
+      title: mayor?.data.title,
+      description: mayor?.data.description,
       href: '/mayor',
       icon: 'icon-[mdi--account-tie-woman]',
     },
     {
-      title: data.board?.title,
-      description: data.board?.description,
+      title: assembly?.data.title,
+      description: assembly?.data.description,
       href: '/assembly',
       icon: 'icon-[mdi--account-group]',
     },
@@ -133,11 +67,7 @@ export default async function GovernmentPage() {
           <PageContainer size="lg">
             <ProseWrapper>
               <h1 className="mt-0">{page.title}</h1>
-              {page.body ? (
-                <MarkdownRenderer>{page.body}</MarkdownRenderer>
-              ) : (
-                <p>{page.description}</p>
-              )}
+              <LandingPageBody result={result} />
             </ProseWrapper>
           </PageContainer>
         </section>
@@ -301,7 +231,7 @@ export default async function GovernmentPage() {
               <div className="col-span-5 sm:col-span-2">
                 <ul className="not-prose flex flex-col gap-4">
                   {highlights.map((item) => (
-                    <HomePageHighlightCard data={item} key={item.id} />
+                    <HomePageHighlightCard highlight={item} key={item.id} />
                   ))}
                 </ul>
               </div>

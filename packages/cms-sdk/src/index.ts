@@ -25,3 +25,7 @@ export * from './boards';
 export * from './boardPage';
 export * from './elections';
 export * from './electionsPage';
+export * from './events';
+export * from './homePage';
+export * from './landingPages';
+export * from './topPages';
