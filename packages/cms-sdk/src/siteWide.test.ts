@@ -10,6 +10,7 @@ import { recordPageView } from './pageViews';
 import { getHomePage } from './homePage';
 import { getLandingPage } from './landingPages';
 import { listTopPages } from './topPages';
+import { getDocumentCollection } from './documentCollections';
 
 const fetchMock = vi.fn();
 
@@ -163,5 +164,29 @@ describe('listTopPages', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(
       'http://cms.test/api/sites/v1/top-pages?from=2026-11-01&limit=8',
     );
+  });
+});
+
+describe('getDocumentCollection', () => {
+  it('gets the collection by id with its tag', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ data: { id: '7', title: 'Forms', documents: [] } }),
+    );
+
+    await expect(getDocumentCollection('7')).resolves.toEqual({
+      id: '7',
+      title: 'Forms',
+      documents: [],
+    });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://cms.test/api/sites/v1/document-collections/7');
+    expect(init.next.tags).toEqual(['cms', 'cms:document-collections:7']);
+  });
+
+  it('returns null when it does not exist', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ message: 'Not found' }, 404));
+
+    await expect(getDocumentCollection('nope')).resolves.toBeNull();
   });
 });

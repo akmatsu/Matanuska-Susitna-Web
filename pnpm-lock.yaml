@@ -508,9 +508,6 @@ importers:
       '@matsugov/tw-config':
         specifier: workspace:^
         version: link:../tw-config
-      '@msb/js-sdk':
-        specifier: workspace:^
-        version: link:../sdk
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.3
@@ -754,9 +751,9 @@ importers:
       '@matsugov/ui':
         specifier: workspace:^
         version: link:../../packages/ui
-      '@msb/js-sdk':
+      '@msb/cms-sdk':
         specifier: workspace:^
-        version: link:../../packages/sdk
+        version: link:../../packages/cms-sdk
       next:
         specifier: ^16.2.11
         version: 16.2.11(@babel/core@7.29.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

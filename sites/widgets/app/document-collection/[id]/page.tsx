@@ -1,14 +1,5 @@
-import { getClient } from '@/utils';
 import { DocumentCollection } from '@matsugov/ui/DocumentCollection';
-import { gql } from '@msb/js-sdk/gql';
-
-const getDocCollection = gql(`
-  query GetDocumentCollectionWidget($where: DocumentCollectionWhereUniqueInput!) {
-    documentCollection(where: $where) {
-      ...DocumentCollectionDisplay
-    }
-  }
-`);
+import { getDocumentCollection } from '@msb/cms-sdk';
 
 export default async function Page({
   params,
@@ -23,39 +14,17 @@ export default async function Page({
   const doNotCenterLabel = center_label === 'false';
   const hideTitle = hide_title === 'true';
 
-  const { data, error } = await getClient().query({
-    query: getDocCollection,
-    variables: {
-      where: {
-        id: id,
-      },
-    },
-    context: {
-      fetchOptions: {
-        next: {
-          revalidate: 60 * 5,
-        },
-      },
-    },
-  });
-
-  if (error) {
-    console.error(error);
-
-    return <div className="h-screen w-screen">{error.message}</div>;
-  }
-
-  if (!data) {
-    return <div className="h-screen w-screen">No Data</div>;
-  }
+  // Errors are thrown, so Next shows its error page instead of the raw
+  // error message.
+  const collection = await getDocumentCollection(id, { revalidate: 60 * 5 });
 
   return (
     <div className="h-screen w-screen">
-      {data.documentCollection ? (
+      {collection ? (
         <DocumentCollection
           centerLabel={!doNotCenterLabel}
           linkStyle={link_style as 'button' | 'link' | undefined}
-          collection={data.documentCollection}
+          collection={collection}
           hideTitle={hideTitle}
         />
       ) : (

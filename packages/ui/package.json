@@ -48,7 +48,6 @@
   "devDependencies": {
     "@matsugov/tsconfig": "workspace:^",
     "@matsugov/tw-config": "workspace:^",
-    "@msb/js-sdk": "workspace:^",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -63,7 +62,6 @@
   },
   "peerDependencies": {
     "@matsugov/tw-config": "workspace:^",
-    "@msb/js-sdk": "workspace:^",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },

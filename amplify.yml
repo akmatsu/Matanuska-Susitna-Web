@@ -63,6 +63,10 @@ applications:
           commands:
             - echo "MSB_API_URL=$MSB_API_URL" >> ./sites/widgets/.env
             - echo "MSB_API_KEY=$MSB_API_KEY" >> ./sites/widgets/.env
+            # Laravel CMS REST API (server only; used by @msb/cms-sdk).
+            # CMS_API_KEY is the CMS's API_KEY_WIDGETS value.
+            - echo "CMS_API_KEY=$CMS_API_KEY" >> ./sites/widgets/.env
+            - echo "CMS_API_URL=$PROD_CMS_API_URL" >> ./sites/widgets/.env
             - pnpm run wid:build
       artifacts:
         baseDirectory: sites/widgets/.next

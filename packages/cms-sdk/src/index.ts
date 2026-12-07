@@ -29,3 +29,4 @@ export * from './events';
 export * from './homePage';
 export * from './landingPages';
 export * from './topPages';
+export * from './documentCollections';
