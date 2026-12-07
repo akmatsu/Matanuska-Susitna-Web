@@ -1,31 +1,18 @@
-import { getClientHandler } from '@/utils/apollo/utils';
+import { listAlerts, type Alert as CmsAlert } from '@msb/cms-sdk';
 import { MarkdownRenderer } from './MarkdownRenderer/MarkdownRenderer';
 import { Alert } from '@matsugov/ui/Alert';
-import { gql } from '@msb/js-sdk/gql';
-
-const getAlerts = gql(`
-  query GetAlerts {
-    alerts {
-      id
-      title
-      urgency
-      body
-    }
-  }
-`);
 
 export async function Alerts() {
-  const { data, error } = await getClientHandler({
-    query: getAlerts,
-  });
-
-  if (error) {
+  let alerts: CmsAlert[];
+  try {
+    alerts = await listAlerts();
+  } catch (error) {
+    // Alerts are on every page, so a CMS outage shouldn't take pages down.
     console.error('Error fetching alerts:', error);
     return;
   }
 
-  function getAlertType(urgency: number | string) {
-    urgency = typeof urgency === 'string' ? parseInt(urgency) : urgency;
+  function getAlertType(urgency: number) {
     switch (urgency) {
       case 1:
         return 'success';
@@ -42,12 +29,12 @@ export async function Alerts() {
 
   return (
     <>
-      {!!data?.alerts?.length && (
+      {!!alerts.length && (
         <ul>
-          {data?.alerts.map((alert) => (
+          {alerts.map((alert) => (
             <li key={alert.id}>
               <Alert
-                type={getAlertType(alert.urgency!)}
+                type={getAlertType(alert.urgency)}
                 slim={!!alert.urgency && alert.urgency < 4}
                 title={
                   !!alert.urgency && alert.urgency >= 4

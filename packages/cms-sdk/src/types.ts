@@ -41,3 +41,7 @@ export type PageSummary = Schemas['PageSummaryResource'];
 export type EventSummary = Schemas['EventSummaryResource'];
 export type PublicNoticeSummary = Schemas['PublicNoticeSummaryResource'];
 export type Tag = Schemas['TagResource'];
+/** A site-wide alert. `body` is markdown. */
+export type Alert = Schemas['AlertResource'];
+/** A redirect. `to.target` is null when the target is missing or unpublished. */
+export type Redirect = Schemas['RedirectResource'];
