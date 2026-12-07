@@ -23,15 +23,9 @@ export type PagePublicNoticeData = PublicNoticeCardData & {
   publishAt: PublicNoticeSummary['publishAt'];
 };
 
-function normalizeDate(value: unknown): string | number | Date {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return new Date();
+/** Missing dates sort as equal, so notices without one keep their order. */
+function timeOf(value: string | null) {
+  return value ? new Date(value).getTime() : 0;
 }
 
 export function PagePublicNoticesView(props: {
@@ -44,10 +38,7 @@ export function PagePublicNoticesView(props: {
     const aPriority = a.urgency ?? Infinity;
     const bPriority = b.urgency ?? Infinity;
     if (aPriority === bPriority) {
-      return (
-        new Date(normalizeDate(b.publishAt)).getTime() -
-        new Date(normalizeDate(a.publishAt)).getTime()
-      );
+      return timeOf(b.publishAt) - timeOf(a.publishAt);
     }
 
     return aPriority - bPriority;

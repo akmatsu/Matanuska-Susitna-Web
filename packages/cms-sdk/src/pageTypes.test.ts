@@ -78,6 +78,13 @@ const pageTypes: PageTypeRow[] = [
     'assembly-districts',
     'assembly-district',
   ],
+  [
+    sdk.getPublicNotice,
+    sdk.getPublicNoticeDraft,
+    sdk.listPublicNotices,
+    'public-notices',
+    'public-notice',
+  ],
 ];
 
 describe.each(pageTypes)(

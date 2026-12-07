@@ -1,82 +1,41 @@
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getPublicNotice } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PageListItems } from '@/components/static/Page';
-import { gql } from '@msb/js-sdk/gql';
-import { BasePage } from '@/components/static/BasePage';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+import { PUBLIC_NOTICE_INCLUDES } from './publicNoticeIncludes';
+import { PublicNoticeView } from './PublicNoticeView';
 
-const metaQuery = gql(`
-  query GetPublicNoticeMeta($slug: String!) {
-    publicNotice(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('publicNotice', metaQuery, slug);
-};
-
-const getPage = gql(`
-  query GetPublicNotice($slug: String!, $now: DateTime!) {
-    publicNotice(where: { slug: $slug }) {
-      ...BasePageInfo
-      parks {
-        ...PageList
-      }
-      facilities {
-        ...PageList
-      }
-      trails {
-        ...PageList
-      }
-      boards {
-        ...PageList
-      }
-    }
-  }
-`);
-
-export default async function Page(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-  const { data, error } = await getClientHandler({
-    query: getPage,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Public Notice pages come from the Laravel CMS REST API. Metadata and the page
+ * make the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadPublicNotice(slug: string) {
+  return getPublicNotice(slug, {
+    include: PUBLIC_NOTICE_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching community data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadPublicNotice(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function PublicNoticePage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadPublicNotice(slug);
+
+  if (!result) {
     return notFound();
   }
 
-  if (!data?.publicNotice) {
-    console.error('Public notice not found for slug:', slug);
-    return notFound();
-  }
-
-  const page = data.publicNotice;
-
-  return (
-    <BasePage
-      data={page}
-      pageContainerProps={{ className: 'relative' }}
-      rightSide={
-        <>
-          <PageListItems items={page.facilities} title="Facilities" />
-          <PageListItems items={page.parks} title="Parks" />
-          <PageListItems items={page.trails} title="Trails" />
-          <PageListItems items={page.boards} title="Boards" />
-        </>
-      }
-    />
-  );
+  return <PublicNoticeView result={result} />;
 }

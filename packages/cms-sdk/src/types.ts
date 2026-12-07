@@ -61,3 +61,4 @@ export type Community = WithTipTap<Schemas['CommunityResource']>;
 export type AssemblyDistrict = WithTipTap<Schemas['AssemblyDistrictResource']>;
 /** An image. Use `description` as the alt text. */
 export type CmsImage = Schemas['ImageResource'];
+export type PublicNotice = WithTipTap<Schemas['PublicNoticeResource']>;
