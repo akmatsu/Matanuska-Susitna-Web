@@ -2,7 +2,7 @@
 
 A typed client for the sites REST API of the Laravel/Filament CMS (`laravel-based-cms`).
 
-This package replaces `@msb/js-sdk` (Keystone GraphQL) one page type at a time. Services, topics and org units use it so far.
+msb and widgets read all CMS data through this package. It replaced `@msb/js-sdk` (Keystone GraphQL).
 
 ## Server only
 
@@ -14,10 +14,10 @@ This package replaces `@msb/js-sdk` (Keystone GraphQL) one page type at a time. 
 
 Set these in each site that uses the package. Don't use a `NEXT_PUBLIC_` prefix.
 
-| Name          | Example                              | Notes                                                    |
-| ------------- | ------------------------------------ | -------------------------------------------------------- |
-| `CMS_API_URL` | `http://localhost:8000/api/sites/v1` | Base URL of the sites API, including `/api/sites/v1`.    |
-| `CMS_API_KEY` | (secret)                             | The site's key. For msb this is the CMS's `API_KEY_MSB`. |
+| Name          | Example                              | Notes                                                                 |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| `CMS_API_URL` | `http://localhost:8000/api/sites/v1` | Base URL of the sites API, including `/api/sites/v1`.                 |
+| `CMS_API_KEY` | (secret)                             | The site's key: `API_KEY_MSB` for msb, `API_KEY_WIDGETS` for widgets. |
 
 A missing value throws a clear error on the first request.
 
@@ -36,19 +36,35 @@ result.data.contacts; // typed as present, because it was included
 result.data.tags; // type error: not included
 ```
 
-- **`getService()`** / **`getTopic()`** / **`getOrgUnit()`** return `null` on a 404. Other non-2xx responses throw a `CmsApiError` with `status`, `path` and, for a 422, `errors`.
-- **`listServices()`** / **`listTopics()`** / **`listOrgUnits()`** return one page.
-- **`listAllServices()`** / **`listAllTopics()`** / **`listAllOrgUnits()`** walk every page.
+### Page types
+
+Each page type has the same four functions, named after the type (here, parks):
+
+- **`getPark(slug, { include })`** returns `null` on a 404. Other non-2xx responses throw a `CmsApiError` with `status`, `path` and, for a 422, `errors`.
+- **`getParkDraft(link, { include })`** loads a draft (see below).
+- **`listParks({ include, filter, sort, page, perPage })`** returns one page.
+- **`listAllParks({ include, filter, sort })`** walks every page.
+
+The page types are services, topics, org units, parks, trails, facilities, communities, assembly districts, public notices, plans, policies, boards, elections and events.
+
+- Org units are returned even when `showPage` is `false`. The site decides whether they get a page. Use `filter: { showPage: true }` for lists of pages.
+- Every record has a `path`: where it lives on the public site. Link with it instead of building URLs.
+
+### Single pages and other data
+
+- **`getHomePage()`**, **`getBoardPage()`** and **`getElectionsPage()`** get pages that exist once. They return `null` when the CMS has no such page yet.
+- **`getLandingPage(key)`** gets a landing page by its key (its title as a slug, like `government`). `content` is null until the page is saved once with the rich text editor, so fall back to the markdown `body`.
+- **`getDocumentCollection(id)`** gets a document collection with its published documents.
+- **`listTopPages({ from, to, limit })`** returns the most viewed pages.
 - **`listAlerts()`** returns every site-wide alert. Alert `body` is markdown.
 - **`listAllRedirects()`** returns every redirect. `to.target` is null when the target is missing or unpublished; don't redirect then.
 - **`recordPageView({ pageType, pageId })`** posts a page view. `pageType` is a Keystone list name (`PAGE_VIEW_TYPES`). Use `isValidPageView()` on anything that comes from a browser.
-- Org units are returned even when `showPage` is `false`. The site decides whether they get a page. Use `filter: { showPage: true }` for lists of pages.
 
 ## Draft previews
 
-**`getTopicDraft()`**, **`getServiceDraft()`** and **`getOrgUnitDraft()`** load a draft. Both take `({ id, expires, signature }, { include })`. The CMS's Preview button makes a signed link to the site's draft page, and the page passes the link's `id`, `expires` and `signature` through unchanged.
+The `get<Type>Draft()` functions load a draft. They take `({ id, expires, signature }, { include })`. The CMS's Preview button makes a signed link to the site's draft page, and the page passes the link's `id`, `expires` and `signature` through unchanged.
 
-- The response has the same shape as the live record's (`getTopic()`, `getService()`, `getOrgUnit()`), so the page can render a draft with the live page's code.
+- The response has the same shape as the live record's, so the page can render a draft with the live page's code.
 - They return `null` when the draft is gone (usually because it was published).
 - They throw a `CmsApiError` with status 403 when the link is invalid or expired.
 - They are never cached (`cache: 'no-store'`).
@@ -59,6 +75,10 @@ result.data.tags; // type error: not included
 Requests use the Next.js data cache through `fetch`'s `next` option. The default is `revalidate: 60`.
 
 Every request (except draft previews) is tagged, e.g. `cms`, `cms:services` and `cms:services:<slug>`. The resource part is the sites API path segment. In apps with `cacheComponents` turned on, wrap calls in `'use cache'`.
+
+- Single pages use one tag, like `cms:home-page`.
+- A landing page has both `cms:landing-pages` and `cms:landing-pages:<key>`, because the CMS sends only the first one when a highlight changes.
+- Top pages have only `cms`. New views send no webhook, so the counts refresh on the `revalidate` time.
 
 ### Publish webhook
 
@@ -85,7 +105,7 @@ This needs the `laravel-based-cms` repo checked out next to this one (`../larave
 ## Adding a page type
 
 1. Regenerate the types once the CMS has the new endpoint.
-2. Add `src/<resource>.ts` following `services.ts`, `topics.ts` or `orgUnits.ts`:
+2. Add `src/<resource>.ts` following `parks.ts`:
    - Define the `<Type>Include`, `<Type>Sort` and `<Type>Filter` types. The include and sort types come from the generated `CmsQuery`. Each filter key is sent as `filter[<key>]`, so name the keys the way the CMS does.
    - Call `pageResource()` (in `src/core/pageResource.ts`) with the resource name and the show, draft and list paths.
    - Export its `get`, `getDraft`, `list` and `listAll` as `get<Type>`, `get<Type>Draft`, `list<Types>` and `listAll<Types>`.

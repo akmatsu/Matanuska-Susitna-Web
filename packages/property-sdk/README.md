@@ -21,4 +21,4 @@ Path inputs are normalized and rejected if they contain traversal segments (`..`
 
 ## Why a package
 
-Per the monorepo roadmap, the legacy KeystoneJS/GraphQL stack is being replaced with REST APIs consumed via `fetch`. New shared REST clients live here (rather than in each site's `utils/`) so `sites/msb`, `sites/widgets`, and `sites/myprop` can adopt them together when needed.
+The sites read their APIs over REST with `fetch` (the KeystoneJS/GraphQL stack is gone). New shared REST clients live here (rather than in each site's `utils/`) so `sites/msb`, `sites/widgets`, and `sites/myprop` can adopt them together when needed.

@@ -22,8 +22,7 @@ This is a Turborepo + pnpm workspace running Next.js 16 (App Router) and React 1
 - `packages/tsconfig` — shared TypeScript configurations.
 - `packages/app-config` — shared app configurations.
 - `packages/ui` (`@matsugov/ui`) — shared React/Tailwind component library.
-- `packages/sdk` (`@msb/js-sdk`) — Apollo client + generated GraphQL types against the MSB CMS.
-- `packages/cms-sdk` (`@msb/cms-sdk`) — typed REST client for the new Laravel CMS, with types generated from its OpenAPI spec (`pnpm cms:codegen`). Server only. Services are the first page type using it; see its README.
+- `packages/cms-sdk` (`@msb/cms-sdk`) — typed REST client for the Laravel CMS, with types generated from its OpenAPI spec (`pnpm cms:codegen`). Server only. msb and widgets read all CMS data through it; see its README.
 - `packages/map` (`@msb/map`) — ArcGIS wrapper used by the widgets map.
 - `packages/search-sdk` — TypeSense adapter shared across search UIs.
 - `packages/tw-config` — shared Tailwind v4 tokens (`msb.tw.css`, `uswds-colors.tw.css`).
@@ -39,7 +38,7 @@ Run from the repo root unless noted.
 - `pnpm install` — install all workspaces.
 - `pnpm msb:dev` / `pnpm wid:dev` / `pnpm myp:dev` / `pnpm ui:dev` — start a single app or Storybook.
 - `pnpm msb:build` / `pnpm wid:build` / `pnpm myp:build` / `pnpm ui:build` — production builds.
-- `pnpm codegen` / `pnpm codegen:watch` — regenerate GraphQL types (requires the sibling `matanuska-susitna-cms` checkout — see [packages/sdk/codegen.ts](packages/sdk/codegen.ts)).
+- `pnpm cms:codegen` — regenerate the CMS API types from the OpenAPI spec (requires the sibling `laravel-based-cms` checkout).
 - `pnpm lint` / `pnpm lint:fix` — ESLint across the repo.
 
 ## Hard rules
@@ -47,7 +46,7 @@ Run from the repo root unless noted.
 - Use the App Router. Don't introduce `pages/` directories.
 - Default to Server Components. Only add `'use client'` when needed, and place the file under `components/client/` to keep barrels clean (see [sites/msb/components/README.md](sites/msb/components/README.md)).
 - The site middleware is `sites/msb/proxy.ts` (Next 16 rename of `middleware.ts`). Preserve the `auth()` wrapper and the inline-literal matcher.
-- All GraphQL goes through `@msb/js-sdk`; never instantiate Apollo directly in app code.
+- All CMS data goes through `@msb/cms-sdk`, from server code only. The CMS API has no CORS and the key is secret, so client components get data as props or through a route handler.
 - All TypeSense/InstantSearch UI goes through `sites/msb/components/static/search/InstantSearchWrapper.tsx`.
 - Format with Prettier (`prettier-plugin-tailwindcss` sorts Tailwind classes — don't reorder by hand).
 - Commits follow Conventional Commits.
@@ -55,18 +54,16 @@ Run from the repo root unless noted.
 
 ## Backend & roadmap (decoupled architecture)
 
-This frontend is decoupled from its CMS, and the CMS is mid-migration. Keep both eras in mind when picking patterns:
+This frontend is decoupled from its CMS: a custom Laravel + Filament headless CMS (`laravel-based-cms`). It replaced a KeystoneJS CMS, and no Keystone or GraphQL code is left.
 
-- **Today:** A KeystoneJS headless CMS serves data over **GraphQL**, consumed via `@msb/js-sdk` (Apollo). The GraphQL surface is intentionally noted as accumulating complexity — don't add to it unless required for shipping legacy features.
-- **Coming:** A custom Laravel + Filament headless CMS will replace Keystone. The new API is **REST**, consumed with `fetch` — no GraphQL, no Apollo. For new data layers, prefer thin REST adapters using Next 16 fetch caching (`fetch(..., { next: { tags, revalidate } })`, `'use cache'` + `cacheTag`) so the swap is straightforward. Put shared clients in `packages/sdk` (or a successor) rather than each app.
-- **Content field:** Legacy `body` is Markdown, rendered by `sites/msb/components/server/MarkdownRenderer`. The new CMS replaces it with a JSON `content` field using the **TipTap** schema. It is **undecided** whether the backend will pre-render TipTap to HTML or ship raw JSON for the Next.js app to render. Until that lands, keep new rich-text rendering behind a single component boundary so the implementation can be swapped, and sanitize either way (allowlist TipTap node types when rendering client-side; reuse the markdown renderer's sanitization rules when rendering server-supplied HTML).
-- Both pipelines may run in parallel during the cutover. Don't rip out Apollo/Markdown code until the migration is announced, but call out new Keystone-only work as migration debt in PR descriptions.
-
-When in doubt about a Next.js API, open the matching file under `node_modules/next/dist/docs/01-app/` instead of guessing.
+- **API:** The CMS's sites API is **REST**, read with `fetch` through `@msb/cms-sdk`. Don't add GraphQL or Apollo.
+- **Caching:** Requests use Next 16 fetch caching with tags (`cms`, `cms:<resource>`, `cms:<resource>:<key>`) and a `revalidate` time as a backstop. When something is saved, the CMS calls `sites/msb/app/api/revalidate/route.ts`, which expires the matching tags. See the cms-sdk README.
+- **Rich text:** Pages have a JSON `content` field in the **TipTap** schema. Render it only with `sites/msb/components/server/RichContent`, which allowlists node and mark types. Some records still have markdown fallbacks (alert `body`, a landing page's `body` until its `content` is saved), rendered by `sites/msb/components/server/MarkdownRenderer`.
+- **Drafts:** The CMS's Preview button opens `<live page path>/draft?id=&expires=&signature=`. Each page type has a `draft/page.tsx` that uses `components/server/DraftPreview.tsx`.
 
 ## General Instructions
 
 - **Very IMPORTANT: NEVER use emojis. Especially in file names or commit messages.**
-- Before creating a new component or function, search for one that already exists — check `packages/ui` for existing components. Check `packages/open-data`, `packages/sdk`, and `packages/property-sdk` for existing API functions. Check `packages/tw-config` for existing Tailwind tokens. Check `packages/tsconfig` for existing TypeScript configurations. Check `packages/app-config` for other shared variables/configurations. If you find one, reuse it rather than creating a new one.
+- Before creating a new component or function, search for one that already exists — check `packages/ui` for existing components. Check `packages/open-data`, `packages/cms-sdk`, and `packages/property-sdk` for existing API functions. Check `packages/tw-config` for existing Tailwind tokens. Check `packages/tsconfig` for existing TypeScript configurations. Check `packages/app-config` for other shared variables/configurations. If you find one, reuse it rather than creating a new one.
 - When styling with tailwindcss refer to `packages/tw-config` for existing tokens and to view our existing design system and color theme.
 - If the same logic is needed in a second place, extract it to the appropriate location above rather than duplicating it — don't force an abstraction on first use.
