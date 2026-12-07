@@ -1,85 +1,41 @@
-import { AssemblyMemberInfo } from '@/components/static/AssemblyDistrictInfo';
-import { BasePage } from '@/components/static/BasePage';
-import { PageAddress, PageListItems } from '@/components/static/Page';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getAssemblyDistrict } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ASSEMBLY_DISTRICT_INCLUDES } from './assemblyDistrictIncludes';
+import { AssemblyDistrictView } from './AssemblyDistrictView';
 
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+type Props = { params: Promise<{ slug: string }> };
 
-const metaQuery = gql(`
-  query GetAssemblyDistrictMeta($slug: String!) {
-    assemblyDistrict(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
-
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('assemblyDistrict', metaQuery, slug);
-};
-
-const getAssemblyDistrict = gql(`
-    query GetAssemblyDistrict(
-    $slug: String!
-    $now: DateTime!
-  ) {
-    assemblyDistrict(where: { slug: $slug }) {
-      ...BasePageInfo
-      ...AssemblyMemberInfo
-      address {
-        ...AddressFields
-      }
-      parks {
-        ...PageList
-      }
-      facilities {
-        ...PageList
-      }
-      trails {
-        ...PageList
-      }
-      boards {
-        ...PageList
-      }
-    }
-  }
-`);
-
-export default async function DistrictPage(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-  const { data, error } = await getClientHandler({
-    query: getAssemblyDistrict,
-    variables: { slug, now: new Date().toISOString() },
+/**
+ * Assembly District pages come from the Laravel CMS REST API. Metadata and the page
+ * make the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadAssemblyDistrict(slug: string) {
+  return getAssemblyDistrict(slug, {
+    include: ASSEMBLY_DISTRICT_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching community data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadAssemblyDistrict(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function DistrictPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadAssemblyDistrict(slug);
+
+  if (!result) {
     return notFound();
   }
-  if (!data?.assemblyDistrict) {
-    console.error('Community not found for slug:', slug);
-    return notFound();
-  }
 
-  const page = data.assemblyDistrict;
-
-  return (
-    <BasePage data={page} rightSide={<AssemblyMemberInfo page={page} />}>
-      <div className="lg:hidden">
-        <AssemblyMemberInfo page={page} />
-      </div>
-      <PageAddress address={page.address} />
-      <PageListItems items={page.boards} title="Boards" />
-      <PageListItems items={page.facilities} title="Facilities" />
-      <PageListItems items={page.parks} title="Parks" />
-      <PageListItems items={page.trails} title="Trails" />
-    </BasePage>
-  );
+  return <AssemblyDistrictView result={result} />;
 }

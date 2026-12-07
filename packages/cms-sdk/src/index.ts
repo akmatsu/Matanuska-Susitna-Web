@@ -15,3 +15,5 @@ export * from './pageViews';
 export * from './parks';
 export * from './trails';
 export * from './facilities';
+export * from './communities';
+export * from './assemblyDistricts';

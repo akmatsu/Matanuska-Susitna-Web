@@ -1,34 +1,34 @@
 import { CardBody, CardHeader, CardTitle, LinkCard } from '@matsugov/ui';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { ElementType } from 'react';
 
-const facilityCardFragment = gql(`
-  fragment FacilityCard on Facility {
-    title
-    slug
-    description
-  }
-`);
+export type FacilityCardData = {
+  title?: string | null;
+  slug?: string | null;
+  description?: string | null;
+  /** Where the facility's page is. Falls back to `/facilities/<slug>`. */
+  path?: string | null;
+};
 
 export function FacilityCard(props: {
-  facility?: FragmentType<typeof facilityCardFragment> | null;
+  facility?: FacilityCardData | null;
   as?: ElementType;
   className?: string;
 }) {
-  const facilityData = getFragmentData(facilityCardFragment, props.facility);
-  if (facilityData)
-    return (
-      <LinkCard
-        as={props.as}
-        className={props.className}
-        href={`/facilities/${facilityData.slug}`}
-      >
-        <CardHeader>
-          <CardTitle>{facilityData.title}</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <p className="truncate">{facilityData.description}</p>
-        </CardBody>
-      </LinkCard>
-    );
+  const { facility } = props;
+  if (!facility) return null;
+
+  return (
+    <LinkCard
+      as={props.as}
+      className={props.className}
+      href={facility.path ?? `/facilities/${facility.slug}`}
+    >
+      <CardHeader>
+        <CardTitle>{facility.title}</CardTitle>
+      </CardHeader>
+      <CardBody>
+        <p className="truncate">{facility.description}</p>
+      </CardBody>
+    </LinkCard>
+  );
 }

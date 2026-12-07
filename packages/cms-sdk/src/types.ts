@@ -57,3 +57,7 @@ export type Facility = WithTipTap<Schemas['FacilityResource']>;
 export type Location = Schemas['LocationResource'];
 /** Opening hours for one day or range of days. `open`/`close` are 24-hour times. */
 export type OperatingHour = Schemas['OperatingHourResource'];
+export type Community = WithTipTap<Schemas['CommunityResource']>;
+export type AssemblyDistrict = WithTipTap<Schemas['AssemblyDistrictResource']>;
+/** An image. Use `description` as the alt text. */
+export type CmsImage = Schemas['ImageResource'];

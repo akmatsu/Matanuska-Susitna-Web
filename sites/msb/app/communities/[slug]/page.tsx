@@ -1,96 +1,41 @@
-import { BasePage } from '@/components/static/BasePage';
-import { PageListItems } from '@/components/static/Page';
-import { PageFacilities } from '@/components/static/Page/PageFacilities/PageFacilities';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getCommunity } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { GenerateMetadataFunction, getPageMeta } from '@/utils/pageHelpers';
+import { COMMUNITY_INCLUDES } from './communityIncludes';
+import { CommunityView } from './CommunityView';
 
-const metaQuery = gql(`
-  query GetCommunityMeta($slug: String!) {
-    community(where: { slug: $slug }) {
-      title
-      description
-    }
-  }
-`);
+type Props = { params: Promise<{ slug: string }> };
 
-export const generateMetadata: GenerateMetadataFunction = async ({
-  params,
-}) => {
-  const { slug } = await params;
-  return getPageMeta('community', metaQuery, slug);
-};
-
-const getCommunityPage = gql(`
-  query GetCommunity(
-    $slug: String!
-    $now: DateTime!
-  ) {
-    community(where: { slug: $slug }) {
-      ...BasePageInfo
-      boards {
-        ...PageList
-      }
-      facilities {
-        ...FacilitiesList
-      }
-      parks {
-        ...PageList
-      }
-      trails {
-        ...PageList
-      }
-    }
-  }
-`);
-
-export default async function CommunityPage(props: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await props.params;
-
-  const { data, error } = await getClientHandler({
-    query: getCommunityPage,
-    variables: {
-      slug,
-      now: new Date().toISOString(),
-    },
+/**
+ * Community pages come from the Laravel CMS REST API. Metadata and the page
+ * make the same request, and Next memoizes it, so the CMS is called once.
+ */
+function loadCommunity(slug: string) {
+  return getCommunity(slug, {
+    include: COMMUNITY_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
+}
 
-  if (error) {
-    console.error('Error fetching community data:', error);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const result = await loadCommunity(slug);
+  if (!result) return {};
+
+  return {
+    title: `MSB - ${result.data.title}`,
+    description: result.data.description,
+  };
+}
+
+export default async function CommunityPage({ params }: Props) {
+  const { slug } = await params;
+  const result = await loadCommunity(slug);
+
+  if (!result) {
     return notFound();
   }
-  if (!data?.community) {
-    console.error('Community not found for slug:', slug);
-    return notFound();
-  }
 
-  const page = data.community;
-  const hasSideContent =
-    !!page.boards?.length ||
-    !!page.facilities?.length ||
-    !!page.parks?.length ||
-    !!page.trails?.length;
-
-  return (
-    <BasePage
-      data={page}
-      rightSide={
-        hasSideContent && (
-          <>
-            {page.boards && (
-              <PageListItems items={page.boards} title="Boards" />
-            )}
-            {page.facilities && <PageFacilities facilities={page.facilities} />}
-            {page.parks && <PageListItems items={page.parks} title="Parks" />}
-            {page.trails && (
-              <PageListItems items={page.trails} title="Trails" />
-            )}
-          </>
-        )
-      }
-    />
-  );
+  return <CommunityView result={result} />;
 }
