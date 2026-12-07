@@ -1,99 +1,86 @@
-import { BasePage } from '@/components/static/BasePage';
-import { DocumentLinkButton } from '@/components/static/DocumentLink';
+import { BOARD_INCLUDES } from '@/app/boards/[slug]/boardIncludes';
+import { ContentPageLayout } from '@/components/static/ContentPageLayout';
+import { DocumentLinkButtonView } from '@/components/static/DocumentLink';
 import { Link } from '@/components/static/Link';
 import { LinkButton } from '@/components/static/LinkButton';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
+import {
+  hasInternalActions,
+  InternalActionsView,
+} from '@/components/static/Page/PageActions';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { toCommonContentPageData } from '@/utils/cmsPageHelpers';
+import { getBoard, listAllAssemblyDistricts } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
-const metaQuery = gql(`
-  query GetAssemblyPageMeta {
-    board(where: { title: "Assembly" }) {
-      title
-      description
-    }
-  }
-`);
+/** The Assembly is a board in the CMS. */
+const ASSEMBLY_SLUG = 'assembly';
 
-export async function generateMetadata() {
-  try {
-    const { data } = await getClientHandler({
-      query: metaQuery,
-    });
-    return {
-      title: `MSB - ${data?.board?.title || 'Assembly'}`,
-      description: data?.board?.description,
-    };
-  } catch (error: any) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    if (error.networkError?.result?.errors) {
-      console.error(
-        'Network error: ',
-        JSON.stringify(error.networkError.result.errors, null, 2),
-      );
-    }
-
-    throw error;
-  }
+/** Metadata and the page make the same request, and Next memoizes it. */
+function loadAssembly() {
+  return getBoard(ASSEMBLY_SLUG, {
+    include: BOARD_INCLUDES,
+    revalidate: NEXT_DEFAULT_REVALIDATE,
+  });
 }
 
-const GetAssemblyDistricts = gql(`
-  query GetAssemblyDistricts($now: DateTime!) {
-    assemblyDistricts(orderBy:  {
-        title: asc
-    }) {
-      
-      title
-      slug
-      memberName
-      photo {
-        file {
-          url
-        }
-      }
-      bio
-    }
-
-    board(
-      where: { title: "Assembly" }
-    ) {
-      ...BasePageInfo
-      slug
-      directory {
-        ...DocumentLink
-      }
-      directoryExcel 
-    }
-  }
-`);
+export async function generateMetadata(): Promise<Metadata> {
+  const result = await loadAssembly();
+  return {
+    title: `MSB - ${result?.data.title || 'Assembly'}`,
+    description: result?.data.description,
+  };
+}
 
 export default async function AssemblyPage() {
-  const { data } = await getClientHandler({
-    query: GetAssemblyDistricts,
-    variables: { now: new Date().toISOString() },
-  });
+  const [result, districts] = await Promise.all([
+    loadAssembly(),
+    listAllAssemblyDistricts({
+      sort: 'title',
+      include: ['photo'],
+      revalidate: NEXT_DEFAULT_REVALIDATE,
+    }),
+  ]);
 
-  const page = data?.board;
-  const districts = data?.assemblyDistricts;
+  if (!result) return notFound();
 
-  if (!page) return notFound();
+  const { data: board, references, documentCollections } = result;
 
   return (
-    <BasePage
-      data={page}
+    <ContentPageLayout
+      page={toCommonContentPageData(board, {
+        pageType: 'Board',
+        typeLabel: 'Board',
+      })}
+      body={
+        hasRichContent(board.content) ? (
+          <RichContent
+            doc={board.content}
+            references={references}
+            documentCollections={documentCollections}
+          />
+        ) : null
+      }
+      internalActions={<InternalActionsView actions={board.actions} />}
+      hasInternalActions={hasInternalActions(board.actions)}
       mapSlot={
-        page.directoryExcel ? (
+        board.directoryMembers?.length ? (
           <LinkButton
-            href={`/boards/${page.slug}/directory`}
+            href={`/boards/${board.slug}/directory`}
             block
             color="primary"
           >
             View Directory
           </LinkButton>
         ) : (
-          page.directory && (
-            <DocumentLinkButton data={page.directory} block color="primary" />
+          board.directory && (
+            <DocumentLinkButtonView
+              document={board.directory}
+              block
+              color="primary"
+            />
           )
         )
       }
@@ -101,14 +88,14 @@ export default async function AssemblyPage() {
         actionSlot: (
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap justify-center gap-4 md:gap-8">
-              {districts?.map((district) => (
+              {districts.map((district) => (
                 <Link
-                  href={`/assembly-districts/${district.slug}`}
+                  href={district.path ?? `/assembly-districts/${district.slug}`}
                   className="not-prose text-ink hover:bg-msb-base-lightest group flex flex-col items-center rounded p-2 no-underline transition-colors"
                   key={district.slug}
                 >
                   <Image
-                    src={district.photo?.file?.url || ''}
+                    src={district.photo?.url || ''}
                     alt={district.memberName || 'district member photo'}
                     className="rounded-full"
                     width={100}

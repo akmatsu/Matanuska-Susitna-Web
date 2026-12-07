@@ -87,6 +87,7 @@ const pageTypes: PageTypeRow[] = [
   ],
   [sdk.getPlan, sdk.getPlanDraft, sdk.listPlans, 'plans', 'plan'],
   [sdk.getPolicy, sdk.getPolicyDraft, sdk.listPolicies, 'policies', 'policy'],
+  [sdk.getBoard, sdk.getBoardDraft, sdk.listBoards, 'boards', 'board'],
 ];
 
 describe.each(pageTypes)(
@@ -129,3 +130,17 @@ describe.each(pageTypes)(
     });
   },
 );
+
+describe('getBoardPage', () => {
+  it('gets the single page with its tag', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: {} }));
+
+    await sdk.getBoardPage({ include: ['applicationForm'] });
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(
+      'http://cms.test/api/sites/v1/board-page?include=applicationForm',
+    );
+    expect(init.next.tags).toEqual(['cms', 'cms:board-page']);
+  });
+});

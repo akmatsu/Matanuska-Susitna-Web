@@ -1,16 +1,7 @@
 import { PageSection } from './PageSection';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
+import type { Board } from '@msb/cms-sdk';
 import { MeetingCard } from '../MeetingCard';
 import { searchCalendarEvents } from '@/utils/calendarHelpers';
-
-const BoardMeetingsFragment = gql(`
-  fragment BoardMeetings on Board {
-    title
-    calendarId
-    calendarQueryString
-    type
-  }
-`);
 
 function getCalendarId(type: string, title: string): string {
   switch (type) {
@@ -35,16 +26,15 @@ function getCalendarId(type: string, title: string): string {
 }
 
 export async function BoardMeetings(props: {
-  data?: FragmentType<typeof BoardMeetingsFragment> | null;
+  board?: Pick<Board, 'title' | 'boardType' | 'calendarQueryString'> | null;
 }) {
-  const data = getFragmentData(BoardMeetingsFragment, props.data);
-
-  if (!data?.type || !data?.title) return null;
-  const calendarId = getCalendarId(data.type, data.title);
+  const { board } = props;
+  if (!board?.boardType || !board.title) return null;
+  const calendarId = getCalendarId(board.boardType, board.title);
 
   const { items } = await searchCalendarEvents({
     calendarIds: [calendarId],
-    query: data.calendarQueryString || data.title,
+    query: board.calendarQueryString || board.title,
   });
 
   if (!items || items.length === 0) return null;

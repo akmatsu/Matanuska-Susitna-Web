@@ -1,50 +1,20 @@
 import { Card, CardBody, CardHeader, CardTitle } from '@matsugov/ui/Card';
 import { Metadata } from 'next';
-import { PageBody } from '@/components/static/Page/PageBody';
+import { PageBodyView } from '@/components/static/Page/PageBody';
 import { notFound } from 'next/navigation';
 import { BoardsList } from './components/BoardsList';
 import { BoardListLoading } from './components/BoardListLoading';
-import { gql } from '@msb/js-sdk/gql';
 import { BoardDocuments } from '@/components/static/Page/BoardDocuments';
 import Link from 'next/link';
 import { CodeLink } from '@/components/static/CodeLink';
 import { PhoneLink } from '@/components/static/PhoneLink';
-import { DocumentLink } from '@/components/static/DocumentLink';
-import { PageHeroImage } from '@/components/static/Page/PageHeroImage';
+import { DocumentLinkView } from '@/components/static/DocumentLink';
+import { PageHeroImageView } from '@/components/static/Page/PageHeroImage';
 import { PageContainer } from '@/components/static/Page';
-import { getClientHandler } from '@/utils/apollo/utils';
+import { RichContent, hasRichContent } from '@/components/server/RichContent';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getBoardPage } from '@msb/cms-sdk';
 import { Suspense } from 'react';
-
-const getBoardsPage = gql(`
-  query GetBoardsPage {
-    boardPage {
-      ...PageBody
-      ...HeroImage
-      vacancyReport {
-        ...DocumentLink
-      }
-      documents(orderBy:  {
-         title: asc
-      }) {
-        ...BoardDocumentList
-      }
-      applicationForm {
-        ...DocumentLink
-      }
-
-      contacts {
-        ...ContactFields
-      }
-
-      actions {
-        ...ActionList
-      }
-      ParliTrainingLink{ 
-        ... BoardParliTrainingLink
-      }
-    }
-  }
-`);
 
 export const metadata: Metadata = {
   title: 'MSB - Boards & Commissions',
@@ -53,27 +23,40 @@ export const metadata: Metadata = {
 };
 
 export default async function BoardsPage() {
-  const { data, error } = await getClientHandler({
-    query: getBoardsPage,
+  const result = await getBoardPage({
+    include: [
+      'vacancyReport',
+      'documents',
+      'applicationForm',
+      'parliTrainingLink',
+    ],
+    revalidate: NEXT_DEFAULT_REVALIDATE,
   });
 
-  if (error) {
-    console.error('Error fetching boards page data:', error);
-    throw error;
-  }
-
-  if (!data?.boardPage) {
+  if (!result) {
     return notFound();
   }
 
-  const page = data.boardPage;
+  const { data: page, references, documentCollections } = result;
 
   return (
     <>
-      <PageHeroImage page={page} />
+      <PageHeroImageView image={page.heroImage} />
       <PageContainer size="lg">
         <div className="flex flex-col gap-8">
-          <PageBody page={page} hideType />
+          <PageBodyView
+            hideType
+            title={page.title}
+            description={page.description}
+          >
+            {hasRichContent(page.content) ? (
+              <RichContent
+                doc={page.content}
+                references={references}
+                documentCollections={documentCollections}
+              />
+            ) : null}
+          </PageBodyView>
 
           <div className="grid grid-cols-12 gap-2">
             <Card
@@ -110,7 +93,7 @@ export default async function BoardsPage() {
               <CardBody>
                 <BoardDocuments
                   documents={page.documents}
-                  parliTrainingLink={page.ParliTrainingLink}
+                  parliTrainingLink={page.parliTrainingLink}
                 />
               </CardBody>
             </Card>
@@ -138,7 +121,7 @@ export default async function BoardsPage() {
                 {page.applicationForm && (
                   <ul className="list-inside list-disc">
                     <li>
-                      <DocumentLink data={page.applicationForm} />
+                      <DocumentLinkView document={page.applicationForm} />
                     </li>
                   </ul>
                 )}
@@ -167,7 +150,7 @@ export default async function BoardsPage() {
                 {page.vacancyReport && (
                   <ul className="list-inside list-disc">
                     <li>
-                      <DocumentLink data={page.vacancyReport} />
+                      <DocumentLinkView document={page.vacancyReport} />
                     </li>
                   </ul>
                 )}

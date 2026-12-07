@@ -1,90 +1,45 @@
 import { PageColumnController } from '@/components/client/PageColumnController';
 import { LinkButton } from '@/components/static/LinkButton';
-import { BoardDirectoryDisplay } from '@/components/static/Page/BoardDirectoryDisplay';
+import {
+  BoardDirectoryDisplay,
+  type DirectoryMember,
+} from '@/components/static/Page/BoardDirectoryDisplay';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
-import { getClientHandler } from '@/utils/apollo/utils';
-import { gql } from '@msb/js-sdk/gql';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { getBoard } from '@msb/cms-sdk';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { type ComponentProps } from 'react';
 
-type BoardDirectoryData = ComponentProps<typeof BoardDirectoryDisplay>['data'];
+type Props = PageProps<'/boards/[slug]/directory'>;
 
-const normalizeBoardDirectoryData = (value: unknown): BoardDirectoryData => {
-  if (!Array.isArray(value)) {
-    return [];
-  }
+/** Metadata and the page make the same request, and Next memoizes it. */
+function loadBoard(slug: string) {
+  return getBoard(slug, { revalidate: NEXT_DEFAULT_REVALIDATE });
+}
 
-  return value as BoardDirectoryData;
-};
-
-const metaQuery = gql(`
-  query GetBoardDirectoryMeta($slug: String!) {
-    board(where: { slug: $slug }) {
-      title
-    }
-  }
-`);
-
-export const generateMetadata = async ({
-  params,
-}: PageProps<'/boards/[slug]/directory'>) => {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  try {
-    const { data } = await getClientHandler({
-      query: metaQuery,
-      variables: { slug },
-    });
+  const result = await loadBoard(slug);
+  if (!result) return {};
 
-    return {
-      title: `MSB - ${data?.board?.title} Directory`,
-      description: `Directory information for the ${data?.board?.title}.`,
-    };
-  } catch (error: any) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    if (error.networkError?.result?.errors) {
-      console.error(
-        'Network error: ',
-        JSON.stringify(error.networkError.result.errors, null, 2),
-      );
-    }
-    throw error;
-  }
-};
+  return {
+    title: `MSB - ${result.data.title} Directory`,
+    description: `Directory information for the ${result.data.title}.`,
+  };
+}
 
-const getBoardDirectoryQuery = gql(`
-  query GetBoardDirectory($where: BoardWhereUniqueInput!) {
-    board(where: $where) {
-      title
-      directoryExcel
-    }
-  }
-`);
-
-export default async function BoardDirectoryPage(
-  props: PageProps<'/boards/[slug]/directory'>,
-) {
+export default async function BoardDirectoryPage(props: Props) {
   const { slug } = await props.params;
+  const result = await loadBoard(slug);
 
-  const { data, error } = await getClientHandler({
-    query: getBoardDirectoryQuery,
-    variables: {
-      where: { slug },
-    },
-  });
-
-  if (error) {
-    console.error('Apollo query failed: ', JSON.stringify(error));
-    throw error;
-  }
-
-  const page = data?.board;
-
-  if (!page) {
-    console.error('Board not found for slug:', slug);
+  if (!result) {
     return notFound();
   }
 
-  const directoryData = normalizeBoardDirectoryData(page.directoryExcel);
+  const board = result.data;
+  // The rows come from the directory spreadsheet, keyed by its column names.
+  const members = (board.directoryMembers ??
+    []) as unknown as DirectoryMember[];
 
   return (
     <PageColumnController
@@ -95,7 +50,7 @@ export default async function BoardDirectoryPage(
       }
     >
       <ProseWrapper>
-        <h1 className="text-3xl">{page.title} Directory</h1>
+        <h1 className="text-3xl">{board.title} Directory</h1>
       </ProseWrapper>
       <LinkButton
         block
@@ -105,7 +60,7 @@ export default async function BoardDirectoryPage(
       >
         Back to Board
       </LinkButton>
-      <BoardDirectoryDisplay data={directoryData} />
+      <BoardDirectoryDisplay data={members} />
     </PageColumnController>
   );
 }

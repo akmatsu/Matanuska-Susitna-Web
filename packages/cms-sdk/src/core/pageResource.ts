@@ -150,3 +150,29 @@ export function pageResource<
 
   return { get, getDraft, list, listAll };
 }
+
+/**
+ * Builds the getter for a page that exists once, like the Boards page.
+ * It has no slug, so its cache tag is just `cms:<resource>`.
+ */
+export function singletonResource<T, Include extends keyof T & string>(config: {
+  /** The sites API path segment, also used for the cache tag, e.g. `board-page`. */
+  resource: string;
+  path: CmsGetPath;
+}) {
+  /**
+   * Gets the page with the requested relations. Returns `null` when the CMS
+   * has no such page yet.
+   */
+  return async function get<const I extends readonly Include[] = []>(
+    options: { include?: I } & CacheOptions = {},
+  ): Promise<PageDetail<WithIncludes<T, I[number]>> | null> {
+    const res = await nullOn404(
+      cmsGetUntyped(config.path, {
+        query: { include: options.include ? [...options.include] : undefined },
+        next: cacheConfig([cmsTags.list(config.resource)], options),
+      }),
+    );
+    return res as PageDetail<WithIncludes<T, I[number]>> | null;
+  };
+}
