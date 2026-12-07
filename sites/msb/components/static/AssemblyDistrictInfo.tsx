@@ -1,51 +1,25 @@
 import { Card, CardBody, CardHeader, CardTitle } from '@matsugov/ui';
+import type { AssemblyDistrict, CmsImage } from '@msb/cms-sdk';
 import { PageSection } from './Page';
 import Link from 'next/link';
 import Image from 'next/image';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import { PhoneLink } from './PhoneLink';
 import { DateTime } from '../client/DateTime';
 
-const AssemblyMemberInfoFragment = gql(`
-  fragment AssemblyMemberInfo on AssemblyDistrict {
-    title
-    memberName
-    phone
-    email
-    bio
-    photo {
-      file {
-        url
-      }
-    }
-    termStart
-    termEnd
-  }
-`);
+export type AssemblyMemberData = Pick<
+  AssemblyDistrict,
+  'title' | 'memberName' | 'phone' | 'email' | 'bio' | 'termStart' | 'termEnd'
+> & { photo?: Pick<CmsImage, 'url'> | null };
 
-function normalizeDate(value: unknown): string | number | Date | undefined {
-  if (
-    typeof value === 'string' ||
-    typeof value === 'number' ||
-    value instanceof Date
-  ) {
-    return value;
-  }
-  return undefined;
-}
-
-export function AssemblyMemberInfo(props: {
-  page: FragmentType<typeof AssemblyMemberInfoFragment>;
-}) {
-  const page = getFragmentData(AssemblyMemberInfoFragment, props.page);
+export function AssemblyMemberInfo({ page }: { page: AssemblyMemberData }) {
   return (
     <PageSection title="Assembly Member">
       <Card>
         <CardHeader>
           <div className="flex flex-col items-center justify-between gap-4">
-            {page.photo?.file?.url && (
+            {page.photo?.url && (
               <Image
-                src={page.photo.file.url}
+                src={page.photo.url}
                 className="size-20 rounded-full"
                 alt={page.memberName || `Assembly Member of ${page.title}`}
                 width={80}
@@ -58,15 +32,13 @@ export function AssemblyMemberInfo(props: {
         <CardBody className="text-center">
           <p>{page.bio}</p>
           <p>{page.phone && <PhoneLink phoneNumber={page.phone} />}</p>
-          <Link href={`mailto:${page.email}`}>{page.email}</Link>
+          {page.email && (
+            <Link href={`mailto:${page.email}`}>{page.email}</Link>
+          )}
           <p>
             <span className="font-semibold">Term</span>:{' '}
-            <DateTime
-              date={normalizeDate(page.termStart)}
-              formatStr="MMM yyyy"
-            />{' '}
-            -{' '}
-            <DateTime date={normalizeDate(page.termEnd)} formatStr="MMM yyyy" />
+            <DateTime date={page.termStart ?? undefined} formatStr="MMM yyyy" />{' '}
+            - <DateTime date={page.termEnd ?? undefined} formatStr="MMM yyyy" />
           </p>
         </CardBody>
       </Card>

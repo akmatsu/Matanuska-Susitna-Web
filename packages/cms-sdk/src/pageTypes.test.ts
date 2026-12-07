@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import * as sdk from './index';
+import type { DraftPreviewLink } from './index';
 
 const fetchMock = vi.fn();
 
@@ -41,11 +42,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+type PageTypeRow = readonly [
+  get: (slug: string) => Promise<unknown>,
+  getDraft: (link: DraftPreviewLink) => Promise<unknown>,
+  list: (options: { filter: { slug: string[] } }) => Promise<unknown>,
+  resource: string,
+  draft: string,
+];
+
 /**
  * Every page type built with `pageResource()`: its functions, the API path
  * segment, and the draft path segment. This catches a typo in a path.
  */
-const pageTypes = [
+const pageTypes: PageTypeRow[] = [
   [sdk.getPark, sdk.getParkDraft, sdk.listParks, 'parks', 'park'],
   [sdk.getTrail, sdk.getTrailDraft, sdk.listTrails, 'trails', 'trail'],
   [
@@ -55,7 +64,21 @@ const pageTypes = [
     'facilities',
     'facility',
   ],
-] as const;
+  [
+    sdk.getCommunity,
+    sdk.getCommunityDraft,
+    sdk.listCommunities,
+    'communities',
+    'community',
+  ],
+  [
+    sdk.getAssemblyDistrict,
+    sdk.getAssemblyDistrictDraft,
+    sdk.listAssemblyDistricts,
+    'assembly-districts',
+    'assembly-district',
+  ],
+];
 
 describe.each(pageTypes)(
   'page type functions',
