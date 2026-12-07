@@ -72,11 +72,10 @@ This needs the `laravel-based-cms` repo checked out next to this one (`../larave
 ## Adding a page type
 
 1. Regenerate the types once the CMS has the new endpoint.
-2. Add `src/<resource>.ts` following `services.ts`, `topics.ts` or `orgUnits.ts`. It should:
-   - call `cmsGet()` with the path,
-   - use `cacheConfig()` with `cmsTags`,
-   - wrap single-record requests in `nullOn404()`,
-   - use `WithIncludes` for the included relations,
-   - add a `get<Resource>Draft()` for the CMS's `/<type>-drafts/{id}` endpoint, with `cache: 'no-store'` and no cache tags.
+2. Add `src/<resource>.ts` following `services.ts`, `topics.ts` or `orgUnits.ts`:
+   - Define the `<Type>Include`, `<Type>Sort` and `<Type>Filter` types. The include and sort types come from the generated `CmsQuery`. Each filter key is sent as `filter[<key>]`, so name the keys the way the CMS does.
+   - Call `pageResource()` (in `src/core/pageResource.ts`) with the resource name and the show, draft and list paths.
+   - Export its `get`, `getDraft`, `list` and `listAll` as `get<Type>`, `get<Type>Draft`, `list<Types>` and `listAll<Types>`.
+   - `pageResource()` handles the cache tags, `nullOn404()`, `WithIncludes`, and `cache: 'no-store'` for drafts.
 3. Export it from `src/index.ts`.
 4. In the site, add a `draft/page.tsx` next to the live page. Use `DraftPreview` from `sites/msb/components/server/DraftPreview.tsx`.
