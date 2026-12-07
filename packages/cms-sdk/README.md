@@ -55,7 +55,17 @@ result.data.tags; // type error: not included
 
 Requests use the Next.js data cache through `fetch`'s `next` option. The default is `revalidate: 60`.
 
-Every request (except draft previews) is tagged, e.g. `cms`, `cms:services` and `cms:services:<slug>`, so a future publish webhook can call `revalidateTag()`. In apps with `cacheComponents` turned on, wrap calls in `'use cache'`.
+Every request (except draft previews) is tagged, e.g. `cms`, `cms:services` and `cms:services:<slug>`. The resource part is the sites API path segment. In apps with `cacheComponents` turned on, wrap calls in `'use cache'`.
+
+### Publish webhook
+
+When something is saved, the CMS sends `POST /api/revalidate` to the site with the changed tags. msb handles it in `sites/msb/app/api/revalidate/route.ts`.
+
+- **Body:** `{ "tags": ["cms:parks", "cms:parks:lazy-moose"], "timestamp": 1765000000 }`. It has at most 64 tags, and each must pass `isCmsTag()`.
+- **Signature:** the CMS sends `X-CMS-Timestamp` (unix seconds) and `X-CMS-Signature: sha256=<hex>`. The hex is an HMAC-SHA256 of `<timestamp>.<raw body>` with the shared secret `CMS_REVALIDATE_SECRET`. A request older than 5 minutes is rejected.
+- **Specific tags** expire right away.
+- **`cms`** marks every CMS response stale. The CMS sends it when a change can show up on many pages, like a renamed contact. Each page then refreshes in the background on its next visit.
+- **Fallback:** the time-based `revalidate` stays on as a backstop.
 
 ## Types
 

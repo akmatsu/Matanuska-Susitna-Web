@@ -30,6 +30,7 @@ applications:
             # Laravel CMS REST API (server only; used by @msb/cms-sdk).
             - echo "CMS_API_KEY=$CMS_API_KEY" >> ./sites/msb/.env
             - echo "CMS_API_URL=$PROD_CMS_API_URL" >> ./sites/msb/.env
+            - echo "CMS_REVALIDATE_SECRET=$CMS_REVALIDATE_SECRET" >> ./sites/msb/.env
             - echo "NEXT_PUBLIC_TYPESENSE_API_KEY=$PROD_TYPESENSE_API_KEY" >> ./sites/msb/.env
             - echo "NEXT_PUBLIC_TYPESENSE_HOST=$PROD_TYPESENSE_HOST" >> ./sites/msb/.env
             - echo "NEXT_PUBLIC_TYPESENSE_PORT=$TYPESENSE_PORT" >> ./sites/msb/.env
