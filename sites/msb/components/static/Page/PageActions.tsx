@@ -1,28 +1,7 @@
 import { LinkButton } from '@/components/static/LinkButton';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import type { ExternalLink, InternalLink } from '@msb/cms-sdk';
 import { ComponentProps, ReactNode } from 'react';
-import { ActionButton } from './ActionButton';
-
-const ExternalActionFields = gql(`
-  fragment ExternalActionFields on ExternalLink {
-    id
-    label
-    url {
-      id
-      title
-      url
-    }
-  }
-`);
-
-const actionListFragment = gql(`
-  fragment ActionList on InternalLink {
-    id
-    ...ActionFields
-  }
-`);
 
 export type ExternalActionData = Pick<
   ExternalLink,
@@ -123,54 +102,6 @@ export function InternalActionsView(props: {
         </LinkButton>
       ))}
     </ul>
-  );
-}
-
-type ExternalActionRef = FragmentType<typeof ExternalActionFields>;
-type ActionListRef = FragmentType<typeof actionListFragment>;
-
-/** Maps the Keystone GraphQL external link fragment to view data. */
-export function toExternalActionData(
-  ref: ExternalActionRef,
-): ExternalActionData {
-  const action = getFragmentData(ExternalActionFields, ref);
-  return {
-    id: action.id,
-    label: action.label ?? '',
-    url: action.url?.url ?? null,
-    title: action.url?.title ?? null,
-  };
-}
-
-/** Renders Keystone internal-link actions for `PageActionsView`. */
-export function InternalActionsList(props: {
-  actions?: ActionListRef[] | null;
-}) {
-  const actions = getFragmentData(actionListFragment, props.actions);
-  if (!actions) return null;
-
-  return (
-    <ul className="flex flex-col gap-2">
-      {actions.map((action) => (
-        <ActionButton action={action} key={action.id} block />
-      ))}
-    </ul>
-  );
-}
-
-export function PageActions(props: {
-  primaryAction?: ExternalActionRef | null;
-  secondaryActions?: ExternalActionRef[] | null;
-  actions?: ActionListRef[] | null;
-}) {
-  return (
-    <PageActionsView
-      primaryAction={
-        props.primaryAction ? toExternalActionData(props.primaryAction) : null
-      }
-      secondaryActions={props.secondaryActions?.map(toExternalActionData)}
-      actionsSlot={<InternalActionsList actions={props.actions} />}
-    />
   );
 }
 

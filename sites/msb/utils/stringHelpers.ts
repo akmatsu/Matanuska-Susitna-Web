@@ -1,5 +1,3 @@
-import { plural } from 'pluralize';
-
 export function capitalizeFirstLetter(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -87,42 +85,4 @@ export function toPascalCase(str: string) {
 
 export function slugify(str: string) {
   return str.toLowerCase().replace(separatorRegex, '-');
-}
-
-export function getRedirectUrl(
-  item?: {
-    __typename?: string;
-    url?: string | null;
-    slug?: string | null;
-    file?: { url?: string | null } | null;
-  } | null,
-  list?: string,
-) {
-  if (!item) return null;
-  const typename = list || item.__typename;
-  if ('url' in item) return item.url;
-  if (typename === 'Topic') return `/${item.slug}`;
-  if ('slug' in item) return `/${getUrlSection(typename)}${item.slug}`;
-  if ('file' in item) return item.file?.url || null;
-
-  if (typename === 'HomePage') return '/';
-  if (typename === 'BoardPage') return '/boards';
-  if (typename === 'ElectionsPage') return '/elections';
-}
-
-function getUrlSection(str?: string) {
-  if (!str) return '';
-  if (str === 'Topic' || str === 'LandingPage') {
-    return '';
-  }
-
-  if (str === 'AssemblyDistrict') {
-    return 'assembly-districts/';
-  }
-
-  if (str === 'OrgUnit') {
-    return 'departments/';
-  }
-
-  return `${plural(slugify(str))}/`;
 }

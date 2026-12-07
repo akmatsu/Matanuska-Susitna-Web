@@ -1,7 +1,6 @@
 import './global.tw.css';
 import type { Metadata } from 'next';
 import { FeedbackButton } from '@/components/client/FeedbackButton';
-import { ApolloWrapper } from '@msb/js-sdk/components';
 import { SiteInfo } from '@/components/static/Header/SiteInfo';
 import { CookieBannerProvider } from '@matsugov/ui/CookieBannerContext';
 import { AnalyticsScript } from '@/components/client/AnalyticsScript';
@@ -28,21 +27,19 @@ export default async function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body>
-        <ApolloWrapper apiUrl={process.env.NEXT_PUBLIC_API_URL ?? ''}>
-          <SiteInfo />
-          <SiteHeader />
-          <main id="main-content" className="position-relative">
-            <SideNavDrawerProvider>{children}</SideNavDrawerProvider>
-          </main>
+        <SiteInfo />
+        <SiteHeader />
+        <main id="main-content" className="position-relative">
+          <SideNavDrawerProvider>{children}</SideNavDrawerProvider>
+        </main>
 
-          <CookieBannerProvider>
-            <Suspense>
-              <FeedbackButton />
-            </Suspense>
-            <SiteFooter />
-            {process.env.NODE_ENV === 'production' && <AnalyticsScript />}
-          </CookieBannerProvider>
-        </ApolloWrapper>
+        <CookieBannerProvider>
+          <Suspense>
+            <FeedbackButton />
+          </Suspense>
+          <SiteFooter />
+          {process.env.NODE_ENV === 'production' && <AnalyticsScript />}
+        </CookieBannerProvider>
       </body>
     </html>
   );

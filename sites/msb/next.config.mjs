@@ -3,18 +3,13 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath,
-  transpilePackages: ['mui-color-input', '@msb/js-sdk', '@msb/cms-sdk'],
+  transpilePackages: ['mui-color-input', '@msb/cms-sdk'],
   reactStrictMode: true,
 
   experimental: {
     optimizePackageImports: [
-      '@msb/js-sdk',
       '@matsugov/ui',
       '@matsugov/ui/client',
-      '@msb/js-sdk/components',
-      '@msb/js-sdk/client',
-      '@msb/js-sdk/graphql',
-      '@msb/js-sdk/types',
       './components/server',
       './components/client',
       './components',
@@ -31,7 +26,6 @@ const nextConfig = {
       new URL('https://loremflickr.com/**'),
       ...(process.env.NODE_ENV === 'development'
         ? [
-            new URL('http://localhost:3333/**'),
             // Images uploaded to a local Laravel CMS.
             new URL('http://localhost:8000/**'),
           ]

@@ -26,7 +26,6 @@ applications:
             - echo "AUTH_MICROSOFT_ENTRA_ID_TENANT_ID=$AUTH_MICROSOFT_ENTRA_ID_TENANT_ID" >> ./sites/msb/.env
             - echo "AUTH_MICROSOFT_ENTRA_ID_ISSUER=$AUTH_MICROSOFT_ENTRA_ID_ISSUER" >> ./sites/msb/.env
             - echo "AUTH_URL=$PROD_AUTH_URL" >> ./sites/msb/.env
-            - echo "NEXT_PUBLIC_API_URL=$PROD_API_URL" >> ./sites/msb/.env
             # Laravel CMS REST API (server only; used by @msb/cms-sdk).
             - echo "CMS_API_KEY=$CMS_API_KEY" >> ./sites/msb/.env
             - echo "CMS_API_URL=$PROD_CMS_API_URL" >> ./sites/msb/.env
