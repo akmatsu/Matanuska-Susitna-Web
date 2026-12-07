@@ -20,3 +20,6 @@ export * from './assemblyDistricts';
 export * from './publicNotices';
 export * from './plans';
 export * from './policies';
+
+export * from './boards';
+export * from './boardPage';

@@ -66,3 +66,7 @@ export type Plan = WithTipTap<Schemas['PlanResource']>;
 export type Policy = WithTipTap<Schemas['PolicyResource']>;
 /** A plan document with its label, e.g. the current adopted plan. */
 export type PlanDocument = Schemas['PlanDocumentResource'];
+
+export type Board = WithTipTap<Schemas['BoardResource']>;
+/** The Boards & Commissions page. */
+export type BoardPage = WithTipTap<Schemas['BoardPageResource']>;

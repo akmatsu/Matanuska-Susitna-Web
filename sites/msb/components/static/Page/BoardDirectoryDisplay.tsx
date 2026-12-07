@@ -9,26 +9,14 @@ import { Text } from '@matsugov/ui/Text';
 import { FC } from 'react';
 import { Link } from '../Link';
 import { PhoneLink } from '../PhoneLink';
-import { gql } from '@msb/js-sdk/gql';
-import { getClientHandler } from '@/utils/apollo/utils';
+import { getBoardPage } from '@msb/cms-sdk';
 import { LinkButton } from '../LinkButton';
-import { parseSpreadsheetDate, formatCalendarDate } from './boardDirectoryDates';
+import {
+  parseSpreadsheetDate,
+  formatCalendarDate,
+} from './boardDirectoryDates';
 
-const query = gql(`
-  query GetBoardApplication {
-    boardPage {
-      applicationForm { 
-        title
-        file {
-          url
-          filename
-        }
-      }
-    }
-  }
-`);
-
-interface DirectoryMember {
+export interface DirectoryMember {
   BoardPosition: string;
   MemberTitle?: string;
   Fax?: string;
@@ -83,16 +71,16 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
     .join(', ')
     .replace(', ,', ',');
 
-  const termBegins = formatCalendarDate(parseSpreadsheetDate(member.TermBegins));
+  const termBegins = formatCalendarDate(
+    parseSpreadsheetDate(member.TermBegins),
+  );
   const termEnds = formatCalendarDate(parseSpreadsheetDate(member.TermEnds));
 
   if (isVacancy) {
-    const { data } = await getClientHandler({
-      query,
-    });
-
-    const applicationForm = data?.boardPage?.applicationForm;
-    const applicationUrl = applicationForm?.file?.url;
+    // Next memoizes this request, so many vacancies still make one call.
+    const boardPage = await getBoardPage({ include: ['applicationForm'] });
+    const applicationForm = boardPage?.data.applicationForm;
+    const applicationUrl = applicationForm?.url;
 
     return (
       <Card as="li" className="bg-yellow-5! border-warning! h-full">
@@ -125,8 +113,7 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
                 {termBegins && termEnds ? ' · ' : ''}
                 {termEnds && (
                   <>
-                    Term Ends:{' '}
-                    <span className="font-semibold">{termEnds}</span>
+                    Term Ends: <span className="font-semibold">{termEnds}</span>
                   </>
                 )}
               </span>

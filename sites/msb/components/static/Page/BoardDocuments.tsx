@@ -1,55 +1,33 @@
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
-import { DocumentLink } from '../DocumentLink';
+import type { ExternalLink } from '@msb/cms-sdk';
+import { DocumentLinkView } from '../DocumentLink';
 import { Link } from '../Link';
-
-const boardDocumentListFragment = gql(`
-  fragment BoardDocumentList on Document {
-    id
-    ...DocumentLink
-  }
-`);
-
-const boardParliTrainingLinkFragment = gql(`
-  fragment BoardParliTrainingLink on ExternalLink {
-    label
-    url {
-      title
-      url
-    }
-  }
-`);
+import type { DocumentListData } from './PageDocuments';
 
 export function BoardDocuments(props: {
-  documents?: FragmentType<typeof boardDocumentListFragment>[] | null;
-  parliTrainingLink?: FragmentType<
-    typeof boardParliTrainingLinkFragment
-  > | null;
+  documents?: DocumentListData[] | null;
+  parliTrainingLink?: Pick<ExternalLink, 'label' | 'title' | 'url'> | null;
 }) {
-  const docs = getFragmentData(boardDocumentListFragment, props.documents);
-  const parliTrainingLink = getFragmentData(
-    boardParliTrainingLinkFragment,
-    props.parliTrainingLink,
-  );
+  const { documents, parliTrainingLink } = props;
 
   return (
-    <ul className="list-disc list-inside">
-      {parliTrainingLink?.url?.url && (
+    <ul className="list-inside list-disc">
+      {parliTrainingLink?.url && (
         <li>
           <Link
-            href={parliTrainingLink.url?.url}
+            href={parliTrainingLink.url}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {(parliTrainingLink.label || parliTrainingLink.url.title)?.replace(
+            {(parliTrainingLink.label || parliTrainingLink.title)?.replace(
               /^\d+\s?-?.?\s/g,
               '',
             )}
           </Link>
         </li>
       )}
-      {docs?.map((doc) => (
-        <li key={doc.id} className="list-disc list-inside">
-          <DocumentLink data={doc} />
+      {documents?.map((doc) => (
+        <li key={doc.id} className="list-inside list-disc">
+          <DocumentLinkView document={doc} />
         </li>
       ))}
     </ul>
