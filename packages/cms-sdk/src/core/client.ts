@@ -126,16 +126,34 @@ export async function cmsGet<P extends CmsGetPath>(
   path: P,
   options: CmsGetOptions<P>,
 ): Promise<CmsResponse<P>> {
+  return (await cmsGetUntyped(path, {
+    ...options,
+    path: options.path as Record<string, string> | undefined,
+    query: options.query as Record<string, unknown> | undefined,
+  })) as CmsResponse<P>;
+}
+
+/**
+ * The untyped request behind `cmsGet()`. Only for helpers in `core/` that
+ * are generic over the path, like `pageResource()`. They type their own
+ * results. Other code should use `cmsGet()`.
+ */
+export async function cmsGetUntyped(
+  path: CmsGetPath,
+  options: {
+    path?: Record<string, string>;
+    query?: Record<string, unknown>;
+    next?: CmsCacheConfig;
+    cache?: RequestCache;
+  },
+): Promise<unknown> {
   // Read the env at call time, not at import time, so a missing value
   // fails the request that needs it with a clear message.
   const baseUrl = requireEnv('CMS_API_URL').replace(/\/+$/, '');
   const apiKey = requireEnv('CMS_API_KEY');
 
-  const filledPath = fillPathParams(
-    path,
-    options.path as Record<string, string> | undefined,
-  );
-  const search = toSearchParams(options.query as Record<string, unknown>);
+  const filledPath = fillPathParams(path, options.path);
+  const search = toSearchParams(options.query);
   const url = `${baseUrl}${filledPath}${search.size ? `?${search}` : ''}`;
 
   const res = await fetch(url, {
@@ -179,7 +197,7 @@ export async function cmsGet<P extends CmsGetPath>(
     });
   }
 
-  return (await res.json()) as CmsResponse<P>;
+  return res.json();
 }
 
 /**

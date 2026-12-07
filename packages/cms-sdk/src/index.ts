@@ -3,6 +3,7 @@ export * from './core/cache';
 export * from './core/drafts';
 export * from './core/includes';
 export * from './core/pagination';
+export * from './core/pageResource';
 export * from './tiptap';
 export * from './types';
 export * from './services';
