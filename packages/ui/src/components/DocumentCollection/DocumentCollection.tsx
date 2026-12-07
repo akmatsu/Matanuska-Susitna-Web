@@ -1,22 +1,22 @@
 import { ReactNode } from 'react';
 import { Button } from '../Button';
 import clsx from 'clsx';
-import { FragmentType, getFragmentData, gql } from '@msb/js-sdk/gql';
 import Link from 'next/link';
-import { React } from 'next/dist/server/route-modules/app-page/vendored/rsc/entrypoints';
-import { DocumentButtonFragment } from '@msb/js-sdk/graphql';
 
-const documentCollectionFragment = gql(`
-  fragment DocumentCollectionDisplay on DocumentCollection {
-    title
-    documents(orderBy:  {
-       title: asc
-    }) {
-      id
-      ...DocumentButton
-    }
-  }
-`);
+/** A document in a collection, shaped like the CMS REST API's document. */
+export type DocumentCollectionDocument = {
+  id: string;
+  title: string;
+  url: string | null;
+  filename: string | null;
+  /** In bytes. Shown next to the file type when it's known. */
+  filesize?: number | null;
+};
+
+export type DocumentCollectionData = {
+  title: string;
+  documents: DocumentCollectionDocument[];
+};
 
 export function DocumentCollection({
   collection,
@@ -24,24 +24,19 @@ export function DocumentCollection({
   hideTitle = false,
   centerLabel = true,
 }: {
-  collection: FragmentType<typeof documentCollectionFragment>;
+  collection: DocumentCollectionData;
   linkStyle?: 'button' | 'link';
   hideTitle?: boolean;
   label?: string;
   centerLabel?: boolean;
 }) {
-  const collectionData = getFragmentData(
-    documentCollectionFragment,
-    collection,
-  );
-
   return (
     <div className="w-full">
-      {!hideTitle && <h4 className="text-xl">{collectionData?.title}</h4>}
+      {!hideTitle && <h4 className="text-xl">{collection.title}</h4>}
       <ul className="not-prose w-full">
-        {collectionData?.documents?.map((document) => (
+        {collection.documents.map((document) => (
           <Document
-            document={document}
+            doc={document}
             linkStyle={linkStyle}
             centerLabel={centerLabel}
             key={document.id}
@@ -52,45 +47,25 @@ export function DocumentCollection({
   );
 }
 
-const documentButtonFragment = gql(`
-  fragment DocumentButton on Document {
-    title
-    file {
-      url 
-      filename
-      filesize
-    }
-    tagsCount (where:  {
-      id:  {
-          equals: "cmj28e98u000ffbssetb09ir8"
-       }
-    })
-  }
-`);
-
 function Document({
-  document,
+  doc,
   linkStyle,
   centerLabel,
 }: {
-  document: FragmentType<typeof documentButtonFragment>;
+  doc: DocumentCollectionDocument;
   linkStyle: 'button' | 'link';
   centerLabel: boolean;
 }) {
-  const doc = getFragmentData(documentButtonFragment, document);
-
-  const fileType = doc.file?.filename.split('.').pop()?.toUpperCase();
+  const fileType = doc.filename?.split('.').pop()?.toUpperCase();
 
   const isInternal =
-    doc.file?.url.includes('matsu.gov') ||
-    doc.file?.url.includes('matsugov.us') ||
-    doc.file?.url.includes('msb-cms-documents.s3.us-west-2.amazonaws.com');
+    doc.url?.includes('matsu.gov') ||
+    doc.url?.includes('matsugov.us') ||
+    doc.url?.includes('msb-cms-documents.s3.us-west-2.amazonaws.com');
 
   const className = clsx('flex items-center gap-1', {
     'justify-between': !centerLabel,
   });
-
-  // const isArchive = doc.tagsCount ? doc.tagsCount > 0 : false;
 
   return (
     <li className="my-2">
@@ -106,8 +81,8 @@ function Document({
             {doc.title} {''}
           </span>
           <span className="text-xs">
-            ({fileType} |{' '}
-            {doc.file?.filesize && formatFileSize(doc.file?.filesize)})
+            ({fileType}
+            {doc.filesize ? ` | ${formatFileSize(doc.filesize)}` : ''})
           </span>
         </span>
 
@@ -130,16 +105,16 @@ const Ln = ({
   ...props
 }: {
   children?: ReactNode;
-  doc: DocumentButtonFragment;
+  doc: DocumentCollectionDocument;
   fileType?: string;
   isInternal?: boolean;
 }) => {
   const target = isInternal ? '_parent' : '_blank';
-  const download = fileType === 'PDF' ? undefined : doc.file?.filename;
+  const download = fileType === 'PDF' ? undefined : (doc.filename ?? undefined);
 
   return (
     <Link
-      href={doc.file?.url || '#'}
+      href={doc.url || '#'}
       target={target}
       download={download}
       {...props}
@@ -152,7 +127,7 @@ const Btn = (p: {
   linkStyle: 'button' | 'link';
   fileType?: string;
   isInternal?: boolean;
-  doc: DocumentButtonFragment;
+  doc: DocumentCollectionDocument;
   className?: string;
 }) => {
   if (p.linkStyle === 'link')
