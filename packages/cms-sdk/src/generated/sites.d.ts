@@ -4,6 +4,540 @@
  */
 
 export interface paths {
+    "/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the site-wide alerts
+         * @description Every alert is active: editors delete an alert to end it. The most
+         *     urgent come first, then the newest.
+         */
+        get: operations["sites.v1.alerts.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assembly-districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published assembly districts */
+        get: operations["sites.v1.assembly-districts.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assembly-districts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published assembly district by its slug
+         * @description Next to `data`, the response has the records that the district's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.assembly-districts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assembly-district-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview an assembly district draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published district, so a website
+         *     can show the draft with the same code. `id` is the draft's id.
+         *     Included records are the draft's own, and only published ones are
+         *     returned, like on a published district.
+         */
+        get: operations["sites.v1.assembly-district-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published boards */
+        get: operations["sites.v1.boards.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/boards/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published board by its slug
+         * @description Next to `data`, the response has the records that the board's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.boards.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/board-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a board draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published board, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published board.
+         */
+        get: operations["sites.v1.board-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/board-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the Boards page
+         * @description The page has no publish status, so it is always public. Next to
+         *     `data`, the response has the records that the page's `content` links
+         *     to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.board-page.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published communities */
+        get: operations["sites.v1.communities.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/communities/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published community by its slug
+         * @description Next to `data`, the response has the records that the community's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.communities.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/community-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a community draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published community, so a website
+         *     can show the draft with the same code. `id` is the draft's id.
+         *     Included records are the draft's own, and only published ones are
+         *     returned, like on a published community.
+         */
+        get: operations["sites.v1.community-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/document-collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one document collection with its published documents
+         * @description Documents are listed by title. Unpublished documents are left out.
+         *     This is the same shape as the `documentCollections` map in page
+         *     responses.
+         */
+        get: operations["sites.v1.document-collections.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/elections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List published elections, newest election date first
+         * @description `per_page=1` returns the current (latest) election.
+         */
+        get: operations["sites.v1.elections.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/elections/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published election by its slug
+         * @description Next to `data`, the response has the records that the election's rich
+         *     text fields link to (`references`) and the document lists they show
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.elections.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/election-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview an election draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published election, so a website can
+         *     show the draft with the same code. `id` is the draft's id, and `slug`
+         *     is its election's. Included records are the draft's own, and only
+         *     published ones are returned, like on a published election.
+         */
+        get: operations["sites.v1.election-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/elections-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the Elections page
+         * @description The page has no publish status, so it is always public. Next to
+         *     `data`, the response has the records that the page's rich text links
+         *     to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.elections-page.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published events, soonest first */
+        get: operations["sites.v1.events.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/events/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published event by its slug
+         * @description Next to `data`, the response has the records that the event's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.events.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview an event draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published event, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published event.
+         */
+        get: operations["sites.v1.event-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/facilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published facilities */
+        get: operations["sites.v1.facilities.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/facilities/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published facility by its slug
+         * @description Next to `data`, the response has the records that the facility's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.facilities.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/facility-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a facility draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published facility, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published facility.
+         */
+        get: operations["sites.v1.facility-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/home-page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the home page
+         * @description The page has no publish status, so it is always public. Featured items
+         *     are in their saved order. A featured item whose link points to
+         *     something the public may not see is still returned, with a null
+         *     target. `highlights` is the top 3 of all highlights: lowest priority
+         *     number first, then newest first.
+         */
+        get: operations["sites.v1.home-page.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/landing-pages/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one landing page by its key
+         * @description The key is the page's title as a URL slug, like `government`,
+         *     `departments`, or `top-pages`. Highlights are sorted by priority
+         *     (lowest first), then by title.
+         */
+        get: operations["sites.v1.landing-pages.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/org-units": {
         parameters: {
             query?: never;
@@ -62,6 +596,479 @@ export interface paths {
          *     like on a published org unit.
          */
         get: operations["sites.v1.org-unit-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/page-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count one view of a page
+         * @description Call this from the website's server, once per page view. It adds 1 to
+         *     the page's count for today (UTC). It doesn't check that the page exists.
+         */
+        post: operations["sites.v1.page-views.store"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published parks */
+        get: operations["sites.v1.parks.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parks/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published park by its slug
+         * @description Next to `data`, the response has the records that the park's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.parks.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/park-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a park draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published park, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published park.
+         */
+        get: operations["sites.v1.park-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published plans */
+        get: operations["sites.v1.plans.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plans/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published plan by its slug
+         * @description Next to `data`, the response has the records that the plan's `content`
+         *     links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.plans.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/plan-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a plan draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published plan, so a website can show
+         *     the draft with the same code. `id` is the draft's id. Included records
+         *     are the draft's own, and only published ones are returned, like on a
+         *     published plan.
+         */
+        get: operations["sites.v1.plan-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/policies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published policies */
+        get: operations["sites.v1.policies.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/policies/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published policy by its slug
+         * @description Next to `data`, the response has the records that the policy's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.policies.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/policy-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a policy draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published policy, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published policy.
+         */
+        get: operations["sites.v1.policy-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published posts, newest first */
+        get: operations["sites.v1.posts.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/posts/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published post by its slug
+         * @description Next to `data`, the response has the records that the post's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.posts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/post-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a post draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published post, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published post.
+         */
+        get: operations["sites.v1.post-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public-notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List published public notices
+         * @description Notices past their unpublish date are left out. Notices that tie on the
+         *     sort are listed newest `publishAt` first.
+         */
+        get: operations["sites.v1.public-notices.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public-notices/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published public notice by its slug
+         * @description Next to `data`, the response has the records that the notice's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.public-notices.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/public-notice-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a public notice draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published notice, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published notice.
+         */
+        get: operations["sites.v1.public-notice-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/redirects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List redirects
+         * @description A website can look up the path of a request with `filter[from]`. The
+         *     redirect's `to.target` is null when the page, document, or URL it
+         *     points to is missing or not published; the website should not
+         *     redirect then.
+         */
+        get: operations["sites.v1.redirects.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search published pages
+         * @description A query searches titles, descriptions and page text, and also matches
+         *     by meaning. `filter[type]` limits results to one page type from
+         *     `GET /search/types`. Without a query, results are sorted by title.
+         *     Without a query or a type, the result is empty.
+         *
+         *     `natural=1` lets a language model read the query first, for example
+         *     "parks with a playground in Wasilla". Use it only on a full search
+         *     results page, not as visitors type: each one calls an LLM, which is
+         *     slower and costs money. `naturalLanguage` shows what the model
+         *     understood, or why it failed. When it fails, the results are those of
+         *     a normal search. Without `natural=1`, `naturalLanguage` is null.
+         */
+        get: operations["sites.v1.search.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/instant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search as visitors type
+         * @description Returns up to 5 results. Titles count most. There is no matching by
+         *     meaning and no natural-language search, so it stays fast. A blank
+         *     query returns an empty list.
+         */
+        get: operations["sites.v1.search.instant"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List page types with their result counts
+         * @description For the type filter of `GET /search`. Sorted by name, ignoring case.
+         *     Types with no current pages aren't listed.
+         */
+        get: operations["sites.v1.search.types"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/search/popular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List popular searches
+         * @description The searches visitors ran most, most first. Only searches that found
+         *     something are counted, and counts update every few minutes. `q` keeps
+         *     only the searches that match it, for suggestions as visitors type.
+         */
+        get: operations["sites.v1.search.popular"];
         put?: never;
         post?: never;
         delete?: never;
@@ -136,6 +1143,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/top-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the most viewed pages
+         * @description Adds up each page's daily views between `from` and `to` (whole UTC days,
+         *     both included) and returns the pages with the most views first. Only
+         *     published pages are listed. Views are kept for 90 days, and today's
+         *     count grows as the day goes on.
+         */
+        get: operations["sites.v1.top-pages.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/topics": {
         parameters: {
             query?: never;
@@ -202,10 +1232,255 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/trails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List published trails */
+        get: operations["sites.v1.trails.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trails/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published trail by its slug
+         * @description Next to `data`, the response has the records that the trail's
+         *     `content` links to (`references`) and the document lists it shows
+         *     (`documentCollections`).
+         */
+        get: operations["sites.v1.trails.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trail-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a trail draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published trail, so a website can
+         *     show the draft with the same code. `id` is the draft's id. Included
+         *     records are the draft's own, and only published ones are returned,
+         *     like on a published trail.
+         */
+        get: operations["sites.v1.trail-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlertResource */
+        AlertResource: {
+            id: string;
+            title: string;
+            urgency: number;
+            /** @description Markdown. */
+            body: string | null;
+        };
+        /** AssemblyDistrictResource */
+        AssemblyDistrictResource: {
+            id: string;
+            /** @constant */
+            type: "assemblyDistrict";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /** @description The assembly member who represents the district. */
+            memberName: string;
+            bio: string;
+            email: string | null;
+            phone: string | null;
+            fax: string | null;
+            /** Format: date-time */
+            termStart: string | null;
+            /** Format: date-time */
+            termEnd: string | null;
+            photo?: components["schemas"]["ImageResource"] | null;
+            address?: components["schemas"]["LocationResource"] | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            boards?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            parks?: components["schemas"]["PageSummaryResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** BoardPageResource */
+        BoardPageResource: {
+            id: number;
+            /** @constant */
+            type: "boardPage";
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            vacancyReport?: components["schemas"]["DocumentResource"] | null;
+            applicationForm?: components["schemas"]["DocumentResource"] | null;
+            parliTrainingLink?: components["schemas"]["ExternalLinkResource"] | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+        };
+        /** BoardResource */
+        BoardResource: {
+            id: string;
+            /** @constant */
+            type: "board";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /** @enum {string} */
+            boardType: "board" | "community_council" | "ssa_board" | "fsa_board" | "rsa_board" | "other";
+            /** @description Inactive boards are left out of the boards list. */
+            isActive: boolean;
+            /**
+             * @description Words that find the board's meetings in the borough calendar.
+             *     Blank means search by the title.
+             */
+            calendarQueryString: string;
+            calendarId: string;
+            directoryMembers: {
+                [key: string]: string | number | boolean;
+            }[] | null;
+            directory?: components["schemas"]["DocumentResource"] | null;
+            agendasLink?: components["schemas"]["ExternalLinkResource"] | null;
+            resolutionsLink?: components["schemas"]["ExternalLinkResource"] | null;
+            publicOpinionLink?: components["schemas"]["ExternalLinkResource"] | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** CommunityResource */
+        CommunityResource: {
+            id: string;
+            /** @constant */
+            type: "community";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /** @enum {string} */
+            communityType: "city" | "community";
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            boards?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            parks?: components["schemas"]["PageSummaryResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
         /** ContactResource */
         ContactResource: {
             id: string;
@@ -231,6 +1506,173 @@ export interface components {
             filename: string | null;
             tagIds?: string[];
         };
+        /** EarlyVotingLocationResource */
+        EarlyVotingLocationResource: {
+            id: string;
+            order: number;
+            title: string;
+            address?: components["schemas"]["LocationResource"] | null;
+            hours?: components["schemas"]["OperatingHourResource"][];
+        };
+        /** ElectionResource */
+        ElectionResource: {
+            id: string;
+            /** @constant */
+            type: "election";
+            slug: string | null;
+            path: string | null;
+            title: string;
+            description: string;
+            heroImage: string | null;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Dates are in UTC. The public site shows them in Alaska time.
+             */
+            electionDate: string;
+            /** Format: date-time */
+            voterRegistrationDeadline: string | null;
+            /** Format: date-time */
+            earlyVotingStartDate: string | null;
+            /** Format: date-time */
+            absenteeApplicationDeadline: string | null;
+            /** Format: date-time */
+            candidatePacketAvailability: string | null;
+            /** Format: date-time */
+            candidateFilingStartDate: string | null;
+            /** Format: date-time */
+            candidateFilingDeadline: string | null;
+            /** Format: date-time */
+            electionOfficialApplicationDeadline: string | null;
+            /**
+             * @description Each `...Content` field is the rich text as TipTap JSON. The
+             *     markdown field next to it holds the same content.
+             */
+            body: string | null;
+            content: {
+                [key: string]: unknown;
+            } | null;
+            voterInfoBody: string | null;
+            voterInfoContent: {
+                [key: string]: unknown;
+            } | null;
+            absenteeVotingBody: string | null;
+            absenteeVotingContent: {
+                [key: string]: unknown;
+            } | null;
+            candidateBody: string | null;
+            candidateContent: {
+                [key: string]: unknown;
+            } | null;
+            officesToBeFilled: string | null;
+            officesToBeFilledContent: {
+                [key: string]: unknown;
+            } | null;
+            electionOfficialBody: string | null;
+            electionOfficialContent: {
+                [key: string]: unknown;
+            } | null;
+            absenteeVotingApplication?: components["schemas"]["DocumentResource"] | null;
+            candidates?: components["schemas"]["DocumentResource"] | null;
+            electionBrochure?: components["schemas"]["DocumentResource"] | null;
+            electionOfficialApplication?: components["schemas"]["DocumentResource"] | null;
+            documents?: components["schemas"]["DocumentResource"][];
+            candidateFilingDocuments?: components["schemas"]["DocumentResource"][];
+            /** @description Sample ballots. */
+            electionBallots?: components["schemas"]["DocumentResource"][];
+            result?: components["schemas"]["ElectionResultResource"] | null;
+            propositions?: components["schemas"]["PropositionResource"][];
+            tags?: components["schemas"]["TagResource"][];
+        };
+        /** ElectionResultResource */
+        ElectionResultResource: {
+            id: string;
+            /** @description False while the results are unofficial. */
+            isOfficial: boolean;
+            document?: components["schemas"]["DocumentResource"] | null;
+        };
+        /** ElectionsPageResource */
+        ElectionsPageResource: {
+            id: number;
+            /** @constant */
+            type: "electionsPage";
+            path: string | null;
+            title: string;
+            description: string;
+            heroImage: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /**
+             * @description Each `...Content` field is the rich text as TipTap JSON. The
+             *     markdown field next to it holds the same content.
+             */
+            howElectionsWork: string | null;
+            howElectionsWorkContent: {
+                [key: string]: unknown;
+            } | null;
+            pollingPlaceBody: string | null;
+            pollingPlaceContent: {
+                [key: string]: unknown;
+            } | null;
+            /** @description When true, the website hides the early voting locations. */
+            hideEarlyVotingLocations: boolean;
+            stateElectionContact?: components["schemas"]["ContactResource"] | null;
+            boroughElectionContact?: components["schemas"]["ContactResource"] | null;
+            referendumProcessDocument?: components["schemas"]["DocumentResource"] | null;
+            electionOfficialApplicationUrl?: components["schemas"]["ExternalLinkResource"] | null;
+            pollingPlacesLink?: components["schemas"]["InternalLinkResource"] | null;
+            earlyVotingLocations?: components["schemas"]["EarlyVotingLocationResource"][];
+            tags?: components["schemas"]["TagResource"][];
+        };
+        /** EventResource */
+        EventResource: {
+            id: string;
+            /** @constant */
+            type: "event";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /**
+             * Format: date-time
+             * @description In UTC. The public site shows them in Alaska time.
+             */
+            startDate: string | null;
+            /** Format: date-time */
+            endDate: string | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            boards?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            parks?: components["schemas"]["PageSummaryResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+        };
         /** EventSummaryResource */
         EventSummaryResource: {
             id: string;
@@ -249,6 +1691,89 @@ export interface components {
             url: string | null;
             title: string | null;
         };
+        /** FacilityResource */
+        FacilityResource: {
+            id: string;
+            /** @constant */
+            type: "facility";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            park?: components["schemas"]["PageSummaryResource"] | null;
+            address?: components["schemas"]["LocationResource"] | null;
+            hours?: components["schemas"]["OperatingHourResource"][];
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** FeaturedItemResource */
+        FeaturedItemResource: {
+            id: string;
+            /** @description An Iconify class, like `icon-[mdi--home]`, or null. */
+            icon: string | null;
+            linkedItem: components["schemas"]["InternalLinkResource"] | null;
+        };
+        /** HighlightResource */
+        HighlightResource: {
+            id: string;
+            title: string;
+            message: string;
+            /** @description An image URL. */
+            image: string | null;
+            /** @description Lower numbers show first. */
+            priority: number | null;
+            /** Format: date-time */
+            createdAt: string | null;
+            linkedItem: components["schemas"]["InternalLinkResource"] | null;
+        };
+        /** HomePageResource */
+        HomePageResource: {
+            id: number;
+            /** @constant */
+            type: "homePage";
+            path: string | null;
+            title: string;
+            description: string;
+            heroImage: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            featuredItems?: components["schemas"]["FeaturedItemResource"][];
+            highlights?: components["schemas"]["HighlightResource"][];
+        };
+        /** ImageResource */
+        ImageResource: {
+            id: string;
+            title: string;
+            /** @description Use as the image's alt text. */
+            description: string;
+            url: string | null;
+            width: number | null;
+            height: number | null;
+        };
         /** InternalLinkResource */
         InternalLinkResource: {
             id: string;
@@ -260,6 +1785,36 @@ export interface components {
                 path: string | null;
                 url: string | null;
             } | null;
+        };
+        /** LandingPageResource */
+        LandingPageResource: {
+            id: string;
+            title: string;
+            description: string;
+            heroImage: string | null;
+            /** @description Markdown. */
+            body: string | null;
+            highlights?: components["schemas"]["HighlightResource"][];
+        };
+        /** LocationResource */
+        LocationResource: {
+            id: string;
+            title: string;
+            lineOne: string;
+            lineTwo: string;
+            city: string;
+            state: string;
+            zip: string;
+        };
+        /** OperatingHourResource */
+        OperatingHourResource: {
+            id: string;
+            /** @enum {string} */
+            day: "every-day" | "weekdays" | "weekends" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+            /** @description 24-hour time, like "09:00". */
+            open: string;
+            /** @description 24-hour time, like "17:00". */
+            close: string;
         };
         /** OrgUnitResource */
         OrgUnitResource: {
@@ -328,6 +1883,270 @@ export interface components {
             /** @description Where the page lives on the public site. */
             path: string | null;
         };
+        /** ParkResource */
+        ParkResource: {
+            id: string;
+            /** @constant */
+            type: "park";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            address?: components["schemas"]["LocationResource"] | null;
+            hours?: components["schemas"]["OperatingHourResource"][];
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** PlanDocumentResource */
+        PlanDocumentResource: {
+            id: string;
+            label: string;
+            adoptedYear: number | null;
+            document?: components["schemas"]["DocumentResource"] | null;
+        };
+        /** PlanResource */
+        PlanResource: {
+            id: string;
+            /** @constant */
+            type: "plan";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /** @enum {string} */
+            planType: "legislative" | "strategic";
+            /**
+             * @description When true, the public site sends visitors straight to the
+             *     `effort` link.
+             */
+            autoRedirectToExternalWebsite: boolean;
+            effort?: components["schemas"]["ExternalLinkResource"] | null;
+            currentDocument?: components["schemas"]["PlanDocumentResource"] | null;
+            draftDocument?: components["schemas"]["PlanDocumentResource"] | null;
+            pastDocuments?: components["schemas"]["PlanDocumentResource"][];
+            /** @description Borough Code sections the plan adopts, like `15.24.030`. */
+            codes?: string[];
+            parent?: components["schemas"]["PageSummaryResource"] | null;
+            components?: components["schemas"]["PageSummaryResource"][];
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            boards?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            parks?: components["schemas"]["PageSummaryResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            /**
+             * @description Keystone's hidden `plans` field. The public site lists these as
+             *     "Plans".
+             */
+            relatedPlans?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** PolicyResource */
+        PolicyResource: {
+            id: string;
+            /** @constant */
+            type: "policy";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            /** @description Other policies this one links to. */
+            relatedPolicies?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** PopularSearchResource */
+        PopularSearchResource: {
+            /** @description The search. */
+            q: string;
+            /** @description How many times it was searched. */
+            count: number;
+        };
+        /** PostCategoryResource */
+        PostCategoryResource: {
+            id: string;
+            title: string;
+            description: string;
+        };
+        /** PostImageResource */
+        PostImageResource: {
+            id: string;
+            label: string | null;
+            /** @description The photo's place in the gallery, smallest first. */
+            order: number | null;
+            image?: components["schemas"]["ImageResource"] | null;
+        };
+        /** PostResource */
+        PostResource: {
+            id: string;
+            /** @constant */
+            type: "post";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** @description The place the news is about. Keystone's default is "Matsu". */
+            location: string;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            categories?: components["schemas"]["PostCategoryResource"][];
+            /** @description The post's photo gallery, in display order. */
+            images?: components["schemas"]["PostImageResource"][];
+        };
+        /** PropositionResource */
+        PropositionResource: {
+            id: string;
+            title: string;
+            order: number;
+            description: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `description` holds the same
+             *     content as markdown.
+             */
+            descriptionContent: {
+                [key: string]: unknown;
+            } | null;
+            document?: components["schemas"]["DocumentResource"] | null;
+        };
+        /** PublicNoticeResource */
+        PublicNoticeResource: {
+            id: string;
+            /** @constant */
+            type: "publicNotice";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /**
+             * Format: date-time
+             * @description The notice comes off the site at this time.
+             */
+            unpublishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            /**
+             * Format: date-time
+             * @description Dates shown on the notice. They don't publish or unpublish it.
+             */
+            effectiveDate: string | null;
+            /** Format: date-time */
+            endDate: string | null;
+            /** @enum {integer} */
+            urgency: 1 | 2 | 3 | 4 | 5;
+            /**
+             * @description The GovDelivery email topic code, or `none`. Named like a
+             *     board's `boardType` because `type` is the page type.
+             */
+            noticeType: string;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            parks?: components["schemas"]["PageSummaryResource"][];
+            facilities?: components["schemas"]["PageSummaryResource"][];
+            trails?: components["schemas"]["PageSummaryResource"][];
+            boards?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+            relatedPublicNotices?: components["schemas"]["PageSummaryResource"][];
+        };
         /** PublicNoticeSummaryResource */
         PublicNoticeSummaryResource: {
             id: string;
@@ -338,6 +2157,36 @@ export interface components {
             /** Format: date-time */
             publishAt: string | null;
             heroImage: string | null;
+        };
+        /** RedirectResource */
+        RedirectResource: {
+            id: string;
+            from: string;
+            /** @description Shown before sending a visitor to another website. */
+            redirectMessage: string;
+            to: components["schemas"]["InternalLinkResource"] | null;
+        };
+        /** SearchResultResource */
+        SearchResultResource: {
+            /**
+             * @description The search document's ID. For most pages it is the page's ID,
+             *     but a few single pages add a suffix, so don't use it to load a
+             *     page.
+             */
+            id: string;
+            title: string;
+            description: string | null;
+            slug: string | null;
+            url: string | null;
+            /** @description The page type, as listed by `GET /search/types`. */
+            type: string | null;
+        };
+        /** SearchTypeResource */
+        SearchTypeResource: {
+            /** @description The page type. Pass it as `filter[type]` to `GET /search`. */
+            value: string;
+            /** @description How many pages of this type haven't ended. */
+            count: number;
         };
         /** ServiceResource */
         ServiceResource: {
@@ -410,6 +2259,18 @@ export interface components {
             /** @description Only on `text` nodes. */
             text?: string;
         };
+        /** TopPageResource */
+        TopPageResource: {
+            /** @description Total views in the date range. */
+            views: number;
+            page: {
+                type: string;
+                id: string;
+                title: string;
+                path: string | null;
+                url: string | null;
+            };
+        };
         /** TopicResource */
         TopicResource: {
             id: string;
@@ -448,6 +2309,77 @@ export interface components {
             parks?: components["schemas"]["PageSummaryResource"][];
             facilities?: components["schemas"]["PageSummaryResource"][];
         };
+        /** TrailResource */
+        TrailResource: {
+            id: string;
+            /** @constant */
+            type: "trail";
+            slug: string;
+            path: string | null;
+            title: string;
+            description: string;
+            body: string | null;
+            /**
+             * @description The rich text as TipTap JSON. `body` holds the same content as
+             *     markdown.
+             */
+            content: {
+                [key: string]: unknown;
+            } | null;
+            heroImage: string | null;
+            hideSideNav: boolean;
+            /**
+             * @description The club or group that looks after the trail.
+             * @enum {string|null}
+             */
+            maintainer: "AURORA DOG MUSHERS CLUB" | "BIG LAKE TRAILS" | "CURRY RIDGE RIDERS" | "DENALI NORDIC SKI CLUB" | "LAKE LOUISE SNOWMACHINE CLUB" | "MAT-SU SKI CLUB" | "MID-VALLEY TRAIL CLUB" | "PETERSVILLE COMMUNITY NON-PROFIT CORP" | "SKEETAWK" | "SKWENTNA TRAIL GROOMING COMMITTEE" | "VALLEY MOUNTAIN BIKERS AND HIKERS" | "WILLOW TRAIL COMMITTEE" | "MAT-SU BOROUGH" | null;
+            /** @enum {string|null} */
+            difficulty: "Easy" | "Moderate" | "Difficult" | "Extreme" | null;
+            /** @description Free text, like "3.2 miles". */
+            length: string;
+            /** @description Free text, like "450 ft". */
+            elevationChange: string;
+            /** @description Whether the trail is open now. */
+            open: boolean;
+            /**
+             * @description The seasons and uses below are one true/false value each, with
+             *     the same names as in Keystone.
+             */
+            spring: boolean;
+            summer: boolean;
+            fall: boolean;
+            winter: boolean;
+            hiking: boolean;
+            biking: boolean;
+            horsebackRiding: boolean;
+            crossCountrySkiing: boolean;
+            snowshoeing: boolean;
+            frisbeeGolf: boolean;
+            dogWalking: boolean;
+            running: boolean;
+            snowMachining: boolean;
+            atv: boolean;
+            dirtBiking: boolean;
+            mushing: boolean;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            park?: components["schemas"]["PageSummaryResource"] | null;
+            address?: components["schemas"]["LocationResource"] | null;
+            actions?: components["schemas"]["InternalLinkResource"][];
+            contacts?: components["schemas"]["ContactResource"][];
+            documents?: components["schemas"]["DocumentResource"][];
+            upcomingEvents?: components["schemas"]["EventSummaryResource"][];
+            publicNotices?: components["schemas"]["PublicNoticeSummaryResource"][];
+            tags?: components["schemas"]["TagResource"][];
+            topics?: components["schemas"]["PageSummaryResource"][];
+            services?: components["schemas"]["PageSummaryResource"][];
+            orgUnits?: components["schemas"]["PageSummaryResource"][];
+            communities?: components["schemas"]["PageSummaryResource"][];
+            assemblyDistricts?: components["schemas"]["PageSummaryResource"][];
+            plans?: components["schemas"]["PageSummaryResource"][];
+        };
     };
     responses: {
         /** @description Validation error */
@@ -478,6 +2410,18 @@ export interface components {
                 };
             };
         };
+        /** @description Not found */
+        ModelNotFoundException: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": {
+                    /** @description Error overview. */
+                    message: string;
+                };
+            };
+        };
     };
     parameters: never;
     requestBodies: never;
@@ -486,6 +2430,1215 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    "sites.v1.alerts.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `AlertResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AlertResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.assembly-districts.index": {
+        parameters: {
+            query?: {
+                /** @description The number of districts per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "photo",
+                 *       "facilities"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "address" | "photo" | "facilities" | "parks" | "trails" | "communities" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description Comma-separated district slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches districts with any of them. */
+                "filter[tags]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `AssemblyDistrictResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssemblyDistrictResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.assembly-districts.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "photo",
+                 *       "facilities"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "address" | "photo" | "facilities" | "parks" | "trails" | "communities" | "topics" | "services" | "orgUnits" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `AssemblyDistrictResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssemblyDistrictResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.assembly-district-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "photo",
+                 *       "facilities"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "address" | "photo" | "facilities" | "parks" | "trails" | "communities" | "topics" | "services" | "orgUnits" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `AssemblyDistrictResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssemblyDistrictResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.boards.index": {
+        parameters: {
+            query?: {
+                /** @description The number of boards per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "directory"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "directory" | "agendasLink" | "resolutionsLink" | "publicOpinionLink" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description Comma-separated board slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches boards with any of them. */
+                "filter[tags]"?: string;
+                /**
+                 * @description Comma-separated board types: board, community_council, ssa_board, fsa_board, rsa_board, or other.
+                 * @example board,community_council
+                 */
+                "filter[boardType]"?: string;
+                /** @description Only active (true) or inactive (false) boards. */
+                "filter[isActive]"?: boolean;
+                /** @description Boards whose title contains this text, ignoring case. */
+                "filter[title]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `BoardResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BoardResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.boards.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "agendasLink",
+                 *       "resolutionsLink",
+                 *       "publicOpinionLink"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "directory" | "agendasLink" | "resolutionsLink" | "publicOpinionLink" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BoardResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BoardResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.board-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "agendasLink",
+                 *       "resolutionsLink",
+                 *       "publicOpinionLink"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "directory" | "agendasLink" | "resolutionsLink" | "publicOpinionLink" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BoardResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BoardResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.board-page.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "documents",
+                 *       "vacancyReport",
+                 *       "applicationForm"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "vacancyReport" | "applicationForm" | "parliTrainingLink")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `BoardPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BoardPageResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.communities.index": {
+        parameters: {
+            query?: {
+                /** @description The number of communities per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "parks"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "topics" | "services" | "orgUnits" | "assemblyDistricts" | "plans")[];
+                /** @description Comma-separated community slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches communities with any of them. */
+                "filter[tags]"?: string;
+                /** @description 'city' or 'community'. A community with no type counts as 'community'. */
+                "filter[type]"?: "city" | "community";
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `CommunityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommunityResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.communities.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "parks"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "topics" | "services" | "orgUnits" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CommunityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommunityResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.community-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "parks"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "topics" | "services" | "orgUnits" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `CommunityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommunityResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.document-collections.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `DocumentCollectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DocumentCollectionResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.elections.index": {
+        parameters: {
+            query?: {
+                /** @description The number of elections per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "result",
+                 *       "propositions"
+                 *     ]
+                 */
+                include?: ("tags" | "documents" | "candidateFilingDocuments" | "electionBallots" | "absenteeVotingApplication" | "candidates" | "electionBrochure" | "electionOfficialApplication" | "result" | "propositions")[];
+                /** @description Comma-separated election slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches elections with any of them. */
+                "filter[tags]"?: string;
+                /** @description Only elections whose results have a published document (true), or the rest (false). */
+                "filter[hasResult]"?: boolean;
+                /** @description Text to find in the election title or in its results document's title or description, ignoring case. */
+                "filter[search]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "electionDate" | "-electionDate" | "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ElectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ElectionResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.elections.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "result",
+                 *       "propositions"
+                 *     ]
+                 */
+                include?: ("tags" | "documents" | "candidateFilingDocuments" | "electionBallots" | "absenteeVotingApplication" | "candidates" | "electionBrochure" | "electionOfficialApplication" | "result" | "propositions")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ElectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ElectionResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.election-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "result",
+                 *       "propositions"
+                 *     ]
+                 */
+                include?: ("tags" | "documents" | "candidateFilingDocuments" | "electionBallots" | "absenteeVotingApplication" | "candidates" | "electionBrochure" | "electionOfficialApplication" | "result" | "propositions")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ElectionResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ElectionResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.elections-page.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "earlyVotingLocations",
+                 *       "boroughElectionContact"
+                 *     ]
+                 */
+                include?: ("earlyVotingLocations" | "stateElectionContact" | "boroughElectionContact" | "referendumProcessDocument" | "electionOfficialApplicationUrl" | "pollingPlacesLink" | "tags")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ElectionsPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ElectionsPageResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.events.index": {
+        parameters: {
+            query?: {
+                /** @description The number of events per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "orgUnits" | "plans" | "services" | "topics")[];
+                /** @description Comma-separated event slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches events with any of them. */
+                "filter[tags]"?: string;
+                /** @description Events whose title contains this text, ignoring case. */
+                "filter[title]"?: string;
+                /** @description Only events that start now or later (true), or the rest, including events with no start date (false). */
+                "filter[upcoming]"?: boolean;
+                /** @description Only events linked to a published community (true), or not linked to one (false). */
+                "filter[hasCommunity]"?: boolean;
+                /** @description Add a leading - to sort descending. */
+                sort?: "startDate" | "-startDate" | "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `EventResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.events.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "orgUnits" | "plans" | "services" | "topics")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `EventResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.event-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "facilities",
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "orgUnits" | "plans" | "services" | "topics")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `EventResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["EventResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.facilities.index": {
+        parameters: {
+            query?: {
+                /** @description The number of facilities per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "hours" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description Comma-separated facility slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches facilities with any of them. */
+                "filter[tags]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `FacilityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FacilityResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.facilities.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "hours" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FacilityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FacilityResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.facility-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "hours" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `FacilityResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["FacilityResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.home-page.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "featuredItems",
+                 *       "highlights"
+                 *     ]
+                 */
+                include?: ("featuredItems" | "highlights")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `HomePageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HomePageResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.landing-pages.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "highlights"
+                 *     ]
+                 */
+                include?: "highlights"[];
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `LandingPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LandingPageResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            404: components["responses"]["ModelNotFoundException"];
+        };
+    };
     "sites.v1.org-units.index": {
         parameters: {
             query?: {
@@ -657,6 +3810,1078 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "sites.v1.page-views.store": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description The page type: a Keystone list name (`Service`) or this API's type (`service`).
+                     * @enum {string}
+                     */
+                    pageType: "AssemblyDistrict" | "Board" | "BoardPage" | "Community" | "Election" | "ElectionsPage" | "Event" | "Facility" | "HomePage" | "OrgUnit" | "Park" | "Plan" | "Policy" | "Post" | "PublicNotice" | "Service" | "Topic" | "Trail" | "assemblyDistrict" | "board" | "boardPage" | "community" | "election" | "electionsPage" | "event" | "facility" | "homePage" | "orgUnit" | "park" | "plan" | "policy" | "post" | "publicNotice" | "service" | "topic" | "trail";
+                    /** @description The page's id: up to 64 letters, digits, `_` or `-`. */
+                    pageId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description No content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.parks.index": {
+        parameters: {
+            query?: {
+                /** @description The number of parks per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "address" | "hours" | "trails" | "facilities" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description Comma-separated park slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches parks with any of them. */
+                "filter[tags]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `ParkResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParkResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.parks.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "address" | "hours" | "trails" | "facilities" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ParkResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParkResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.park-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "address",
+                 *       "hours"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "address" | "hours" | "trails" | "facilities" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `ParkResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ParkResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.plans.index": {
+        parameters: {
+            query?: {
+                /** @description The number of plans per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "currentDocument",
+                 *       "pastDocuments"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "effort" | "currentDocument" | "draftDocument" | "pastDocuments" | "codes" | "parent" | "components" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "relatedPlans")[];
+                /** @description Comma-separated plan slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches plans with any of them. */
+                "filter[tags]"?: string;
+                /**
+                 * @description Comma-separated plan types: legislative or strategic.
+                 * @example strategic
+                 */
+                "filter[planType]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PlanResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlanResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.plans.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "currentDocument",
+                 *       "pastDocuments"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "effort" | "currentDocument" | "draftDocument" | "pastDocuments" | "codes" | "parent" | "components" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "relatedPlans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PlanResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlanResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.plan-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "currentDocument",
+                 *       "pastDocuments"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "effort" | "currentDocument" | "draftDocument" | "pastDocuments" | "codes" | "parent" | "components" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "relatedPlans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PlanResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PlanResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.policies.index": {
+        parameters: {
+            query?: {
+                /** @description The number of policies per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "documents",
+                 *       "relatedPolicies"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "relatedPolicies")[];
+                /** @description Comma-separated policy slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches policies with any of them. */
+                "filter[tags]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PolicyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PolicyResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.policies.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "documents",
+                 *       "relatedPolicies"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "relatedPolicies")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PolicyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PolicyResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.policy-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "documents",
+                 *       "relatedPolicies"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "relatedPolicies")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PolicyResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PolicyResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.posts.index": {
+        parameters: {
+            query?: {
+                /** @description The number of posts per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "images",
+                 *       "categories"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "categories" | "images")[];
+                /** @description Comma-separated post slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches posts with any of them. */
+                "filter[tags]"?: string;
+                /** @description Comma-separated category IDs. Matches posts with any of them. */
+                "filter[categories]"?: string;
+                /** @description Posts whose title contains this text, ignoring case. */
+                "filter[title]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "publishAt" | "-publishAt" | "title" | "-title" | "updatedAt" | "-updatedAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PostResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PostResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.posts.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "images",
+                 *       "categories"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "categories" | "images")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PostResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PostResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.post-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "images",
+                 *       "categories"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "tags" | "categories" | "images")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PostResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PostResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.public-notices.index": {
+        parameters: {
+            query?: {
+                /** @description The number of public notices per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "tags" | "parks" | "facilities" | "trails" | "boards" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans" | "relatedPublicNotices")[];
+                /** @description Comma-separated notice slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches notices with any of them. */
+                "filter[tags]"?: string;
+                /**
+                 * @description Comma-separated GovDelivery topic codes. `none` means no email topic.
+                 * @example AKMATSUGOV_NOTICE_OF_PUBLIC_HEARINGS
+                 */
+                "filter[noticeType]"?: string;
+                /** @description Add a leading - to sort descending. Ties are sorted by newest publishAt. */
+                sort?: "urgency" | "-urgency" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `PublicNoticeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicNoticeResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.public-notices.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "parks",
+                 *       "facilities",
+                 *       "trails",
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "tags" | "parks" | "facilities" | "trails" | "boards" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans" | "relatedPublicNotices")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PublicNoticeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicNoticeResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.public-notice-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "parks",
+                 *       "facilities",
+                 *       "trails",
+                 *       "boards"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "tags" | "parks" | "facilities" | "trails" | "boards" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans" | "relatedPublicNotices")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `PublicNoticeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicNoticeResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.redirects.index": {
+        parameters: {
+            query?: {
+                /** @description The number of redirects per page. */
+                per_page?: number;
+                /** @description An exact path, like /old/page. */
+                "filter[from]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "from" | "-from";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `RedirectResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["RedirectResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.search.index": {
+        parameters: {
+            query?: {
+                /** @description What to search for. */
+                q?: string | null;
+                /** @description One page type, as listed by `GET /search/types`. */
+                "filter[type]"?: string | null;
+                /** @description The page number. */
+                page?: number;
+                /** @description The number of results per page. */
+                per_page?: number;
+                /** @description 1 to use natural-language search. Needs `q`. */
+                natural?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `SearchResultResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SearchResultResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                        naturalLanguage: {
+                            query: string | null;
+                            filterBy: string | null;
+                            sortBy: string | null;
+                            error: string | null;
+                        } | null;
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.search.instant": {
+        parameters: {
+            query?: {
+                /** @description What visitors have typed so far. */
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SearchResultResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SearchResultResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.search.types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SearchTypeResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SearchTypeResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.search.popular": {
+        parameters: {
+            query?: {
+                /** @description Only searches that match this. */
+                q?: string | null;
+                /** @description How many searches to return. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `PopularSearchResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PopularSearchResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "sites.v1.services.index": {
         parameters: {
             query?: {
@@ -823,6 +5048,37 @@ export interface operations {
             401: components["responses"]["AuthenticationException"];
         };
     };
+    "sites.v1.top-pages.index": {
+        parameters: {
+            query?: {
+                /** @description The first day to count (UTC), as YYYY-MM-DD. Leave out to count from the oldest kept day. */
+                from?: string | null;
+                /** @description The last day to count (UTC), as YYYY-MM-DD. Leave out to count up to today. */
+                to?: string | null;
+                /** @description How many pages to return. */
+                limit?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `TopPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TopPageResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
     "sites.v1.topics.index": {
         parameters: {
             query?: {
@@ -969,6 +5225,170 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["TopicResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.trails.index": {
+        parameters: {
+            query?: {
+                /** @description The number of trails per page. */
+                per_page?: number;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "park",
+                 *       "address"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description Comma-separated trail slugs. */
+                "filter[slug]"?: string;
+                /** @description Comma-separated tag IDs. Matches trails with any of them. */
+                "filter[tags]"?: string;
+                /** @description Add a leading - to sort descending. */
+                sort?: "title" | "-title" | "updatedAt" | "-updatedAt" | "publishAt" | "-publishAt";
+                /** @description The page number. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paginated set of `TrailResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrailResource"][];
+                        links: {
+                            first: string | null;
+                            last: string | null;
+                            prev: string | null;
+                            next: string | null;
+                        };
+                        meta: {
+                            current_page: number;
+                            from: number | null;
+                            last_page: number;
+                            /** @description Generated paginator links. */
+                            links: {
+                                url: string | null;
+                                label: string;
+                                active: boolean;
+                            }[];
+                            /** @description Base path for paginator generated URLs. */
+                            path: string | null;
+                            /** @description Number of items shown per page. */
+                            per_page: number;
+                            /** @description Number of the last item in the slice. */
+                            to: number | null;
+                            /** @description Total number of items being paginated. */
+                            total: number;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
+        };
+    };
+    "sites.v1.trails.show": {
+        parameters: {
+            query?: {
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "park",
+                 *       "address"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TrailResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrailResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.trail-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /**
+                 * @description Related records to include, separated by commas.
+                 * @example [
+                 *       "park",
+                 *       "address"
+                 *     ]
+                 */
+                include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `TrailResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrailResource"];
                         references: {
                             [key: string]: {
                                 type: string;
