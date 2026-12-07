@@ -17,3 +17,4 @@ export * from './trails';
 export * from './facilities';
 export * from './communities';
 export * from './assemblyDistricts';
+export * from './publicNotices';
