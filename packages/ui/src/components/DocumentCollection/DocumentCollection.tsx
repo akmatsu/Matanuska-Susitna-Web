@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Button } from '../Button';
 import clsx from 'clsx';
 import Link from 'next/link';
+import { isInternalUrl } from '../../lib/utils';
 
 /** A document in a collection, shaped like the CMS REST API's document. */
 export type DocumentCollectionDocument = {
@@ -58,10 +59,7 @@ function Document({
 }) {
   const fileType = doc.filename?.split('.').pop()?.toUpperCase();
 
-  const isInternal =
-    doc.url?.includes('matsu.gov') ||
-    doc.url?.includes('matsugov.us') ||
-    doc.url?.includes('msb-cms-documents.s3.us-west-2.amazonaws.com');
+  const isInternal = isInternalUrl(doc.url);
 
   const className = clsx('flex items-center gap-1', {
     'justify-between': !centerLabel,

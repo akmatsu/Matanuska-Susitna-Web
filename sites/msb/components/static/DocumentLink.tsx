@@ -2,6 +2,7 @@ import React, { ComponentProps, ElementType } from 'react';
 import { LinkButton } from './LinkButton';
 import { Link } from './Link';
 import clsx from 'clsx';
+import { isInternalUrl } from '@matsugov/ui/lib';
 import type { CmsDocument } from '@msb/cms-sdk';
 
 /** The document fields a link shows. Shaped like the CMS REST API's document. */
@@ -30,7 +31,7 @@ export function DocumentLinkView<C extends ElementType = typeof Link>({
   }
 
   const fileType = getFileType(document.filename);
-  const isInternal = checkIsInternal(document.url);
+  const isInternal = isInternalUrl(document.url);
   // const isArchive = data?.tagsCount ? data.tagsCount > 0 : false;
 
   const Comp = as ?? Link;
@@ -68,15 +69,6 @@ type DocumentLinkButtonViewProps = Omit<
 
 export function DocumentLinkButtonView(props: DocumentLinkButtonViewProps) {
   return <DocumentLinkView as={LinkButton} {...props} />;
-}
-
-function checkIsInternal(url?: string | null) {
-  return (
-    url?.includes('matsu.gov') ||
-    url?.includes('matsugov.us') ||
-    url?.includes('msb-cms-documents.s3.us-west-2.amazonaws.com') ||
-    (process.env.NODE_ENV === 'development' && url?.includes('localhost'))
-  );
 }
 
 function getFileType(filename?: string | null) {
