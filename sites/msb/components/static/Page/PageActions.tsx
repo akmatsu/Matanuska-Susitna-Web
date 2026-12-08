@@ -11,10 +11,7 @@ export type ExternalActionData = Pick<
 export function PageActionsView(props: {
   primaryAction?: ExternalActionData | null;
   secondaryActions?: ExternalActionData[] | null;
-  /**
-   * Internal-link actions, already rendered: `InternalActionsView` for REST
-   * pages, `InternalActionsList` for Keystone GraphQL pages.
-   */
+  /** Internal-link actions, already rendered with `InternalActionsView`. */
   actionsSlot?: ReactNode;
 }) {
   const { primaryAction: primary, secondaryActions } = props;
@@ -85,7 +82,6 @@ export function InternalActionsView(props: {
   const links = toInternalActionLinks(props.actions);
   if (!links.length) return null;
 
-  // Same button as the Keystone `ActionButton`, so both render alike.
   return (
     <ul className="flex flex-col gap-2">
       {links.map((link) => (
