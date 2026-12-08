@@ -29,7 +29,6 @@
     "@arcgis/core": "catalog:",
     "@fontsource-variable/public-sans": "catalog:",
     "@fontsource-variable/roboto-mono": "catalog:",
-    "@fontsource/source-sans-pro": "catalog:",
     "clsx": "catalog:",
     "resize-observer-polyfill": "catalog:"
   }

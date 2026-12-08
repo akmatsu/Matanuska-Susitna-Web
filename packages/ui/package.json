@@ -71,16 +71,13 @@
   "dependencies": {
     "@fontsource-variable/public-sans": "catalog:",
     "@fontsource-variable/roboto-mono": "catalog:",
-    "@fontsource/source-sans-pro": "catalog:",
     "@headlessui/react": "catalog:",
     "@matsugov/app-config": "workspace:^",
     "@msb/open-data": "workspace:*",
     "clsx": "catalog:",
     "embla-carousel-react": "catalog:",
-    "install": "catalog:",
     "radix-ui": "catalog:",
     "react-day-picker": "catalog:",
-    "resize-observer-polyfill": "catalog:",
     "tailwind-merge": "catalog:",
     "voca": "catalog:"
   },

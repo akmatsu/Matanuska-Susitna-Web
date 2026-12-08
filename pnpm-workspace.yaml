@@ -21,15 +21,12 @@ catalog:
   '@faker-js/faker': ^10.5.0
   '@fontsource-variable/public-sans': ^5.3.0
   '@fontsource-variable/roboto-mono': ^5.3.0
-  '@fontsource/source-sans-pro': ^5.3.0
   '@googleapis/calendar': ^15.0.0
   '@headlessui/react': ^2.2.10
   '@iconify/json': ^2.2.504
   '@iconify/tailwind4': ^1.2.3
   '@tailwindcss/postcss': ^4.3.3
   '@tailwindcss/typography': ^0.5.20
-  '@testing-library/dom': ^10.4.1
-  '@testing-library/react': ^16.3.2
   # @tiptap/static-renderer pins its @tiptap/core and @tiptap/pm peers to its own exact version,
   # so these two must be upgraded together, to the same version.
   '@tiptap/core': 3.33.0
@@ -41,10 +38,8 @@ catalog:
   '@types/react': ^19.2.17
   '@types/react-dom': ^19.2.3
   '@types/voca': ^1.4.6
-  autoprefixer: ^10.5.4
   clsx: ^2.1.1
   date-fns: ^4.4.0
-  date-fns-tz: ^3.2.0
   embla-carousel-react: ^8.6.0
   eslint: ^10.7.0
   eslint-config-flat-gitignore: ^2.3.0
@@ -52,7 +47,6 @@ catalog:
   file-saver: ^2.0.5
   globals: ^17.7.0
   ics: ^3.12.0
-  install: ^0.13.0
   # TODO: Start using next from catalog once AWS Amplify adds support for "catalog:" mode in pnpm. See https://github.com/aws-amplify/amplify-hosting/issues/4037
   # next: ^16.2.11
   next-auth: 5.0.0-beta.30
@@ -62,11 +56,9 @@ catalog:
   postcss: ^8.5.22
   prettier: ^3.9.6
   prettier-plugin-tailwindcss: ^0.8.1
-  qs: ^6.15.3
   radix-ui: ^1.6.5
   react: ^19.2.8
   react-dom: ^19.2.8
-  react-loading-skeleton: ^3.5.0
   react-day-picker: ^10.0.2
   react-markdown: ^10.1.0
   remark-directive: ^4.0.0
