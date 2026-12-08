@@ -293,6 +293,9 @@ importers:
       clsx:
         specifier: 'catalog:'
         version: 2.1.1
+      resize-observer-polyfill:
+        specifier: 'catalog:'
+        version: 1.5.1
     devDependencies:
       '@matsugov/tsconfig':
         specifier: workspace:^
