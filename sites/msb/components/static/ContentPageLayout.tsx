@@ -48,10 +48,7 @@ export type ContentPageLayoutProps = {
   page: ContentPageData;
   /** The rendered rich text. Leave empty to show the description instead. */
   body?: ReactNode;
-  /**
-   * Keystone internal-link actions, already rendered. Only GraphQL pages
-   * have these today.
-   */
+  /** Internal-link actions, already rendered with `InternalActionsView`. */
   internalActions?: ReactNode;
   hasInternalActions?: boolean;
   children?: ReactNode;
