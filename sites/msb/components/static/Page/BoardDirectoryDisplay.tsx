@@ -12,7 +12,10 @@ import { PhoneLink } from '../PhoneLink';
 import { gql } from '@msb/js-sdk/gql';
 import { getClientHandler } from '@/utils/apollo/utils';
 import { LinkButton } from '../LinkButton';
-import { parseSpreadsheetDate, formatCalendarDate } from './boardDirectoryDates';
+import {
+  parseSpreadsheetDate,
+  formatCalendarDate,
+} from './boardDirectoryDates';
 
 const query = gql(`
   query GetBoardApplication {
@@ -83,7 +86,9 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
     .join(', ')
     .replace(', ,', ',');
 
-  const termBegins = formatCalendarDate(parseSpreadsheetDate(member.TermBegins));
+  const termBegins = formatCalendarDate(
+    parseSpreadsheetDate(member.TermBegins),
+  );
   const termEnds = formatCalendarDate(parseSpreadsheetDate(member.TermEnds));
 
   if (isVacancy) {
@@ -125,8 +130,7 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
                 {termBegins && termEnds ? ' · ' : ''}
                 {termEnds && (
                   <>
-                    Term Ends:{' '}
-                    <span className="font-semibold">{termEnds}</span>
+                    Term Ends: <span className="font-semibold">{termEnds}</span>
                   </>
                 )}
               </span>
@@ -157,17 +161,14 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
             {fullName || 'Board Member'}{' '}
             {member.MemberTitle ? `- ${member.MemberTitle}` : ''}
           </CardTitle>
-          {member.Company ? (
-            <Text type="subtitle">{member.Company}</Text>
-          ) : (
-            member.BoardPosition && (
-              <Text type="subtitle">{member.BoardPosition}</Text>
-            )
-          )}
+          {member.BoardPosition || member.Company ? (
+            <Text type="subtitle">
+              {member.BoardPosition}
+              {member.BoardPosition && member.Company ? ' · ' : ''}
+              {member.Company}
+            </Text>
+          ) : null}
         </div>
-        {member.BoardPosition && member.Company && (
-          <Text type="body-sm">{member.BoardPosition}</Text>
-        )}
         {(member.TypeOfTerm ||
           member.NumberOfTerms ||
           termBegins ||
