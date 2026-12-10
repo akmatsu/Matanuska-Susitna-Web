@@ -41,7 +41,10 @@ export type PageSummary = Schemas['PageSummaryResource'];
 export type EventSummary = Schemas['EventSummaryResource'];
 export type PublicNoticeSummary = Schemas['PublicNoticeSummaryResource'];
 export type Tag = Schemas['TagResource'];
-/** A site-wide alert. `body` is markdown. */
+/**
+ * An alert. `body` is markdown. `sites` lists the site keys it shows on;
+ * an empty list means every site.
+ */
 export type Alert = Schemas['AlertResource'];
 /** A redirect. `to.target` is null when the target is missing or unpublished. */
 export type Redirect = Schemas['RedirectResource'];
@@ -121,3 +124,23 @@ export type FeaturedItem = Schemas['FeaturedItemResource'];
 export type LandingPage = WithTipTap<Schemas['LandingPageResource']>;
 /** A page and its view count, from the top pages list. */
 export type TopPage = Schemas['TopPageResource'];
+
+/** A live website, as listed by `listSites()`. */
+export type SiteSummary = Schemas['SiteSummaryResource'];
+/** A live website with its settings and menus, from `getSite()`. */
+export type Site = Schemas['SiteResource'];
+/** One of a site's menus (header, footer or utility). */
+export type Menu = Schemas['MenuResource'];
+/**
+ * A menu item. `href` is already resolved for the site, and is null for
+ * groups, actions, and links whose page is missing or unpublished.
+ */
+export type MenuItem = Schemas['MenuItemResource'];
+export type MenuItemKind = Schemas['MenuItemKind'];
+/** A menu button the website handles itself, like cookie settings. */
+export type MenuAction = Schemas['MenuAction'];
+/** A Material Design Icons name a menu item can show. */
+export type MenuIcon = Schemas['MenuIcon'];
+export type MenuItemVariant = Schemas['MenuItemVariant'];
+/** A site's look. Each theme is defined in `packages/tw-config`. */
+export type SiteTheme = Schemas['SiteTheme'];
