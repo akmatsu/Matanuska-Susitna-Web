@@ -70,6 +70,16 @@ describe('getTopic', () => {
     });
   });
 
+  it('limits the request to a site', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(detail));
+
+    await getTopic('roads', { site: 'parks' });
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(url.pathname).toBe('/api/sites/v1/topics/roads');
+    expect(url.searchParams.get('filter[site]')).toBe('parks');
+  });
+
   it('returns null on 404', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ message: 'Not found.' }, 404));
     await expect(getTopic('missing')).resolves.toBeNull();
@@ -135,6 +145,16 @@ describe('listTopics', () => {
       'filter[tags]': '1',
     });
   });
+
+  it('sends the site with the other filters', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(page([], 1, 1)));
+
+    await listTopics({ site: 'parks', filter: { tags: ['1'] } });
+
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(url.searchParams.get('filter[site]')).toBe('parks');
+    expect(url.searchParams.get('filter[tags]')).toBe('1');
+  });
 });
 
 describe('listAllTopics', () => {
@@ -150,6 +170,20 @@ describe('listAllTopics', () => {
     expect(
       new URL(fetchMock.mock.calls[0][0]).searchParams.get('per_page'),
     ).toBe('100');
+  });
+
+  it('sends the site on every page', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const n = Number(new URL(url).searchParams.get('page'));
+      return jsonResponse(page([], n, 2));
+    });
+
+    await listAllTopics({ site: 'parks' });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [url] of fetchMock.mock.calls) {
+      expect(new URL(url).searchParams.get('filter[site]')).toBe('parks');
+    }
   });
 });
 
