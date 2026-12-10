@@ -20,6 +20,7 @@ function link(
       id: `t-${id}`,
       title: `Title ${id}`,
       path: null,
+      canonicalUrl: null,
       url: null,
       ...target,
     },

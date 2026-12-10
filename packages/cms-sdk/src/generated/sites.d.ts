@@ -1145,6 +1145,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the live websites and their addresses
+         * @description A website can use this to find which site a request is for, from its
+         *     host and first path segment. The main site comes first.
+         */
+        get: operations["sites.v1.sites.index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sites/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a live website's settings and menus
+         * @description Each menu item's `href` is already resolved for this site.
+         */
+        get: operations["sites.v1.sites.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/top-pages": {
         parameters: {
             query?: never;
@@ -1311,6 +1352,8 @@ export interface components {
             urgency: number;
             /** @description Markdown. */
             body: string | null;
+            /** @description The keys of the sites the alert shows on. Empty means every site. */
+            sites: string[];
         };
         /** AssemblyDistrictResource */
         AssemblyDistrictResource: {
@@ -1319,6 +1362,10 @@ export interface components {
             type: "assemblyDistrict";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1396,6 +1443,10 @@ export interface components {
             type: "board";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1449,6 +1500,10 @@ export interface components {
             type: "community";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1523,6 +1578,10 @@ export interface components {
             type: "election";
             slug: string | null;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             heroImage: string | null;
@@ -1636,6 +1695,10 @@ export interface components {
             type: "event";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1681,6 +1744,10 @@ export interface components {
             title: string;
             description: string;
             slug: string;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             /** Format: date-time */
             startDate: string | null;
             /** Format: date-time */
@@ -1700,6 +1767,10 @@ export interface components {
             type: "facility";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1785,6 +1856,7 @@ export interface components {
                 id: string;
                 title: string;
                 path: string | null;
+                canonicalUrl: string | null;
                 url: string | null;
             } | null;
         };
@@ -1816,6 +1888,54 @@ export interface components {
             state: string;
             zip: string;
         };
+        /**
+         * MenuAction
+         * @description Menu buttons that the website handles itself instead of linking somewhere. The values are the names the website uses, so don't change them.
+         * @enum {string}
+         */
+        MenuAction: "cookieSettings" | "signInOut";
+        /**
+         * MenuIcon
+         * @description Icons a menu item can show. The values are Material Design Icons names. The website can only show icons it knows about when it is built (it creates their styles ahead of time), so editors pick from this list. Only add a case after the website supports it.
+         * @enum {string}
+         */
+        MenuIcon: "magnify" | "email-fast-outline" | "facebook" | "twitter" | "youtube" | "instagram" | "rss";
+        /**
+         * MenuItemKind
+         * @description What a menu item is. - A link or a button goes to a page, a document, a path, or a web address. - A group is a heading with links under it, like a footer column. Only   top-level items can be groups, so menus are at most two levels deep. - An action is a button the website handles itself, like "Change cookie  *   settings".
+         * @enum {string}
+         */
+        MenuItemKind: "link" | "cta" | "group" | "action";
+        /** MenuItemResource */
+        MenuItemResource: {
+            label: string;
+            kind: components["schemas"]["MenuItemKind"];
+            /**
+             * @description The final link for this site: a path on the site, or a full
+             *     address. Null for groups and actions, and for a link whose page
+             *     is missing or not published (leave those out).
+             */
+            href: string | null;
+            action: components["schemas"]["MenuAction"] | null;
+            icon: components["schemas"]["MenuIcon"] | null;
+            variant: components["schemas"]["MenuItemVariant"] | null;
+            /** @description Show only the icon on wide screens. */
+            iconOnly: boolean;
+            newTab: boolean;
+            children: components["schemas"]["MenuItemResource"][];
+        };
+        /**
+         * MenuItemVariant
+         * @description The button style of a menu button (a "cta" item). The website maps each one to its own button colors.
+         * @enum {string}
+         */
+        MenuItemVariant: "primary" | "secondary";
+        /** MenuResource */
+        MenuResource: {
+            key: string;
+            name: string;
+            items: components["schemas"]["MenuItemResource"][];
+        };
         /** OperatingHourResource */
         OperatingHourResource: {
             id: string;
@@ -1833,6 +1953,10 @@ export interface components {
             type: "orgUnit";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1892,6 +2016,10 @@ export interface components {
             description: string;
             /** @description Where the page lives on the public site. */
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
         };
         /** ParkResource */
         ParkResource: {
@@ -1900,6 +2028,10 @@ export interface components {
             type: "park";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -1947,6 +2079,10 @@ export interface components {
             type: "plan";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2006,6 +2142,10 @@ export interface components {
             type: "policy";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2057,6 +2197,10 @@ export interface components {
             type: "post";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2105,6 +2249,10 @@ export interface components {
             type: "publicNotice";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2163,6 +2311,10 @@ export interface components {
             title: string;
             description: string;
             slug: string;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             urgency: number;
             /** Format: date-time */
             publishAt: string | null;
@@ -2205,6 +2357,10 @@ export interface components {
             type: "service";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2238,6 +2394,73 @@ export interface components {
             facilities?: components["schemas"]["PageSummaryResource"][];
             boards?: components["schemas"]["PageSummaryResource"][];
         };
+        /** SiteResource */
+        SiteResource: {
+            key: string;
+            name: string;
+            /** @description The production host, like `parks.matsu.gov`. */
+            host: string;
+            /**
+             * @description The first path segment of a site nested under the main site's
+             *     host (`parks` for matsu.gov/parks), or null.
+             */
+            pathPrefix: string | null;
+            /** @description The site's address in this environment, with no trailing slash. */
+            baseUrl: string;
+            isPrimary: boolean;
+            /** @description One of the themes the website defines, like `default`. */
+            theme: components["schemas"]["SiteTheme"];
+            logo: components["schemas"]["ImageResource"] | null;
+            seo: {
+                /** @description Used for pages that have no description of their own. */
+                description: string | null;
+                shareImage: components["schemas"]["ImageResource"] | null;
+            };
+            /**
+             * @description The page shown at the site's address. Null when it is missing
+             *     or not published.
+             */
+            homePage: {
+                type: string;
+                id: string;
+                title: string;
+                path: string | null;
+                canonicalUrl: string | null;
+                url: string | null;
+            } | null;
+            footer: {
+                contact: components["schemas"]["ContactResource"] | null;
+                address: components["schemas"]["LocationResource"] | null;
+                /** @description Office hours as one line of text, like "Mon.-Fri. 8 AM - 5 PM". */
+                hours: string | null;
+            };
+            menus: {
+                header: components["schemas"]["MenuResource"] | null;
+                footer: components["schemas"]["MenuResource"] | null;
+                utility: components["schemas"]["MenuResource"] | null;
+            };
+        };
+        /** SiteSummaryResource */
+        SiteSummaryResource: {
+            key: string;
+            name: string;
+            /** @description The production host, like `parks.matsu.gov`. */
+            host: string;
+            /**
+             * @description The first path segment of a site nested under the main site's
+             *     host (`parks` for matsu.gov/parks), or null.
+             */
+            pathPrefix: string | null;
+            /** @description The site's address in this environment, with no trailing slash. */
+            baseUrl: string;
+            isPrimary: boolean;
+        };
+        /**
+         * SiteTheme
+         * @description The look of a website. The website defines each theme, and its colors are checked for contrast once, so editors pick from this list instead of choosing colors. Only add a case after the website supports it.
+         * @enum {string}
+         */
+        SiteTheme: "default";
         /** TagResource */
         TagResource: {
             id: string;
@@ -2278,6 +2501,7 @@ export interface components {
                 id: string;
                 title: string;
                 path: string | null;
+                canonicalUrl: string | null;
                 url: string | null;
             };
         };
@@ -2288,6 +2512,10 @@ export interface components {
             type: "topic";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2326,6 +2554,10 @@ export interface components {
             type: "trail";
             slug: string;
             path: string | null;
+            /** @description The keys of the sites the page is on, like `main`. */
+            sites: string[];
+            /** @description The page's full address on its home site. Other sites link here. */
+            canonicalUrl: string | null;
             title: string;
             description: string;
             body: string | null;
@@ -2442,7 +2674,10 @@ export type $defs = Record<string, never>;
 export interface operations {
     "sites.v1.alerts.index": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description A site key, like `main`. Only returns alerts for that site, including alerts for every site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2476,6 +2711,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "address" | "photo" | "facilities" | "parks" | "trails" | "communities" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated district slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches districts with any of them. */
@@ -2542,6 +2779,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "address" | "photo" | "facilities" | "parks" | "trails" | "communities" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -2565,6 +2804,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -2615,6 +2855,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -2639,6 +2880,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "directory" | "agendasLink" | "resolutionsLink" | "publicOpinionLink" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated board slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches boards with any of them. */
@@ -2715,6 +2958,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "directory" | "agendasLink" | "resolutionsLink" | "publicOpinionLink" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -2738,6 +2983,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -2789,6 +3035,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -2834,6 +3081,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -2859,6 +3107,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "topics" | "services" | "orgUnits" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated community slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches communities with any of them. */
@@ -2927,6 +3177,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "topics" | "services" | "orgUnits" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -2950,6 +3202,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3000,6 +3253,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3050,6 +3304,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("tags" | "documents" | "candidateFilingDocuments" | "electionBallots" | "absenteeVotingApplication" | "candidates" | "electionBrochure" | "electionOfficialApplication" | "result" | "propositions")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated election slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches elections with any of them. */
@@ -3120,6 +3376,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("tags" | "documents" | "candidateFilingDocuments" | "electionBallots" | "absenteeVotingApplication" | "candidates" | "electionBrochure" | "electionOfficialApplication" | "result" | "propositions")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -3143,6 +3401,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3193,6 +3452,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3237,6 +3497,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3262,6 +3523,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "orgUnits" | "plans" | "services" | "topics")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated event slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches events with any of them. */
@@ -3334,6 +3597,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "publicNotices" | "tags" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "orgUnits" | "plans" | "services" | "topics")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -3357,6 +3622,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3407,6 +3673,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3432,6 +3699,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "hours" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated facility slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches facilities with any of them. */
@@ -3498,6 +3767,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "hours" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -3521,6 +3792,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3571,6 +3843,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3648,6 +3921,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3674,6 +3948,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "parent" | "children" | "topics" | "services" | "communities" | "assemblyDistricts" | "plans" | "boards" | "trails" | "parks" | "facilities")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated org unit slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches org units with any of them. */
@@ -3747,6 +4023,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "parent" | "children" | "topics" | "services" | "communities" | "assemblyDistricts" | "plans" | "boards" | "trails" | "parks" | "facilities")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -3770,6 +4048,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3820,6 +4099,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -3877,6 +4157,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "address" | "hours" | "trails" | "facilities" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated park slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches parks with any of them. */
@@ -3943,6 +4225,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "address" | "hours" | "trails" | "facilities" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -3966,6 +4250,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4016,6 +4301,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4041,6 +4327,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "effort" | "currentDocument" | "draftDocument" | "pastDocuments" | "codes" | "parent" | "components" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "relatedPlans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated plan slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches plans with any of them. */
@@ -4112,6 +4400,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "effort" | "currentDocument" | "draftDocument" | "pastDocuments" | "codes" | "parent" | "components" | "boards" | "facilities" | "parks" | "trails" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "relatedPlans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -4135,6 +4425,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4185,6 +4476,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4210,6 +4502,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "tags" | "relatedPolicies")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated policy slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches policies with any of them. */
@@ -4276,6 +4570,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "tags" | "relatedPolicies")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -4299,6 +4595,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4349,6 +4646,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4374,6 +4672,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "tags" | "categories" | "images")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated post slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches posts with any of them. */
@@ -4444,6 +4744,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "tags" | "categories" | "images")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -4467,6 +4769,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4517,6 +4820,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4541,6 +4845,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "tags" | "parks" | "facilities" | "trails" | "boards" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans" | "relatedPublicNotices")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated notice slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches notices with any of them. */
@@ -4614,6 +4920,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "tags" | "parks" | "facilities" | "trails" | "boards" | "communities" | "assemblyDistricts" | "topics" | "services" | "orgUnits" | "plans" | "relatedPublicNotices")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -4637,6 +4945,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4689,6 +4998,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -4917,6 +5227,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("primaryAction" | "secondaryActions" | "primaryContact" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "topics" | "communities" | "orgUnits" | "assemblyDistricts" | "relatedServices" | "plans" | "trails" | "parks" | "facilities" | "boards")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated service slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches services with any of them. */
@@ -4985,6 +5297,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("primaryAction" | "secondaryActions" | "primaryContact" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "topics" | "communities" | "orgUnits" | "assemblyDistricts" | "relatedServices" | "plans" | "trails" | "parks" | "facilities" | "boards")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -5008,6 +5322,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -5058,12 +5373,61 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
                         documentCollections: {
                             [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
                         };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.sites.index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Array of `SiteSummaryResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SiteSummaryResource"][];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.sites.show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `SiteResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SiteResource"];
                     };
                 };
             };
@@ -5114,6 +5478,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "relatedTopics" | "services" | "communities" | "orgUnits" | "assemblyDistricts" | "plans" | "boards" | "trails" | "parks" | "facilities")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated topic slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches topics with any of them. */
@@ -5180,6 +5546,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "relatedTopics" | "services" | "communities" | "orgUnits" | "assemblyDistricts" | "plans" | "boards" | "trails" | "parks" | "facilities")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -5203,6 +5571,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -5253,6 +5622,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -5278,6 +5648,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
                 /** @description Comma-separated trail slugs. */
                 "filter[slug]"?: string;
                 /** @description Comma-separated tag IDs. Matches trails with any of them. */
@@ -5344,6 +5716,8 @@ export interface operations {
                  *     ]
                  */
                 include?: ("actions" | "contacts" | "documents" | "upcomingEvents" | "publicNotices" | "tags" | "park" | "address" | "topics" | "services" | "orgUnits" | "communities" | "assemblyDistricts" | "plans")[];
+                /** @description A site key, like `main`. Only returns pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
             };
             header?: never;
             path: {
@@ -5367,6 +5741,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };
@@ -5417,6 +5792,7 @@ export interface operations {
                                 id: string;
                                 title: string;
                                 path: string | null;
+                                canonicalUrl: string | null;
                                 url: string | null;
                             } | null;
                         };

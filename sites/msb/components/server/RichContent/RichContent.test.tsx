@@ -27,6 +27,7 @@ const references: ContentReferences = {
     id: 'abc123',
     title: 'Pay taxes',
     path: '/services/pay-taxes',
+    canonicalUrl: 'https://matsu.gov/services/pay-taxes',
     url: null,
   },
   // A missing or unpublished target.
@@ -142,6 +143,7 @@ describe('RichContent with untrusted content', () => {
           id: 'u1',
           title: 'x',
           path: null,
+          canonicalUrl: null,
           url: 'javascript:alert(1)',
         },
       },
