@@ -10,6 +10,7 @@ export * from './services';
 export * from './topics';
 export * from './orgUnits';
 export * from './alerts';
+export * from './sites';
 export * from './redirects';
 export * from './pageViews';
 export * from './parks';
