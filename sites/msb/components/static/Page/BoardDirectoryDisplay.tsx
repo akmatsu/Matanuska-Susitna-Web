@@ -158,7 +158,7 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
       <CardHeader>
         <div className="mb-2">
           <CardTitle as="h2">
-            {fullName || 'Board Member'}{' '}
+            {fullName.replace(/\.\./gi, '') || 'Board Member'}{' '}
             {member.MemberTitle ? `- ${member.MemberTitle}` : ''}
           </CardTitle>
           {member.BoardPosition || member.Company ? (
