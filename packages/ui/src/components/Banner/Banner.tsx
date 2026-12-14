@@ -75,7 +75,7 @@ export function Banner({
                       <span className="icon-[mdi--lock] size-4"></span> ) or{' '}
                       <strong>https://</strong> means you&apos;ve securely
                       connected to the website. Only share sensitive information
-                      on websites.
+                      on secure websites.
                     </span>
                   </p>
                 </div>
