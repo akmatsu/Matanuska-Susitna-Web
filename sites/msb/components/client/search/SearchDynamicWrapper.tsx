@@ -8,6 +8,6 @@ const Autocomplete = dynamic(
   },
 );
 
-export function SearchDynamicWrapper() {
-  return <Autocomplete autoFocus variant="home" />;
+export function SearchDynamicWrapper({ site }: { site: string }) {
+  return <Autocomplete autoFocus variant="home" site={site} />;
 }

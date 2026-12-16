@@ -2,41 +2,17 @@ import { listAllRedirects, type Redirect } from '@msb/cms-sdk';
 import { NextResponse } from 'next/server';
 import { NextAuthRequest } from 'next-auth';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
+import { memoryTable } from '../memoryTable';
+import type { SiteRequest } from '../siteRequest';
 
 /** How long the redirect table is kept in memory before it is fetched again. */
 const TABLE_TTL_MS = 60_000;
 
-type Table = Map<string, Redirect>;
-
-let table: { byFrom: Table; expiresAt: number } | null = null;
-let pending: Promise<Table> | null = null;
-
-/**
- * The proxy runs on every page request. Looking up each path in the CMS
- * would let bots that request random paths use up the site's API rate
- * limit. So the whole table is kept in memory and refreshed every minute.
- */
-async function getTable(): Promise<Table | null> {
-  if (table && table.expiresAt > Date.now()) return table.byFrom;
-
-  pending ??= listAllRedirects()
-    .then((redirects) => {
-      const byFrom = new Map(redirects.map((r) => [r.from, r]));
-      table = { byFrom, expiresAt: Date.now() + TABLE_TTL_MS };
-      return byFrom;
-    })
-    .finally(() => {
-      pending = null;
-    });
-
-  try {
-    return await pending;
-  } catch (error) {
-    console.error('Error fetching CMS redirects:', error);
-    // Keep using the last table we had until the CMS answers again.
-    return table?.byFrom ?? null;
-  }
-}
+const redirects = memoryTable(
+  'CMS redirects',
+  async () => new Map((await listAllRedirects()).map((r) => [r.from, r])),
+  TABLE_TTL_MS,
+);
 
 /**
  * The path as the CMS stores it: decoded, without stray trailing characters
@@ -67,24 +43,30 @@ export function redirectHref(redirect: Redirect): string | null {
   return null;
 }
 
-export async function handleCmsRedirects(req: NextAuthRequest) {
+export async function handleCmsRedirects(
+  req: NextAuthRequest,
+  { site, path, url }: SiteRequest,
+) {
+  // The redirects are old matsu.gov addresses, so they only apply to the
+  // main site until the CMS can limit them to a site (web-cms#108).
+  if (!site.isPrimary) return;
+
   // Signed-in editors are not redirected, so they can still reach old paths.
   if (req.auth) return;
 
-  const byFrom = await getTable();
-  const redirect = byFrom?.get(normalizeRedirectPath(req.nextUrl.pathname));
+  const byFrom = await redirects.get();
+  const redirect = byFrom?.get(normalizeRedirectPath(path));
   if (!redirect) return;
 
   const href = redirectHref(redirect);
   if (!href) return;
 
   return NextResponse.redirect(
-    href.startsWith('/') ? new URL(href, req.url) : href,
+    href.startsWith('/') ? new URL(href, url) : href,
   );
 }
 
 /** Clears the in-memory table. For tests only. */
 export function resetRedirectTable() {
-  table = null;
-  pending = null;
+  redirects.reset();
 }

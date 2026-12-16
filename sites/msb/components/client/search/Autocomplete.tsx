@@ -29,6 +29,8 @@ type AutocompleteProps = {
   autoFocus?: boolean;
   availableTypes?: string[];
   variant?: 'default' | 'home';
+  /** The site to search. Without it, the search uses the site for the host. */
+  site?: string;
 };
 
 export function Autocomplete({
@@ -37,6 +39,7 @@ export function Autocomplete({
   autoFocus = false,
   availableTypes = [],
   variant = 'default',
+  site,
 }: AutocompleteProps) {
   const isHomeVariant = variant === 'home';
 
@@ -59,9 +62,9 @@ export function Autocomplete({
 
     const timer = setTimeout(async () => {
       try {
-        const response = await fetch(
-          `/api/search/instant?q=${encodeURIComponent(trimmedQuery)}`,
-        );
+        const params = new URLSearchParams({ q: trimmedQuery });
+        if (site) params.set('site', site);
+        const response = await fetch(`/api/search/instant?${params}`);
         if (response.ok) {
           const data = await response.json();
           setInstantResults(
@@ -100,7 +103,7 @@ export function Autocomplete({
     }, 300); // Debounce by 300ms
 
     return () => clearTimeout(timer);
-  }, [typedQuery]);
+  }, [typedQuery, site]);
 
   const submitSearch = useCallback(
     (searchQuery: string, searchType: string) => {
