@@ -44,6 +44,8 @@ export function PublicNoticeCardView({
                 alt={item.title}
                 style={{ objectFit: 'cover' }}
                 fill
+                // Matches the w-96 container.
+                sizes="24rem"
               />
             </CardMedia>
             <div className="flex w-full flex-col justify-center p-4">
@@ -67,6 +69,8 @@ export function PublicNoticeCardView({
               className="aspect-[2] h-full w-full object-cover"
               style={{ objectFit: 'cover' }}
               fill
+              // Only shown below the sm breakpoint, where the card is full width.
+              sizes="100vw"
             />
           </CardMedia>
           <CardHeader className="sm:hidden">
