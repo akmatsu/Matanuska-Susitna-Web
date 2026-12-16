@@ -1,6 +1,6 @@
 # @msb/cms-sdk
 
-A typed client for the sites REST API of the Laravel/Filament CMS (`laravel-based-cms`).
+A typed client for the sites REST API of the Laravel/Filament CMS (`web-cms`).
 
 msb and widgets read all CMS data through this package. It replaced `@msb/js-sdk` (Keystone GraphQL).
 
@@ -98,7 +98,7 @@ When something is saved, the CMS sends `POST /api/revalidate` to the site with t
 pnpm cms:codegen
 ```
 
-This needs the `laravel-based-cms` repo checked out next to this one (`../laravel-based-cms`).
+This needs the `web-cms` repo checked out next to this one (`../web-cms`).
 
 `src/types.ts` gives the generated schemas friendly names. `src/tiptap.ts` hand-types the TipTap rich text nodes, because the spec only describes a generic node.
 

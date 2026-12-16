@@ -38,7 +38,7 @@ Run from the repo root unless noted.
 - `pnpm install` — install all workspaces.
 - `pnpm msb:dev` / `pnpm wid:dev` / `pnpm myp:dev` / `pnpm ui:dev` — start a single app or Storybook.
 - `pnpm msb:build` / `pnpm wid:build` / `pnpm myp:build` / `pnpm ui:build` — production builds.
-- `pnpm cms:codegen` — regenerate the CMS API types from the OpenAPI spec (requires the sibling `laravel-based-cms` checkout).
+- `pnpm cms:codegen` — regenerate the CMS API types from the OpenAPI spec (requires the sibling `web-cms` checkout).
 - `pnpm lint` / `pnpm lint:fix` — ESLint across the repo.
 
 ## Hard rules
@@ -54,7 +54,7 @@ Run from the repo root unless noted.
 
 ## Backend & roadmap (decoupled architecture)
 
-This frontend is decoupled from its CMS: a custom Laravel + Filament headless CMS (`laravel-based-cms`). It replaced a KeystoneJS CMS, and no Keystone or GraphQL code is left.
+This frontend is decoupled from its CMS: a custom Laravel + Filament headless CMS (`web-cms`). It replaced a KeystoneJS CMS, and no Keystone or GraphQL code is left.
 
 - **API:** The CMS's sites API is **REST**, read with `fetch` through `@msb/cms-sdk`. Don't add GraphQL or Apollo.
 - **Caching:** Requests use Next 16 fetch caching with tags (`cms`, `cms:<resource>`, `cms:<resource>:<key>`) and a `revalidate` time as a backstop. When something is saved, the CMS calls `sites/msb/app/api/revalidate/route.ts`, which expires the matching tags. See the cms-sdk README.
