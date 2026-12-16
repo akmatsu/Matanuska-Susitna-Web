@@ -995,8 +995,9 @@ export interface paths {
          * Search published pages
          * @description A query searches titles, descriptions and page text, and also matches
          *     by meaning. `filter[type]` limits results to one page type from
-         *     `GET /search/types`. Without a query, results are sorted by title.
-         *     Without a query or a type, the result is empty.
+         *     `GET /search/types`, and `filter[site]` to one site's pages. Without a
+         *     query, results are sorted by title. Without a query or a type, the
+         *     result is empty.
          *
          *     `natural=1` lets a language model read the query first, for example
          *     "parks with a playground in Wasilla". Use it only on a full search
@@ -1025,7 +1026,8 @@ export interface paths {
          * Search as visitors type
          * @description Returns up to 5 results. Titles count most. There is no matching by
          *     meaning and no natural-language search, so it stays fast. A blank
-         *     query returns an empty list.
+         *     query returns an empty list. `filter[site]` limits it to one site's
+         *     pages.
          */
         get: operations["sites.v1.search.instant"];
         put?: never;
@@ -1046,7 +1048,8 @@ export interface paths {
         /**
          * List page types with their result counts
          * @description For the type filter of `GET /search`. Sorted by name, ignoring case.
-         *     Types with no current pages aren't listed.
+         *     Types with no current pages aren't listed. `filter[site]` counts only
+         *     that site's pages, to match `GET /search` with the same site.
          */
         get: operations["sites.v1.search.types"];
         put?: never;
@@ -1066,9 +1069,10 @@ export interface paths {
         };
         /**
          * List popular searches
-         * @description The searches visitors ran most, most first. Only searches that found
-         *     something are counted, and counts update every few minutes. `q` keeps
-         *     only the searches that match it, for suggestions as visitors type.
+         * @description The searches visitors ran most, most first, across every site. Only
+         *     searches that found something are counted, and counts update every
+         *     few minutes. `q` keeps only the searches that match it, for
+         *     suggestions as visitors type.
          */
         get: operations["sites.v1.search.popular"];
         put?: never;
@@ -5076,6 +5080,8 @@ export interface operations {
                 q?: string | null;
                 /** @description One page type, as listed by `GET /search/types`. */
                 "filter[type]"?: string | null;
+                /** @description A site key, like `main`. Only searches pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string | null;
                 /** @description The page number. */
                 page?: number;
                 /** @description The number of results per page. */
@@ -5140,6 +5146,8 @@ export interface operations {
             query?: {
                 /** @description What visitors have typed so far. */
                 q?: string | null;
+                /** @description A site key, like `main`. Only searches pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string | null;
             };
             header?: never;
             path?: never;
@@ -5164,7 +5172,10 @@ export interface operations {
     };
     "sites.v1.search.types": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description A site key, like `main`. Only counts pages on that site. An unknown or draft site returns 400. */
+                "filter[site]"?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5183,6 +5194,7 @@ export interface operations {
                 };
             };
             401: components["responses"]["AuthenticationException"];
+            422: components["responses"]["ValidationException"];
         };
     };
     "sites.v1.search.popular": {
