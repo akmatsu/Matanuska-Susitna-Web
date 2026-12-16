@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "codegen": "openapi-typescript ../../../laravel-based-cms/openapi/sites.json -o src/generated/sites.d.ts",
+    "codegen": "openapi-typescript ../../../web-cms/openapi/sites.json -o src/generated/sites.d.ts",
     "test": "vitest run"
   },
   "dependencies": {

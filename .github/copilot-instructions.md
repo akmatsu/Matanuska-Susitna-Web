@@ -20,7 +20,7 @@ These are always-on instructions for the Matanuska-Susitna Borough public web mo
 ## Monorepo workflows
 
 - Run repo-root scripts from [package.json](../package.json): `pnpm msb:dev`, `pnpm msb:build`, `pnpm wid:dev`, `pnpm myp:dev`, `pnpm ui:dev`, `pnpm cms:codegen`, `pnpm lint`. For msb-only debugging the tracing-enabled `dev`/`build`/`build:analyze`/`start` scripts in [sites/msb/package.json](../sites/msb/package.json) are fine.
-- `pnpm cms:codegen` reads the OpenAPI spec from the sibling `laravel-based-cms` checkout (`../laravel-based-cms/openapi/sites.json`). Re-run it when the CMS's API changes.
+- `pnpm cms:codegen` reads the OpenAPI spec from the sibling `web-cms` checkout (`../web-cms/openapi/sites.json`). Re-run it when the CMS's API changes.
 
 ## Data & SDKs
 
