@@ -49,6 +49,12 @@ export async function searchCalendarEvents(
           timeMax: opts?.timeMax,
         }),
         {
+          // Without this, the Google client uses the node-fetch package on
+          // the server. Next.js then can't cache the request, and in
+          // development React fails to send the response's network buffers
+          // to the browser, so pages with meetings crash. The built-in fetch
+          // fixes both.
+          fetchImplementation: fetch,
           next: {
             revalidate: 60, // revalidate this request every 60 seconds
           },
