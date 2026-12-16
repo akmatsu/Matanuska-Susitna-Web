@@ -144,3 +144,6 @@ export type MenuIcon = Schemas['MenuIcon'];
 export type MenuItemVariant = Schemas['MenuItemVariant'];
 /** A site's look. Each theme is defined in `packages/tw-config`. */
 export type SiteTheme = Schemas['SiteTheme'];
+export type SearchResult = Schemas['SearchResultResource'];
+export type SearchType = Schemas['SearchTypeResource'];
+export type PopularSearch = Schemas['PopularSearchResource'];
