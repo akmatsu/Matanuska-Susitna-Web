@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Redirect } from '@msb/cms-sdk';
+import type { Redirect, SiteSummary } from '@msb/cms-sdk';
+import { NextRequest } from 'next/server';
 
 vi.mock('@msb/cms-sdk', () => ({ listAllRedirects: vi.fn() }));
 
@@ -33,9 +34,24 @@ function redirect(
   };
 }
 
-function request(path: string, auth: unknown = null) {
-  const url = `http://msb.test${path}`;
-  return { url, nextUrl: new URL(url), auth } as never;
+const main: SiteSummary = {
+  key: 'main',
+  name: 'Main',
+  host: 'msb.test',
+  pathPrefix: null,
+  baseUrl: 'http://msb.test',
+  isPrimary: true,
+};
+
+/**
+ * Runs the handler for a path. Inside auth(), NextAuth gives the request
+ * the AUTH_URL origin, so `req` is on a different host than `url` here, to
+ * check that redirects use the visitor's address.
+ */
+function redirectFor(path: string, auth: unknown = null, site = main) {
+  const req = { url: `https://auth.test${path}`, auth } as never;
+  const url = new NextRequest(`http://msb.test${path}`).nextUrl;
+  return handleCmsRedirects(req, { site, primary: main, path, url });
 }
 
 beforeEach(() => {
@@ -86,35 +102,36 @@ describe('redirectHref', () => {
 
 describe('handleCmsRedirects', () => {
   it('redirects a same-site path, with or without a trailing slash', async () => {
-    const res = await handleCmsRedirects(request('/old/'));
+    const res = await redirectFor('/old/');
     expect(res?.headers.get('location')).toBe('http://msb.test/services/new');
   });
 
   it('redirects to another site', async () => {
-    const res = await handleCmsRedirects(request('/away'));
+    const res = await redirectFor('/away');
     expect(res?.headers.get('location')).toBe('https://example.com/page');
   });
 
   it('does nothing for unknown paths and unpublished targets', async () => {
-    await expect(handleCmsRedirects(request('/nope'))).resolves.toBeUndefined();
-    await expect(handleCmsRedirects(request('/gone'))).resolves.toBeUndefined();
-    await expect(
-      handleCmsRedirects(request('/script')),
-    ).resolves.toBeUndefined();
+    await expect(redirectFor('/nope')).resolves.toBeUndefined();
+    await expect(redirectFor('/gone')).resolves.toBeUndefined();
+    await expect(redirectFor('/script')).resolves.toBeUndefined();
+  });
+
+  it('does not redirect on other sites', async () => {
+    const parks = { ...main, key: 'parks', isPrimary: false };
+    await expect(redirectFor('/old', null, parks)).resolves.toBeUndefined();
+    expect(listAllRedirects).not.toHaveBeenCalled();
   });
 
   it('does not redirect signed-in users', async () => {
-    const res = await handleCmsRedirects(request('/old', { user: {} }));
+    const res = await redirectFor('/old', { user: {} });
     expect(res).toBeUndefined();
     expect(listAllRedirects).not.toHaveBeenCalled();
   });
 
   it('fetches the table once for many requests', async () => {
-    await Promise.all([
-      handleCmsRedirects(request('/old')),
-      handleCmsRedirects(request('/away')),
-    ]);
-    await handleCmsRedirects(request('/nope'));
+    await Promise.all([redirectFor('/old'), redirectFor('/away')]);
+    await redirectFor('/nope');
     expect(listAllRedirects).toHaveBeenCalledTimes(1);
   });
 
@@ -122,7 +139,7 @@ describe('handleCmsRedirects', () => {
     vi.mocked(listAllRedirects).mockRejectedValue(new Error('down'));
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-    await expect(handleCmsRedirects(request('/old'))).resolves.toBeUndefined();
+    await expect(redirectFor('/old')).resolves.toBeUndefined();
 
     expect(errorSpy).toHaveBeenCalled();
     errorSpy.mockRestore();
