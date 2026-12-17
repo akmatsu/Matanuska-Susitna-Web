@@ -1,4 +1,5 @@
 import type { FeaturedItem } from '@msb/cms-sdk';
+import clsx from 'clsx';
 import Link from 'next/link';
 import { internalLinkHref } from './PageActions';
 
@@ -9,16 +10,42 @@ export function ToolbeltHighlight(props: { item: FeaturedItem }) {
   if (!url) return null;
 
   return (
-    <Link
+    <ToolbeltButton
       href={url}
-      className="group text-msb-base-darkest border-msb-base-lighter hover:border-msb-base-light border-b-primary hover:border-b-primary-dark flex w-28 flex-col items-center gap-2 rounded border border-b-4 bg-white p-2 text-center font-bold no-underline shadow-lg hover:bg-gray-100"
+      icon={item.icon}
+      label={item.linkedItem?.label || item.linkedItem?.target?.title}
+    />
+  );
+}
+
+/**
+ * A square link with a round icon above its label. Used by the home page
+ * toolbelt and the page layout's `featuredLinks` buttons. The icon is
+ * decoration, so screen readers read only the label.
+ */
+export function ToolbeltButton(props: {
+  href: string;
+  icon?: string | null;
+  label?: string | null;
+  /** Width classes. Default: a fixed width of `w-28`. */
+  className?: string;
+}) {
+  return (
+    <Link
+      href={props.href}
+      className={clsx(
+        'group text-msb-base-darkest border-msb-base-lighter hover:border-msb-base-light border-b-primary hover:border-b-primary-dark flex flex-col items-center gap-2 rounded border border-b-4 bg-white p-2 text-center font-bold no-underline shadow-lg hover:bg-gray-100',
+        // The width, so a grid can make the buttons fill their cells.
+        props.className ?? 'w-28',
+      )}
     >
       <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-14 items-center justify-center rounded-full transition-colors">
-        <span className={`iconify size-8 ${item.icon} text-white`}></span>
+        <span
+          aria-hidden="true"
+          className={clsx('iconify size-8 text-white', props.icon)}
+        ></span>
       </div>
-      <span className="text-sm">
-        {item.linkedItem?.label || item.linkedItem?.target?.title}
-      </span>
+      <span className="text-sm">{props.label}</span>
     </Link>
   );
 }

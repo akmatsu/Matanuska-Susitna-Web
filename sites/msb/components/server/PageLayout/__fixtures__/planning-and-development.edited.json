@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-edited copy of planning-and-development.json (captured from the seeded local CMS). Edits: the s1 text widget has editor headings (h1, h2) and a step list; the s4 text widget starts with a step list; s0 adds an unknown widget type (mapEmbed) and a malformed text widget; s5 has an unknown layout; s6 has an empty first column; s7 has only widgets that are skipped.",
+  "_note": "Hand-edited copy of planning-and-development.json (captured from the seeded local CMS). Edits: the s1 text widget has editor headings (h1, h2) and a step list; the s4 text widget starts with a step list; s0 adds an unknown widget type (mapEmbed) and a malformed text widget; s5 has an unknown layout; s6 has an empty first column; s7 has only widgets that are skipped: page cards with no items, featured links whose only link is unsafe (javascript:), and highlights whose only highlight has no href.",
   "data": {
     "id": "01a285fb-33fe-7f85-9e52-60702561b554",
     "type": "hubPage",
@@ -690,6 +690,48 @@
                   "key": "s7c0w0",
                   "heading": null,
                   "items": []
+                },
+                {
+                  "type": "featuredLinks",
+                  "key": "s7c0w1",
+                  "heading": "Unsafe links",
+                  "variant": "buttons",
+                  "columns": 3,
+                  "items": [
+                    {
+                      "label": "Bad link",
+                      "icon": "icon-[mdi--home]",
+                      "description": null,
+                      "target": {
+                        "type": "url",
+                        "id": "x",
+                        "title": "Bad link",
+                        "path": null,
+                        "canonicalUrl": null,
+                        "url": "javascript:alert(1)"
+                      },
+                      "href": "javascript:alert(1)"
+                    }
+                  ]
+                },
+                {
+                  "type": "highlights",
+                  "key": "s7c0w2",
+                  "heading": "Unlinked highlights",
+                  "mode": "selected",
+                  "variant": "grid",
+                  "items": [
+                    {
+                      "id": "h-none",
+                      "title": "Links nowhere",
+                      "message": "No public page.",
+                      "image": null,
+                      "priority": 1,
+                      "createdAt": null,
+                      "linkedItem": null,
+                      "href": null
+                    }
+                  ]
                 }
               ]
             }

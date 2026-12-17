@@ -1,8 +1,8 @@
 # Hub pages and site shell on the website
 
 Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
-menus), 4 (footer), 5 (layout renderer core), and 6 (preview route) done;
-phases 7 and 8 not started. Branch:
+menus), 4 (footer), 5 (layout renderer core), 6 (preview route), and 7
+(remaining widgets) done; phase 8 not started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -113,6 +113,37 @@ Notes from the work so far:
 - Phase 6: there was no test for a `draft/page.tsx` before. The new one
   calls `DraftPreview` directly, because `renderToStaticMarkup` can't
   render an async component.
+- Phase 7: checked against the local CMS on 2026-12-17 with the planning
+  hub page's draft. All six widget types render, and the headings run h1 to
+  h4 with no skipped levels.
+- Phase 7: more files changed than the plan listed. `LinkIconCard` takes a
+  `headingLevel` (default h3, so the departments page doesn't change).
+  `toolbeltHighlight.tsx` now exports `ToolbeltButton`, the button's markup,
+  which the home page toolbelt and the `buttons` variant share.
+  `HomePageHighlightCard` also takes an `href`, because a widget highlight
+  links to its `href`, not its linked item's path. All three now hide their
+  icons from screen readers (`aria-hidden`). Nothing changes visually on
+  matsu.gov.
+- Phase 7: the hero's search box moved to `PageLayout/LayoutSearch.tsx`,
+  shared with the `quickSearch` widget. The widget's landmark is named by
+  its heading, or "Site search" without one.
+- Phase 7: card grids use container queries (`@lg:grid-cols-2` and so on),
+  so they follow the width of their column, not the screen. `columns` is
+  the most a grid shows when there is room. Four cards fit only in a
+  full-width section.
+- Phase 7: the plan didn't say what a `documentCollection` widget shows
+  when it has a heading. The heading names the box, and the collection's
+  own title isn't repeated inside it. Without a heading, the box shows the
+  collection title, as in rich text.
+- Phase 7: a `highlights` `list` item is the title as a link, with its
+  message as plain text below.
+- Phase 7: `icon-[mdi--map]` wasn't in the `@source inline` safelist.
+  `utils/pageIcons.ts` writes out every `PageIcon` class, so Tailwind
+  builds it now. A `buttons` link with no icon shows an empty circle, as
+  the home page toolbelt does.
+- Phase 7: the edited fixture's "All skipped" section also has featured
+  links whose only link is `javascript:` and highlights whose only
+  highlight has no `href`.
 
 ## Context
 

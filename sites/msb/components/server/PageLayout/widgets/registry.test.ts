@@ -84,12 +84,27 @@ describe('renderWidget', () => {
 
   it('skips a type that is known but not rendered yet', () => {
     const warn = warnSpy();
+    // Every type is rendered today. A new one is listed as null until its
+    // widget is built, so set one to null for this test.
+    const widgets = WIDGETS as Record<string, unknown>;
+    const quickSearch = widgets.quickSearch;
+    widgets.quickSearch = null;
 
-    expect(
-      renderWidget({ type: 'pageCards', key: 'w3', items: [] }, context),
-    ).toBeNull();
+    try {
+      expect(
+        renderWidget({ type: 'quickSearch', key: 'w3' }, context),
+      ).toBeNull();
+    } finally {
+      widgets.quickSearch = quickSearch;
+    }
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain('not rendered yet');
+  });
+
+  it('renders every type in the spec', () => {
+    for (const entry of Object.values(WIDGETS)) {
+      expect(entry).not.toBeNull();
+    }
   });
 
   it('does not find types on the object prototype', () => {
