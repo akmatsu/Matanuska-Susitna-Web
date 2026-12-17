@@ -1,69 +1,36 @@
-import { Header, HeaderNav, NavLink } from '@matsugov/ui/Header';
+import { Header, HeaderNav } from '@matsugov/ui/Header';
 import { MobileMenu } from '@matsugov/ui/MobileMenu';
-import { SiteLogo } from './SiteLogo';
-import { primaryNav } from '@/configs/config';
-import Link from 'next/link';
-import { LinkButton } from '../LinkButton';
-import { ComponentProps } from 'react';
 import type { Site } from '@msb/cms-sdk';
+import { visibleMenuItems } from '@/utils/menuItems';
+import { HeaderMenuItems, UtilityMenu } from './MenuItems';
+import { SiteLogo } from './SiteLogo';
 
+/**
+ * The site's utility menu, logo, and header menu, all from the site's CMS
+ * record. A site with no header menu (or none of whose items can be shown)
+ * gets no nav and no mobile menu button.
+ */
 export function SiteHeader({ site }: { site: Site }) {
-  return (
-    <Header>
-      <SiteLogo site={site} />
-      <HeaderNav>
-        <NavItems />
-      </HeaderNav>
-      <MobileMenu>
-        <NavItems />
-      </MobileMenu>
-    </Header>
-  );
-}
+  const items = site.menus.header
+    ? visibleMenuItems(site.menus.header.items, { actions: false })
+    : [];
 
-function NavItems() {
   return (
     <>
-      {primaryNav.map(({ label, href }) => (
-        <li key={label}>
-          <HeaderLink as={Link} href={href}>
-            {label}
-          </HeaderLink>
-        </li>
-      ))}
-      <li>
-        <LinkButton
-          href="/search"
-          color="primary"
-          size="sm"
-          icon
-          title="Search"
-          aria-label="Search"
-          blockOnMobile
-        >
-          <span className="icon-[mdi--magnify] mr-2 size-6 lg:mr-0" />
-          <span className="lg:hidden">Search</span>
-        </LinkButton>
-      </li>
-      <li>
-        <LinkButton
-          href="https://public.govdelivery.com/accounts/AKMATSUGOV/signup/47997"
-          color="secondary"
-          size="sm"
-          className="before:icon-[mdi--email-fast-outline] before:mr-2 before:size-6"
-          target="_blank"
-          rel="noopener noreferrer"
-          title="Get Email Updates"
-          aria-label="Get Email Updates"
-          blockOnMobile
-        >
-          Get Email Updates
-        </LinkButton>
-      </li>
+      <UtilityMenu menu={site.menus.utility} />
+      <Header>
+        <SiteLogo site={site} />
+        {items.length > 0 && (
+          <>
+            <HeaderNav label="Main">
+              <HeaderMenuItems items={items} />
+            </HeaderNav>
+            <MobileMenu label="Main">
+              <HeaderMenuItems items={items} mobile />
+            </MobileMenu>
+          </>
+        )}
+      </Header>
     </>
   );
-}
-
-function HeaderLink(props: ComponentProps<typeof NavLink>) {
-  return <NavLink as={Link} {...props} />;
 }
