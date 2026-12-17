@@ -1,0 +1,402 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// `server-only` throws outside a React Server Components build.
+vi.mock('server-only', () => ({}));
+
+// The `@matsugov/ui` barrel can't load outside a Next build (see
+// RichContent.test.tsx). Stub the pieces the layout uses from it. The Hero
+// stub shows the props it gets, so the tests can check them.
+vi.mock('@matsugov/ui', () => ({
+  Hero: (props: {
+    image?: string;
+    alt?: string;
+    className?: string;
+    children?: React.ReactNode;
+  }) => (
+    <section
+      data-hero=""
+      data-image={props.image}
+      data-alt={props.alt}
+      className={props.className}
+    >
+      {props.children}
+    </section>
+  ),
+  Callout: (props: { children?: React.ReactNode }) => (
+    <aside>{props.children}</aside>
+  ),
+  Button: (props: { children?: React.ReactNode }) => (
+    <button>{props.children}</button>
+  ),
+  Pagination: () => null,
+}));
+
+// The real search box only loads in the browser.
+vi.mock('@/components/client/search/SearchDynamicWrapper', () => ({
+  SearchDynamicWrapper: (props: {
+    site: string;
+    placeholder?: string | null;
+    autoFocus?: boolean;
+  }) => (
+    <div
+      data-search-box={props.site}
+      data-placeholder={props.placeholder ?? ''}
+      data-autofocus={String(props.autoFocus)}
+    />
+  ),
+}));
+
+import type { HubPage, PageDetail, PageLayoutSection } from '@msb/cms-sdk';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { HubPageView } from '@/app/[site]/hub-pages/HubPageView';
+import planningJson from './__fixtures__/planning-and-development.json';
+import editedJson from './__fixtures__/planning-and-development.edited.json';
+import quickLinksJson from './__fixtures__/quick-links.json';
+import recreationJson from './__fixtures__/recreation.json';
+
+// The fixtures are real responses from the seeded local CMS. See the
+// Testing section of docs/plans/hub-pages.md.
+const planning = planningJson as unknown as PageDetail<HubPage>;
+const edited = editedJson as unknown as PageDetail<HubPage>;
+const quickLinks = quickLinksJson as unknown as PageDetail<HubPage>;
+const recreation = recreationJson as unknown as PageDetail<HubPage>;
+
+function render(result: PageDetail<HubPage>, siteKey = 'planning') {
+  return renderToStaticMarkup(
+    <HubPageView result={result} siteKey={siteKey} />,
+  );
+}
+
+/** Heading levels in document order, like a screen reader's heading list. */
+function headingLevels(html: string) {
+  return [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+}
+
+/** Checks the page has one h1, first, and that no level is skipped. */
+function expectValidHeadings(html: string) {
+  const levels = headingLevels(html);
+  expect(levels[0]).toBe(1);
+  expect(levels.filter((level) => level === 1)).toHaveLength(1);
+  levels.forEach((level, i) => {
+    if (i > 0) expect(level).toBeLessThanOrEqual(levels[i - 1] + 1);
+  });
+}
+
+/**
+ * The markup of the section that contains `marker`: from its wrapper tag
+ * to the next section's wrapper tag.
+ */
+function sectionMarkup(html: string, marker: string) {
+  const starts = [
+    ...html.matchAll(
+      /<(?:section|div)[^>]*><div class="mx-auto max-w-6xl px-4 py-12">/g,
+    ),
+  ].map((m) => m.index);
+  const at = html.indexOf(marker);
+  expect(at).toBeGreaterThan(-1);
+  const start = starts.filter((i) => i < at).at(-1) ?? 0;
+  const end = starts.find((i) => i > at);
+  return html.slice(start, end);
+}
+
+function withSections(
+  result: PageDetail<HubPage>,
+  sections: unknown[],
+): PageDetail<HubPage> {
+  return {
+    ...result,
+    data: {
+      ...result.data,
+      layout: {
+        ...result.data.layout,
+        sections: sections as PageLayoutSection[],
+      },
+    },
+  };
+}
+
+function textWidget(key: string, text: string, heading: string | null = null) {
+  return {
+    type: 'text',
+    key,
+    heading,
+    variant: 'plain',
+    content: {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    },
+  };
+}
+
+let warn: ReturnType<typeof vi.spyOn>;
+beforeEach(() => {
+  // Widgets that aren't rendered yet log a warning each.
+  warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('PageLayoutHero', () => {
+  it('shows a solid band for a compact hero without an image', () => {
+    const html = render(planning);
+
+    expect(html).toContain(
+      '<h1 class="text-3xl font-bold md:text-4xl">Planning and development</h1>',
+    );
+    expect(html).toMatch(/<div class="bg-surface-primary [^"]*min-h-20/);
+    expect(html).not.toContain('data-hero');
+    expect(html).not.toContain('<search');
+  });
+
+  it('shows a large hero with the image as decoration', () => {
+    const html = render({
+      ...recreation,
+      data: {
+        ...recreation.data,
+        heroImage: 'https://example.com/hero.jpg?position=50%25%2020%25',
+      },
+    });
+
+    expect(html).toContain(
+      'data-image="https://example.com/hero.jpg?position=50%25%2020%25"',
+    );
+    expect(html).toContain('data-alt=""');
+    expect(html).toMatch(/data-hero="" [^>]*class="[^"]*min-h-37\.5/);
+    expect(html).toContain(
+      '<h1 class="text-3xl font-bold md:text-4xl">Recreation</h1>',
+    );
+  });
+
+  it('puts the search in a named landmark that does not take focus', () => {
+    const html = render(recreation, 'parks');
+
+    expect(html).toContain('<search aria-label="Site search"');
+    expect(html).toContain('data-search-box="parks"');
+    expect(html).toContain('data-autofocus="false"');
+    // The search comes after the h1, inside the hero panel.
+    expect(html.indexOf('data-search-box')).toBeGreaterThan(
+      html.indexOf('<h1'),
+    );
+  });
+
+  it('passes the search placeholder', () => {
+    const html = render({
+      ...recreation,
+      data: {
+        ...recreation.data,
+        layout: {
+          ...recreation.data.layout,
+          hero: {
+            ...recreation.data.layout.hero,
+            searchPlaceholder: 'Find a park',
+          },
+        },
+      },
+    });
+
+    expect(html).toContain('data-placeholder="Find a park"');
+  });
+
+  it('shows a plain visible h1 when the hero is none', () => {
+    const html = render(quickLinks);
+
+    expect(html).toContain('<h1 class="text-4xl font-bold">Quick links</h1>');
+    expect(html).not.toContain('bg-surface-primary');
+  });
+
+  it('treats an unknown variant like none', () => {
+    const html = render({
+      ...planning,
+      data: {
+        ...planning.data,
+        layout: {
+          ...planning.data.layout,
+          hero: {
+            ...planning.data.layout.hero,
+            variant: 'huge' as 'large',
+          },
+        },
+      },
+    });
+
+    expect(html).toContain('<h1 class="text-4xl font-bold">');
+  });
+});
+
+describe('PageLayout headings', () => {
+  it.each([
+    ['Planning and development', planning],
+    ['Quick links', quickLinks],
+    ['Recreation', recreation],
+    ['the edited fixture', edited],
+  ])('has one h1 and no skipped levels on %s', (_, result) => {
+    expectValidHeadings(render(result));
+  });
+
+  it('makes a widget heading h3 under a section heading', () => {
+    const html = render(planning);
+
+    expect(html).toContain(
+      '<h2 id="layout-s1-heading" class="mb-6 text-3xl font-bold">About planning</h2>',
+    );
+    expect(html).toContain(
+      '<h3 id="layout-s1c1w0-heading" class="mb-4 text-2xl font-bold">Our work</h3>',
+    );
+  });
+
+  it('makes a widget heading h2 in a section without one', () => {
+    const html = render(recreation);
+
+    expect(html).toContain(
+      '<h2 id="layout-s0c0w0-heading" class="mb-4 text-2xl font-bold">About</h2>',
+    );
+  });
+
+  it('moves headings and step titles inside text to fit', () => {
+    const html = render(edited);
+
+    // Under "Our work" (h3): the editor's h1 and h2 become h4 and h5, and
+    // the steps under the h2 are h6.
+    expect(html).toContain('<h4>How we work</h4>');
+    expect(html).toContain('<h5>Apply</h5>');
+    expect(html).toContain('<h6 class="m-0 text-xl font-bold">Submit</h6>');
+    expect(html).toContain('<h6 class="m-0 text-xl font-bold">Review</h6>');
+    // Under "More" (h2), with no widget heading: steps before any heading
+    // are h3.
+    expect(html).toContain('<h3 class="m-0 text-xl font-bold">Start here</h3>');
+  });
+});
+
+describe('PageLayout sections', () => {
+  it('names a section with a heading and uses a div without one', () => {
+    const planningHtml = render(planning);
+    expect(planningHtml).toContain(
+      '<section aria-labelledby="layout-s1-heading" class="bg-msb-base-lightest">',
+    );
+    expect(planningHtml).toContain(
+      '<section aria-labelledby="layout-s4-heading">',
+    );
+
+    const quickHtml = render(quickLinks);
+    expect(quickHtml).not.toContain('<section');
+    expect(quickHtml).not.toContain('aria-labelledby');
+  });
+
+  it('uses the grid for each layout and keeps empty columns', () => {
+    const html = render(edited);
+
+    // half (s1): two columns from md, the first is empty (its widget isn't
+    // rendered yet).
+    expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
+      '<div class="grid grid-cols-1 gap-8 md:grid-cols-2"><div class="flex min-w-0 flex-col gap-8"></div><div class="flex min-w-0 flex-col gap-8">',
+    );
+    // thirds (s4): three columns from lg, the outer two empty.
+    expect(sectionMarkup(html, 'layout-s4-heading')).toMatch(
+      /<div class="grid grid-cols-1 gap-8 lg:grid-cols-3"><div class="flex min-w-0 flex-col gap-8"><\/div><div class="flex min-w-0 flex-col gap-8">.*<\/div><div class="flex min-w-0 flex-col gap-8"><\/div><\/div>/,
+    );
+    // twoThirdsRight (s6): an empty narrow column, then the wide one.
+    expect(sectionMarkup(html, 'layout-s6-heading')).toContain(
+      '<div class="grid grid-cols-1 gap-8 md:grid-cols-3"><div class="flex min-w-0 flex-col gap-8"></div><div class="flex min-w-0 flex-col gap-8 md:col-span-2">',
+    );
+  });
+
+  it('spans the first column for twoThirdsLeft', () => {
+    const html = render(recreation);
+
+    expect(html).toContain(
+      '<div class="grid grid-cols-1 gap-8 md:grid-cols-3"><div class="flex min-w-0 flex-col gap-8 md:col-span-2">',
+    );
+  });
+
+  it('treats an unknown layout as full', () => {
+    const html = render(edited);
+    const section = sectionMarkup(html, 'Unknown layout.');
+
+    expect(section).toContain(
+      '<div class="grid grid-cols-1 gap-8"><div class="flex min-w-0 flex-col gap-8">',
+    );
+    expect(section.match(/flex min-w-0 flex-col/g)).toHaveLength(1);
+  });
+
+  it('keeps the DOM order equal to the column order', () => {
+    const html = render(
+      withSections(planning, [
+        {
+          key: 'a',
+          heading: null,
+          layout: 'twoThirdsRight',
+          background: 'none',
+          columns: [
+            { widgets: [textWidget('a0', 'Narrow column')] },
+            { widgets: [textWidget('a1', 'Wide column')] },
+          ],
+        },
+      ]),
+    );
+
+    expect(html.indexOf('Narrow column')).toBeLessThan(
+      html.indexOf('Wide column'),
+    );
+    expect(html).not.toMatch(/\border-|flex-col-reverse|flex-row-reverse/);
+  });
+
+  it('only renders as many columns as the layout has', () => {
+    const html = render(
+      withSections(planning, [
+        {
+          key: 'a',
+          heading: null,
+          layout: 'full',
+          background: 'none',
+          columns: [
+            { widgets: [textWidget('a0', 'First column')] },
+            { widgets: [textWidget('a1', 'Extra column')] },
+          ],
+        },
+      ]),
+    );
+
+    expect(html).toContain('First column');
+    expect(html).not.toContain('Extra column');
+  });
+
+  it('uses the muted background only for muted sections', () => {
+    const html = render(planning);
+
+    expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
+      'class="bg-msb-base-lightest"',
+    );
+    expect(sectionMarkup(html, 'layout-s4-heading')).not.toContain(
+      'bg-msb-base-lightest',
+    );
+  });
+
+  it('leaves out sections whose widgets were all skipped', () => {
+    const html = render(edited);
+
+    // s0, s2, s3, and s7 only have widgets that aren't rendered yet, plus
+    // (in s0) an unknown type and a malformed text widget.
+    expect(html).not.toContain('Popular links');
+    expect(html).not.toContain('Plans and services');
+    expect(html).not.toContain('Find something');
+    expect(html).not.toContain('All skipped');
+    expect(html).not.toContain('Broken');
+    expect(warn.mock.calls.flat().join('\n')).toContain('"mapEmbed"');
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/"s0c0w2".*isn't valid/);
+  });
+
+  it('wraps a card text widget in a bordered panel', () => {
+    const html = render(planning);
+
+    expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
+      '<div class="border-msb-base-lighter rounded-sm border bg-white p-6"><h3',
+    );
+  });
+
+  it('renders nothing for a layout without sections', () => {
+    const html = render(withSections(planning, []));
+
+    expect(headingLevels(html)).toEqual([1]);
+  });
+});

@@ -1,0 +1,147 @@
+{
+  "data": {
+    "id": "01a285fb-3400-7f4b-820d-5b00d9214cb7",
+    "type": "hubPage",
+    "title": "Quick links",
+    "description": "Unde dolores quibusdam qui fugiat minima.",
+    "heroImage": null,
+    "publishAt": "2026-12-16T21:49:22.000000Z",
+    "updatedAt": "2026-12-17T21:49:22.000000Z",
+    "layout": {
+      "schemaVersion": 1,
+      "hero": {
+        "variant": "none",
+        "showSearch": false,
+        "searchPlaceholder": null
+      },
+      "sections": [
+        {
+          "key": "s0",
+          "heading": null,
+          "layout": "half",
+          "background": "none",
+          "columns": [
+            {
+              "widgets": [
+                {
+                  "type": "text",
+                  "key": "s0c0w0",
+                  "heading": null,
+                  "variant": "plain",
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Cum culpa aut culpa praesentium veritatis repellat id doloribus. Deserunt aspernatur ipsum ratione. Veniam excepturi et maxime cupiditate.",
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "widgets": [
+                {
+                  "type": "featuredLinks",
+                  "key": "s0c1w0",
+                  "heading": null,
+                  "variant": "buttons",
+                  "columns": 2,
+                  "items": [
+                    {
+                      "label": "Services",
+                      "icon": "icon-[mdi--home]",
+                      "description": null,
+                      "target": {
+                        "type": "service",
+                        "id": "01a285fb-29eb-7d58-b75f-e9deaf51dbb7",
+                        "title": "Tenetur sunt et.",
+                        "path": "/services/tenetur-sunt-et",
+                        "canonicalUrl": "http://localhost:3000/services/tenetur-sunt-et",
+                        "url": null
+                      },
+                      "href": "http://localhost:3000/services/tenetur-sunt-et"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "s1",
+          "heading": null,
+          "layout": "full",
+          "background": "muted",
+          "columns": [
+            {
+              "widgets": [
+                {
+                  "type": "pageCards",
+                  "key": "s1c0w0",
+                  "heading": null,
+                  "columns": 4,
+                  "showDescription": true,
+                  "items": [
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29e8-7f7c-9338-0c731a98e471",
+                      "title": "Incidunt est porro et.",
+                      "path": "/services/incidunt-est-porro-et",
+                      "canonicalUrl": "http://localhost:3000/services/incidunt-est-porro-et",
+                      "url": null,
+                      "description": "Qui aperiam quae rem.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/incidunt-est-porro-et"
+                    },
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29ea-7902-bc18-048579c0afb8",
+                      "title": "Ab fuga asperiores aspernatur.",
+                      "path": "/services/ab-fuga-asperiores-aspernatur",
+                      "canonicalUrl": "http://localhost:3000/services/ab-fuga-asperiores-aspernatur",
+                      "url": null,
+                      "description": "Doloremque voluptatum sint ut.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/ab-fuga-asperiores-aspernatur"
+                    },
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29eb-7d58-b75f-e9deaf51dbb7",
+                      "title": "Tenetur sunt et.",
+                      "path": "/services/tenetur-sunt-et",
+                      "canonicalUrl": "http://localhost:3000/services/tenetur-sunt-et",
+                      "url": null,
+                      "description": "Doloribus facere doloribus quia adipisci.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/tenetur-sunt-et"
+                    },
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29ec-786a-a8e5-f7ae0321c15b",
+                      "title": "Quasi dolores debitis at.",
+                      "path": "/services/quasi-dolores-debitis-at",
+                      "canonicalUrl": "http://localhost:3000/services/quasi-dolores-debitis-at",
+                      "url": null,
+                      "description": "Consectetur sed rerum et temporibus vel et.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/quasi-dolores-debitis-at"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "references": {},
+  "documentCollections": {}
+}

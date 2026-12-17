@@ -1,6 +1,10 @@
 import { Callout } from '@matsugov/ui';
 import { ProcessList, ProcessListItem } from '@matsugov/ui/ProcessList';
-import type { ContentDocumentCollections, TipTapNode } from '@msb/cms-sdk';
+import type {
+  ContentDocumentCollections,
+  TipTapDoc,
+  TipTapNode,
+} from '@msb/cms-sdk';
 import clsx from 'clsx';
 import { Children, ComponentProps, ReactNode } from 'react';
 import { DocCollectionView } from '@/components/client/DocCollectionView';
@@ -82,8 +86,65 @@ function imageAlt(alt?: string | null, title?: string | null) {
   return title || 'Image';
 }
 
+type StepHeadingLevel = 2 | 3 | 4 | 5 | 6;
+
+/** The level a heading node asks for, kept between 1 and 6. */
+function headingNodeLevel(node: AnyTipTapNode) {
+  const level = node.type === 'heading' ? Number(node.attrs?.level) : NaN;
+  return clampLevel(level || 2, 1);
+}
+
+function clampLevel(level: number, min: number) {
+  return Math.min(Math.max(level, min), 6);
+}
+
+/**
+ * How to level headings when the text sits under a heading the page
+ * already has, like a widget heading on a hub page.
+ */
+export type HeadingPlan = {
+  /** Added to every heading's level. */
+  shift: number;
+  /** The level of the step titles in each step list, by step list node. */
+  stepLevels: WeakMap<AnyTipTapNode, StepHeadingLevel>;
+};
+
+/**
+ * Plans the heading levels for a document that starts at `base`.
+ *
+ * Every heading moves by the same amount, so the document's highest
+ * heading lands on `base` and the editor's structure is kept. Step titles
+ * are headings too: each step list's titles go one level below the
+ * nearest heading above the list, so the levels never skip.
+ */
+export function planHeadings(doc: TipTapDoc, base: number): HeadingPlan {
+  const levels: number[] = [];
+  const collect = (node: AnyTipTapNode) => {
+    if (node.type === 'heading') levels.push(headingNodeLevel(node));
+    if (node.type !== 'text') node.content?.forEach(collect);
+  };
+  collect(doc);
+
+  const shift = levels.length ? base - Math.min(...levels) : 0;
+  const stepLevels = new WeakMap<AnyTipTapNode, StepHeadingLevel>();
+  let lastLevel = base - 1;
+  const assign = (node: AnyTipTapNode) => {
+    if (node.type === 'heading') {
+      lastLevel = clampLevel(headingNodeLevel(node) + shift, 1);
+    } else if (node.type === 'stepList') {
+      stepLevels.set(node, clampLevel(lastLevel + 1, 2) as StepHeadingLevel);
+    }
+    if (node.type !== 'text') node.content?.forEach(assign);
+  };
+  assign(doc);
+
+  return { shift, stepLevels };
+}
+
 export function createNodeMapping(context: {
   documentCollections: ContentDocumentCollections;
+  /** Set to move headings to fit the page. Without it, levels are kept. */
+  headings?: HeadingPlan;
 }): NodeMapping {
   return {
     doc: ({ children }) => <>{children}</>,
@@ -97,7 +158,10 @@ export function createNodeMapping(context: {
       ),
 
     heading: ({ node, children }) => {
-      const level = Math.min(Math.max(Number(node.attrs?.level) || 2, 1), 6);
+      const level = clampLevel(
+        headingNodeLevel(node) + (context.headings?.shift ?? 0),
+        1,
+      );
       const Tag = `h${level}` as 'h1';
       return (
         <Tag className={alignClass(node.attrs?.textAlign)}>{children}</Tag>
@@ -201,14 +265,17 @@ export function createNodeMapping(context: {
     ),
 
     stepList: ({ children }) => <ProcessList>{children}</ProcessList>,
-    step: ({ node, children }) => {
+    step: ({ node, parent, children }) => {
       // The step's first paragraph is its title, like in the editor.
       const [first] = node.content ?? [];
       const hasTitle = first?.type === 'paragraph';
       const title = (hasTitle && textOf(first)) || 'Step';
       const body = childArray(children);
       return (
-        <ProcessListItem title={title}>
+        <ProcessListItem
+          title={title}
+          headingLevel={parent && context.headings?.stepLevels.get(parent)}
+        >
           {hasTitle ? body.slice(1) : body}
         </ProcessListItem>
       );

@@ -1,0 +1,246 @@
+{
+  "data": {
+    "id": "01a285fb-3401-7edd-99b3-e430d151b0ef",
+    "type": "hubPage",
+    "title": "Recreation",
+    "description": "Aut repellendus est dolore.",
+    "heroImage": null,
+    "publishAt": "2026-12-16T21:49:22.000000Z",
+    "updatedAt": "2026-12-17T21:49:22.000000Z",
+    "layout": {
+      "schemaVersion": 1,
+      "hero": {
+        "variant": "large",
+        "showSearch": true,
+        "searchPlaceholder": null
+      },
+      "sections": [
+        {
+          "key": "s0",
+          "heading": null,
+          "layout": "twoThirdsLeft",
+          "background": "none",
+          "columns": [
+            {
+              "widgets": [
+                {
+                  "type": "text",
+                  "key": "s0c0w0",
+                  "heading": "About",
+                  "variant": "plain",
+                  "content": {
+                    "type": "doc",
+                    "content": [
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Voluptatem nihil odio ad animi non ipsam velit. Minus nisi ea cumque ut. Officia reprehenderit nemo consectetur iusto omnis.",
+                            "type": "text"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "paragraph",
+                        "content": [
+                          {
+                            "text": "Apply for a permit",
+                            "type": "text",
+                            "marks": [
+                              {
+                                "type": "dynamicLink",
+                                "attrs": {
+                                  "modelId": "01a285fb-29e8-7f7c-9338-0c731a98e471",
+                                  "modelType": "service"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "docCollection",
+                        "attrs": {
+                          "collectionId": "01a285fb-27fa-7d3b-815c-7a378865a96c"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "widgets": [
+                {
+                  "type": "highlights",
+                  "key": "s0c1w0",
+                  "heading": "Highlights",
+                  "mode": "top",
+                  "variant": "list",
+                  "items": [
+                    {
+                      "id": "01a285fb-2c74-7c31-943a-c7953505d7a2",
+                      "title": "Velit sapiente enim.",
+                      "message": "Totam iure aspernatur et ut placeat.",
+                      "image": "https://d1159zutbdy4l.cloudfront.net/public/uploads/cb9b6fb5-5f99-4248-bc7f-fb6f9236715doptimized_images/1000x791_optimized_image.jpg",
+                      "priority": 1,
+                      "createdAt": "2026-12-17T12:49:20.373000Z",
+                      "linkedItem": {
+                        "id": "01a285fb-2c73-725a-a8b8-7f32002ef962",
+                        "label": "Tenetur sunt et.",
+                        "target": {
+                          "type": "service",
+                          "id": "01a285fb-29eb-7d58-b75f-e9deaf51dbb7",
+                          "title": "Tenetur sunt et.",
+                          "path": "/services/tenetur-sunt-et",
+                          "canonicalUrl": "http://localhost:3000/services/tenetur-sunt-et",
+                          "url": null
+                        }
+                      },
+                      "href": "http://localhost:3000/services/tenetur-sunt-et"
+                    },
+                    {
+                      "id": "01a285fb-2c5d-72e1-ae40-f987ba4a8562",
+                      "title": "Et consequatur dolorem.",
+                      "message": "Facere quis quam nemo similique quas cum harum.",
+                      "image": "https://d1159zutbdy4l.cloudfront.net/public/uploads/cb9b6fb5-5f99-4248-bc7f-fb6f9236715doptimized_images/1000x791_optimized_image.jpg",
+                      "priority": 1,
+                      "createdAt": "2026-12-17T12:49:20.349000Z",
+                      "linkedItem": {
+                        "id": "01a285fb-2c5b-7e93-9c83-9a872f29464e",
+                        "label": "Tenetur sunt et.",
+                        "target": {
+                          "type": "service",
+                          "id": "01a285fb-29eb-7d58-b75f-e9deaf51dbb7",
+                          "title": "Tenetur sunt et.",
+                          "path": "/services/tenetur-sunt-et",
+                          "canonicalUrl": "http://localhost:3000/services/tenetur-sunt-et",
+                          "url": null
+                        }
+                      },
+                      "href": "http://localhost:3000/services/tenetur-sunt-et"
+                    },
+                    {
+                      "id": "01a285fb-2c62-7456-a894-5280398738ef",
+                      "title": "Odit repellat eum.",
+                      "message": "Nihil architecto aut voluptatem optio nesciunt neque.",
+                      "image": "https://d1159zutbdy4l.cloudfront.net/public/uploads/cb9b6fb5-5f99-4248-bc7f-fb6f9236715doptimized_images/1000x791_optimized_image.jpg",
+                      "priority": 2,
+                      "createdAt": "2026-12-17T12:49:20.355000Z",
+                      "linkedItem": {
+                        "id": "01a285fb-2c60-7ee1-a08c-6cf8500b95b6",
+                        "label": "Rem velit consequuntur.",
+                        "target": {
+                          "type": "topic",
+                          "id": "01a285fb-2a15-71fb-a7ad-ff2f3752b2cb",
+                          "title": "Rem velit consequuntur.",
+                          "path": "/rem-velit-consequuntur",
+                          "canonicalUrl": "http://localhost:3000/rem-velit-consequuntur",
+                          "url": null
+                        }
+                      },
+                      "href": "http://localhost:3000/rem-velit-consequuntur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "s1",
+          "heading": "Popular services",
+          "layout": "full",
+          "background": "muted",
+          "columns": [
+            {
+              "widgets": [
+                {
+                  "type": "pageCards",
+                  "key": "s1c0w0",
+                  "heading": null,
+                  "columns": 3,
+                  "showDescription": true,
+                  "items": [
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29e8-7f7c-9338-0c731a98e471",
+                      "title": "Incidunt est porro et.",
+                      "path": "/services/incidunt-est-porro-et",
+                      "canonicalUrl": "http://localhost:3000/services/incidunt-est-porro-et",
+                      "url": null,
+                      "description": "Qui aperiam quae rem.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/incidunt-est-porro-et"
+                    },
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29ea-7902-bc18-048579c0afb8",
+                      "title": "Ab fuga asperiores aspernatur.",
+                      "path": "/services/ab-fuga-asperiores-aspernatur",
+                      "canonicalUrl": "http://localhost:3000/services/ab-fuga-asperiores-aspernatur",
+                      "url": null,
+                      "description": "Doloremque voluptatum sint ut.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/ab-fuga-asperiores-aspernatur"
+                    },
+                    {
+                      "type": "service",
+                      "id": "01a285fb-29eb-7d58-b75f-e9deaf51dbb7",
+                      "title": "Tenetur sunt et.",
+                      "path": "/services/tenetur-sunt-et",
+                      "canonicalUrl": "http://localhost:3000/services/tenetur-sunt-et",
+                      "url": null,
+                      "description": "Doloribus facere doloribus quia adipisci.",
+                      "heroImage": null,
+                      "href": "http://localhost:3000/services/tenetur-sunt-et"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "references": {
+    "service:01a285fb-29e8-7f7c-9338-0c731a98e471": {
+      "type": "service",
+      "id": "01a285fb-29e8-7f7c-9338-0c731a98e471",
+      "title": "Incidunt est porro et.",
+      "path": "/services/incidunt-est-porro-et",
+      "canonicalUrl": "http://localhost:3000/services/incidunt-est-porro-et",
+      "url": null
+    }
+  },
+  "documentCollections": {
+    "01a285fb-27fa-7d3b-815c-7a378865a96c": {
+      "id": "01a285fb-27fa-7d3b-815c-7a378865a96c",
+      "title": "in et cum",
+      "documents": [
+        {
+          "id": "01a285fb-2800-7f22-8c49-397b86fc9178",
+          "title": "Dolorem consequatur possimus doloremque.",
+          "description": "Nihil quos aliquid harum facilis.",
+          "url": "/storage/similique-optio-blanditiis-enim-repudiandae-eius-culpa-fuga.pdf",
+          "filename": "similique-optio-blanditiis-enim-repudiandae-eius-culpa-fuga.pdf"
+        },
+        {
+          "id": "01a285fb-27ff-7d8d-afa7-9b4fc5da1880",
+          "title": "Sed ab incidunt.",
+          "description": "Et itaque praesentium aut qui itaque qui alias.",
+          "url": "/storage/dolorum-quam-dignissimos-eveniet-molestiae-enim.pdf",
+          "filename": "dolorum-quam-dignissimos-eveniet-molestiae-enim.pdf"
+        },
+        {
+          "id": "01a285fb-2801-793b-93de-bb2e2658687d",
+          "title": "Vel aut ullam perspiciatis.",
+          "description": "Eveniet ea qui omnis.",
+          "url": "/storage/totam-voluptatem-explicabo-delectus-provident-ut.pdf",
+          "filename": "totam-voluptatem-explicabo-delectus-provident-ut.pdf"
+        }
+      ]
+    }
+  }
+}

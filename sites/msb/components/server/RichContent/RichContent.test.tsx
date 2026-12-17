@@ -208,3 +208,75 @@ describe('RichContent with untrusted content', () => {
     expect(render(doc())).toBe('');
   });
 });
+
+describe('RichContent heading levels', () => {
+  const heading = (level: number, title: string) => ({
+    type: 'heading',
+    attrs: { level },
+    content: [text(title)],
+  });
+  const steps = (...titles: string[]) => ({
+    type: 'stepList',
+    content: titles.map((title) => ({
+      type: 'step',
+      attrs: { label: 'Step', listType: 'number' },
+      content: [paragraph(text(title))],
+    })),
+  });
+
+  function renderAt(content: unknown, headingBase?: number) {
+    return renderToStaticMarkup(
+      <RichContent doc={content as TipTapDoc} headingBase={headingBase} />,
+    );
+  }
+
+  it('keeps the editor levels without a heading base', () => {
+    const html = renderAt(doc(heading(1, 'A'), heading(3, 'B'), steps('S')));
+    expect(html).toContain('<h1>A</h1>');
+    expect(html).toContain('<h3>B</h3>');
+    expect(html).toContain('<h4 class="m-0 text-xl font-bold">S</h4>');
+  });
+
+  it('moves the highest heading to the base and the rest with it', () => {
+    const html = renderAt(
+      doc(heading(2, 'A'), heading(3, 'B'), heading(2, 'C')),
+      4,
+    );
+    expect(html).toBe('<h4>A</h4><h5>B</h5><h4>C</h4>');
+  });
+
+  it('moves headings up as well as down', () => {
+    expect(renderAt(doc(heading(3, 'A')), 2)).toBe('<h2>A</h2>');
+  });
+
+  it('stops at h6', () => {
+    expect(renderAt(doc(heading(1, 'A'), heading(3, 'B')), 5)).toBe(
+      '<h5>A</h5><h6>B</h6>',
+    );
+  });
+
+  it('puts step titles one below the nearest heading above them', () => {
+    const html = renderAt(
+      doc(
+        steps('First'),
+        heading(1, 'A'),
+        steps('Second'),
+        heading(2, 'B'),
+        steps('Third'),
+      ),
+      3,
+    );
+    // Before any heading, steps take the base level.
+    expect(html).toContain('<h3 class="m-0 text-xl font-bold">First</h3>');
+    expect(html).toContain('<h3>A</h3>');
+    expect(html).toContain('<h4 class="m-0 text-xl font-bold">Second</h4>');
+    expect(html).toContain('<h4>B</h4>');
+    expect(html).toContain('<h5 class="m-0 text-xl font-bold">Third</h5>');
+  });
+
+  it('levels steps when the text has no headings', () => {
+    expect(renderAt(doc(steps('Only')), 2)).toContain(
+      '<h2 class="m-0 text-xl font-bold">Only</h2>',
+    );
+  });
+});

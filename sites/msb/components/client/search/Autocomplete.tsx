@@ -31,6 +31,8 @@ type AutocompleteProps = {
   variant?: 'default' | 'home';
   /** The site to search. Without it, the search uses the site for the host. */
   site?: string;
+  /** Hint text in the empty box. Each variant has a default. */
+  placeholder?: string;
 };
 
 export function Autocomplete({
@@ -40,6 +42,7 @@ export function Autocomplete({
   availableTypes = [],
   variant = 'default',
   site,
+  placeholder,
 }: AutocompleteProps) {
   const isHomeVariant = variant === 'home';
 
@@ -237,9 +240,10 @@ export function Autocomplete({
             onChange={onChange}
             onActiveItemChange={onActiveItemChange}
             placeholder={
-              isHomeVariant
+              placeholder ||
+              (isHomeVariant
                 ? 'Search services, pages, and departments'
-                : 'Search website'
+                : 'Search website')
             }
             autoFocus={autoFocus}
             value={query ? ({ title: query } as PageSuggestion) : null}

@@ -11,10 +11,17 @@ export function ProcessList({ children }: { children?: React.ReactNode }) {
 export function ProcessListItem({
   children,
   title,
+  headingLevel = 4,
 }: {
   children: React.ReactNode;
   title: string;
+  /**
+   * The heading level of the step title. Set it when the steps sit under
+   * a heading of a known level, so the levels don't skip. Default h4.
+   */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
 }) {
+  const Heading = `h${headingLevel}` as const;
   return (
     <li
       className={clsx(
@@ -47,7 +54,7 @@ export function ProcessListItem({
         'prose',
       )}
     >
-      <h4 className="m-0 text-xl font-bold">{title}</h4>
+      <Heading className="m-0 text-xl font-bold">{title}</Heading>
       {children}
     </li>
   );
