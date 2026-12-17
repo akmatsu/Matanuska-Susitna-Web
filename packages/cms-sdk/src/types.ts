@@ -125,6 +125,56 @@ export type LandingPage = WithTipTap<Schemas['LandingPageResource']>;
 /** A page and its view count, from the top pages list. */
 export type TopPage = Schemas['TopPageResource'];
 
+type SpecPageLayoutSection = Schemas['PageLayoutSectionResource'];
+type SpecPageLayoutWidget =
+  SpecPageLayoutSection['columns'][number]['widgets'][number];
+
+/**
+ * One widget in a page layout: every type the spec knows. The text
+ * widget's `content` is typed with the TipTap node union.
+ */
+export type PageLayoutWidget =
+  | (Omit<Extract<SpecPageLayoutWidget, { type: 'text' }>, 'content'> & {
+      content: TipTapDoc;
+    })
+  | Exclude<SpecPageLayoutWidget, { type: 'text' }>;
+export type TextWidget = Extract<PageLayoutWidget, { type: 'text' }>;
+export type HighlightsWidget = Extract<
+  PageLayoutWidget,
+  { type: 'highlights' }
+>;
+export type FeaturedLinksWidget = Extract<
+  PageLayoutWidget,
+  { type: 'featuredLinks' }
+>;
+export type PageCardsWidget = Extract<PageLayoutWidget, { type: 'pageCards' }>;
+export type QuickSearchWidget = Extract<
+  PageLayoutWidget,
+  { type: 'quickSearch' }
+>;
+export type DocumentCollectionWidget = Extract<
+  PageLayoutWidget,
+  { type: 'documentCollection' }
+>;
+/** An icon class, like `icon-[mdi--pets]`, a featured link can show. */
+export type PageIcon = Schemas['PageIcon'];
+
+/** A band of one to three columns in a page layout. */
+export type PageLayoutSection = Omit<SpecPageLayoutSection, 'columns'> & {
+  columns: { widgets: PageLayoutWidget[] }[];
+};
+/** A page built in the CMS's layout editor: a hero, then sections. */
+export type PageLayout = Omit<Schemas['PageLayoutResource'], 'sections'> & {
+  sections: PageLayoutSection[];
+};
+/**
+ * A hub page. It has no URL of its own: it shows at the root of each site
+ * that picks it as its home page.
+ */
+export type HubPage = Omit<Schemas['HubPageResource'], 'layout'> & {
+  layout: PageLayout;
+};
+
 /** A live website, as listed by `listSites()`. */
 export type SiteSummary = Schemas['SiteSummaryResource'];
 /** A live website with its settings and menus, from `getSite()`. */

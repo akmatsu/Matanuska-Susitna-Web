@@ -516,6 +516,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/hub-pages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get one published hub page by its id
+         * @description The `layout` lists the page's sections and their widgets. Widgets, and
+         *     items inside them, that point to content that is missing or not
+         *     published are left out, and so is a section left with no widgets.
+         *     Websites must skip a widget `type` they don't know.
+         *
+         *     Next to `data`, the response has the records that the page's text
+         *     widgets link to (`references`) and the document lists they show
+         *     (`documentCollections`).
+         *
+         *     With `filter[site]`, a hub page that isn't that site's home page
+         *     returns 404, like other pages that aren't on the site.
+         */
+        get: operations["sites.v1.hub-pages.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/hub-page-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a hub page draft
+         * @description Works only with a preview link from the CMS's Preview button, which
+         *     signs the `expires` and `signature` values for one draft. A missing,
+         *     changed, or expired link returns 403, and a draft that no longer
+         *     exists (for example, because it was published) returns 404. The
+         *     response has the same shape as a published hub page. `id` is the
+         *     draft's id. Widgets only show published content, like on a published
+         *     hub page.
+         *
+         *     `filter[site]` only sets the site for the links' `href`. It isn't part
+         *     of the preview link's signature, and a draft is never left out for
+         *     not being that site's home page.
+         */
+        get: operations["sites.v1.hub-page-drafts.show"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/landing-pages/{key}": {
         parameters: {
             query?: never;
@@ -1558,6 +1618,14 @@ export interface components {
             title: string;
             documents: components["schemas"]["DocumentResource"][];
         };
+        /** DocumentCollectionWidgetResource */
+        DocumentCollectionWidgetResource: {
+            /** @constant */
+            type: "documentCollection";
+            key: string;
+            heading: string | null;
+            collection: components["schemas"]["DocumentCollectionResource"];
+        };
         /** DocumentResource */
         DocumentResource: {
             id: string;
@@ -1814,6 +1882,31 @@ export interface components {
             icon: string | null;
             linkedItem: components["schemas"]["InternalLinkResource"] | null;
         };
+        /** FeaturedLinksWidgetResource */
+        FeaturedLinksWidgetResource: {
+            /** @constant */
+            type: "featuredLinks";
+            key: string;
+            heading: string | null;
+            /** @enum {string} */
+            variant: "buttons" | "cards";
+            /** @enum {integer} */
+            columns: 2 | 3 | 4;
+            items: {
+                label: string;
+                icon: components["schemas"]["PageIcon"] | null;
+                description: string | null;
+                target: {
+                    type: string;
+                    id: string;
+                    title: string;
+                    path: string | null;
+                    canonicalUrl: string | null;
+                    url: string | null;
+                };
+                href: string | null;
+            }[];
+        };
         /** HighlightResource */
         HighlightResource: {
             id: string;
@@ -1826,6 +1919,18 @@ export interface components {
             /** Format: date-time */
             createdAt: string | null;
             linkedItem: components["schemas"]["InternalLinkResource"] | null;
+        };
+        /** HighlightsWidgetResource */
+        HighlightsWidgetResource: {
+            /** @constant */
+            type: "highlights";
+            key: string;
+            heading: string | null;
+            /** @enum {string} */
+            mode: "top" | "selected";
+            /** @enum {string} */
+            variant: "grid" | "list";
+            items: components["schemas"]["PageLayoutHighlightResource"][];
         };
         /** HomePageResource */
         HomePageResource: {
@@ -1840,6 +1945,20 @@ export interface components {
             updatedAt: string | null;
             featuredItems?: components["schemas"]["FeaturedItemResource"][];
             highlights?: components["schemas"]["HighlightResource"][];
+        };
+        /** HubPageResource */
+        HubPageResource: {
+            id: string;
+            /** @constant */
+            type: "hubPage";
+            title: string;
+            description: string;
+            heroImage: string | null;
+            /** Format: date-time */
+            publishAt: string | null;
+            /** Format: date-time */
+            updatedAt: string | null;
+            layout: components["schemas"]["PageLayoutResource"];
         };
         /** ImageResource */
         ImageResource: {
@@ -2009,6 +2128,76 @@ export interface components {
             trails?: components["schemas"]["PageSummaryResource"][];
             parks?: components["schemas"]["PageSummaryResource"][];
             facilities?: components["schemas"]["PageSummaryResource"][];
+        };
+        /** PageCardsWidgetResource */
+        PageCardsWidgetResource: {
+            /** @constant */
+            type: "pageCards";
+            key: string;
+            heading: string | null;
+            /** @enum {integer} */
+            columns: 2 | 3 | 4;
+            showDescription: boolean;
+            items: {
+                type: string;
+                id: string;
+                title: string;
+                path: string | null;
+                canonicalUrl: string | null;
+                url: string | null;
+                description: string | null;
+                heroImage: string | null;
+                href: string | null;
+            }[];
+        };
+        /**
+         * PageIcon
+         * @description Icons that org units, the home page's featured items, and hub page featured links can show. The values are Iconify classes, copied from Keystone's `iconSelect` options. The website can only show icons it knows about when it is built (it creates their styles ahead of time), so editors pick from this list. Only add a case after the website supports it.
+         * @enum {string}
+         */
+        PageIcon: "icon-[mdi--pets]" | "icon-[mdi--message-alert]" | "icon-[mdi--home]" | "icon-[mdi--map]" | "icon-[mdi--briefcase]" | "icon-[mdi--legal]" | "icon-[mdi--excavator]" | "icon-[mdi--user-tie]" | "icon-[mdi--file-document]" | "icon-[mdi--house-group]" | "icon-[mdi--fire-truck]" | "icon-[mdi--money]" | "icon-[mdi--server]" | "icon-[mdi--pier-crane]" | "icon-[mdi--microphone]" | "icon-[mdi--road-variant]" | "icon-[mdi--cart]" | "icon-[mdi--cart-variant]" | "icon-[mdi--contract-outline]" | "icon-[mdi--account-group]" | "icon-[fa7-solid--magnifying-glass-dollar]";
+        /** PageLayoutHighlightResource */
+        PageLayoutHighlightResource: {
+            id: string;
+            title: string;
+            message: string;
+            /** @description An image URL. */
+            image: string | null;
+            /** @description Lower numbers show first. */
+            priority: number | null;
+            /** Format: date-time */
+            createdAt: string | null;
+            linkedItem: components["schemas"]["InternalLinkResource"] | null;
+            /**
+             * @description Where the card links to: with `filter[site]`, a path on that
+             *     site for a page on it, and a full address otherwise. Null when
+             *     the highlight links to nothing public.
+             */
+            href: string | null;
+        };
+        /** PageLayoutResource */
+        PageLayoutResource: {
+            /** @constant */
+            schemaVersion: 1;
+            hero: {
+                /** @enum {string} */
+                variant: "large" | "compact" | "none";
+                showSearch: boolean;
+                searchPlaceholder: string | null;
+            };
+            sections: components["schemas"]["PageLayoutSectionResource"][];
+        };
+        /** PageLayoutSectionResource */
+        PageLayoutSectionResource: {
+            key: string;
+            heading: string | null;
+            /** @enum {string} */
+            layout: "full" | "half" | "twoThirdsLeft" | "twoThirdsRight" | "thirds";
+            /** @enum {string} */
+            background: "none" | "muted";
+            columns: {
+                widgets: (components["schemas"]["TextWidgetResource"] | components["schemas"]["HighlightsWidgetResource"] | components["schemas"]["FeaturedLinksWidgetResource"] | components["schemas"]["PageCardsWidgetResource"] | components["schemas"]["QuickSearchWidgetResource"] | components["schemas"]["DocumentCollectionWidgetResource"])[];
+            }[];
         };
         /** PageSummaryResource */
         PageSummaryResource: {
@@ -2324,6 +2513,14 @@ export interface components {
             publishAt: string | null;
             heroImage: string | null;
         };
+        /** QuickSearchWidgetResource */
+        QuickSearchWidgetResource: {
+            /** @constant */
+            type: "quickSearch";
+            key: string;
+            heading: string | null;
+            placeholder: string | null;
+        };
         /** RedirectResource */
         RedirectResource: {
             id: string;
@@ -2469,6 +2666,19 @@ export interface components {
         TagResource: {
             id: string;
             name: string;
+        };
+        /** TextWidgetResource */
+        TextWidgetResource: {
+            /** @constant */
+            type: "text";
+            key: string;
+            heading: string | null;
+            /** @enum {string} */
+            variant: "plain" | "card";
+            /** @description TipTap JSON, like a page's `content`. */
+            content: {
+                [key: string]: unknown;
+            };
         };
         /** TipTapDoc */
         TipTapDoc: {
@@ -3886,6 +4096,92 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["HomePageResource"];
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.hub-pages.show": {
+        parameters: {
+            query?: {
+                /** @description The key of the site showing the page, like `parks`. Each link's `href` is then a path on that site when it can be. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `HubPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HubPageResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                canonicalUrl: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
+                    };
+                };
+            };
+            401: components["responses"]["AuthenticationException"];
+        };
+    };
+    "sites.v1.hub-page-drafts.show": {
+        parameters: {
+            query: {
+                /** @description When the preview link expires, as a Unix timestamp. Copy it from the preview link. */
+                expires: number;
+                /** @description The preview link signature. Copy it from the preview link. */
+                signature: string;
+                /** @description The key of the site showing the page, like `parks`. Each link's `href` is then a path on that site when it can be. An unknown or draft site returns 400. */
+                "filter[site]"?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description `HubPageResource` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HubPageResource"];
+                        references: {
+                            [key: string]: {
+                                type: string;
+                                id: string;
+                                title: string;
+                                path: string | null;
+                                canonicalUrl: string | null;
+                                url: string | null;
+                            } | null;
+                        };
+                        documentCollections: {
+                            [key: string]: components["schemas"]["DocumentCollectionResource"] | null;
+                        };
                     };
                 };
             };
