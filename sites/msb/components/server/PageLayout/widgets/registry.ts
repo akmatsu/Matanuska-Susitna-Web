@@ -1,5 +1,17 @@
 import type { PageLayoutWidget } from '@msb/cms-sdk';
 import { createElement, type ReactElement } from 'react';
+import {
+  DocumentCollectionWidget,
+  parseDocumentCollectionWidget,
+} from './DocumentCollectionWidget';
+import {
+  FeaturedLinksWidget,
+  parseFeaturedLinksWidget,
+} from './FeaturedLinksWidget';
+import { HighlightsWidget, parseHighlightsWidget } from './HighlightsWidget';
+import { PageCardsWidget, parsePageCardsWidget } from './PageCardsWidget';
+import { isRecord } from './parse';
+import { parseQuickSearchWidget, QuickSearchWidget } from './QuickSearchWidget';
 import { parseTextWidget, TextWidget } from './TextWidget';
 import type { WidgetContext, WidgetEntry, WidgetOf, WidgetType } from './types';
 
@@ -15,11 +27,17 @@ import type { WidgetContext, WidgetEntry, WidgetOf, WidgetType } from './types';
  */
 export const WIDGETS = {
   text: { parse: parseTextWidget, Component: TextWidget },
-  highlights: null,
-  featuredLinks: null,
-  pageCards: null,
-  quickSearch: null,
-  documentCollection: null,
+  highlights: { parse: parseHighlightsWidget, Component: HighlightsWidget },
+  featuredLinks: {
+    parse: parseFeaturedLinksWidget,
+    Component: FeaturedLinksWidget,
+  },
+  pageCards: { parse: parsePageCardsWidget, Component: PageCardsWidget },
+  quickSearch: { parse: parseQuickSearchWidget, Component: QuickSearchWidget },
+  documentCollection: {
+    parse: parseDocumentCollectionWidget,
+    Component: DocumentCollectionWidget,
+  },
 } satisfies {
   [K in WidgetType]: WidgetEntry<WidgetOf<K>> | null;
 };
@@ -31,10 +49,6 @@ const entries = WIDGETS as unknown as Record<
   string,
   WidgetEntry<PageLayoutWidget> | null
 >;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
 
 /**
  * Renders one widget, or returns null to skip it. A widget is skipped when

@@ -1,7 +1,7 @@
 import { Hero } from '@matsugov/ui';
 import type { PageLayout } from '@msb/cms-sdk';
 import clsx from 'clsx';
-import { SearchDynamicWrapper } from '@/components/client/search/SearchDynamicWrapper';
+import { LayoutSearch } from './LayoutSearch';
 
 type HeroVariant = PageLayout['hero']['variant'];
 
@@ -35,9 +35,10 @@ export function PageLayoutHero(props: {
 }) {
   const variant = heroVariant(props.hero?.variant);
   const search = props.hero?.showSearch ? (
-    <HeroSearch
+    <LayoutSearch
       siteKey={props.siteKey}
       placeholder={props.hero.searchPlaceholder}
+      className="w-full max-w-125"
     />
   ) : null;
 
@@ -72,21 +73,5 @@ export function PageLayoutHero(props: {
     <Hero image={props.heroImage} alt="" className={bandClass}>
       {panel}
     </Hero>
-  );
-}
-
-/**
- * The search box, in a named search landmark. It doesn't take focus on
- * load: that would skip the header for keyboard and screen reader users.
- */
-function HeroSearch(props: { siteKey: string; placeholder?: string | null }) {
-  return (
-    <search aria-label="Site search" className="w-full max-w-125">
-      <SearchDynamicWrapper
-        site={props.siteKey}
-        placeholder={props.placeholder}
-        autoFocus={false}
-      />
-    </search>
   );
 }

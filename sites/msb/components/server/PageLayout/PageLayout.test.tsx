@@ -4,9 +4,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 // The `@matsugov/ui` barrel can't load outside a Next build (see
-// RichContent.test.tsx). Stub the pieces the layout uses from it. The Hero
-// stub shows the props it gets, so the tests can check them.
-vi.mock('@matsugov/ui', () => ({
+// RichContent.test.tsx). Stub the pieces the layout uses from it, except
+// the cards, which load fine on their own. The Hero stub shows the props
+// it gets, so the tests can check them.
+vi.mock('@matsugov/ui', async () => ({
+  ...(await vi.importActual<object>('@matsugov/ui/Card')),
   Hero: (props: {
     image?: string;
     alt?: string;
@@ -31,6 +33,17 @@ vi.mock('@matsugov/ui', () => ({
   Pagination: () => null,
 }));
 
+// Plain elements in place of Next's, so the tests see the props the
+// widgets pass instead of the image loader's output.
+vi.mock('next/image', () => ({
+  // `fill` isn't an `<img>` attribute.
+  default: (props: ComponentProps<'img'> & { fill?: boolean }) =>
+    createElement('img', { ...props, fill: undefined }),
+}));
+vi.mock('next/link', () => ({
+  default: (props: ComponentProps<'a'>) => <a {...props} />,
+}));
+
 // The real search box only loads in the browser.
 vi.mock('@/components/client/search/SearchDynamicWrapper', () => ({
   SearchDynamicWrapper: (props: {
@@ -47,6 +60,7 @@ vi.mock('@/components/client/search/SearchDynamicWrapper', () => ({
 }));
 
 import type { HubPage, PageDetail, PageLayoutSection } from '@msb/cms-sdk';
+import { createElement, type ComponentProps } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { HubPageView } from '@/app/[site]/hub-pages/HubPageView';
 import planningJson from './__fixtures__/planning-and-development.json';
@@ -130,7 +144,7 @@ function textWidget(key: string, text: string, heading: string | null = null) {
 
 let warn: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
-  // Widgets that aren't rendered yet log a warning each.
+  // Skipped widgets log a warning each.
   warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 });
 afterEach(() => {
@@ -146,7 +160,8 @@ describe('PageLayoutHero', () => {
     );
     expect(html).toMatch(/<div class="bg-surface-primary [^"]*min-h-20/);
     expect(html).not.toContain('data-hero');
-    expect(html).not.toContain('<search');
+    // Its only search is the quick search widget, further down.
+    expect(html.slice(0, html.indexOf('<h2'))).not.toContain('<search');
   });
 
   it('shows a large hero with the image as decoration', () => {
@@ -286,15 +301,19 @@ describe('PageLayout sections', () => {
   it('uses the grid for each layout and keeps empty columns', () => {
     const html = render(edited);
 
-    // half (s1): two columns from md, the first is empty (its widget isn't
-    // rendered yet).
-    expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
-      '<div class="grid grid-cols-1 gap-8 md:grid-cols-2"><div class="flex min-w-0 flex-col gap-8"></div><div class="flex min-w-0 flex-col gap-8">',
+    const column = '<div class="flex min-w-0 flex-col gap-8">';
+    // half (s1): two columns from md.
+    const half = sectionMarkup(html, 'layout-s1-heading');
+    expect(half).toContain(
+      `<div class="grid grid-cols-1 gap-8 md:grid-cols-2">${column}`,
     );
-    // thirds (s4): three columns from lg, the outer two empty.
-    expect(sectionMarkup(html, 'layout-s4-heading')).toMatch(
-      /<div class="grid grid-cols-1 gap-8 lg:grid-cols-3"><div class="flex min-w-0 flex-col gap-8"><\/div><div class="flex min-w-0 flex-col gap-8">.*<\/div><div class="flex min-w-0 flex-col gap-8"><\/div><\/div>/,
+    expect(half.split(column)).toHaveLength(3);
+    // thirds (s4): three columns from lg.
+    const thirds = sectionMarkup(html, 'layout-s4-heading');
+    expect(thirds).toContain(
+      `<div class="grid grid-cols-1 gap-8 lg:grid-cols-3">${column}`,
     );
+    expect(thirds.split(column)).toHaveLength(4);
     // twoThirdsRight (s6): an empty narrow column, then the wide one.
     expect(sectionMarkup(html, 'layout-s6-heading')).toContain(
       '<div class="grid grid-cols-1 gap-8 md:grid-cols-3"><div class="flex min-w-0 flex-col gap-8"></div><div class="flex min-w-0 flex-col gap-8 md:col-span-2">',
@@ -367,23 +386,30 @@ describe('PageLayout sections', () => {
     expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
       'class="bg-msb-base-lightest"',
     );
-    expect(sectionMarkup(html, 'layout-s4-heading')).not.toContain(
-      'bg-msb-base-lightest',
-    );
+    // Only the band's own tag: cards inside have their own background.
+    expect(html).toContain('<section aria-labelledby="layout-s4-heading">');
   });
 
   it('leaves out sections whose widgets were all skipped', () => {
     const html = render(edited);
 
-    // s0, s2, s3, and s7 only have widgets that aren't rendered yet, plus
-    // (in s0) an unknown type and a malformed text widget.
-    expect(html).not.toContain('Popular links');
-    expect(html).not.toContain('Plans and services');
-    expect(html).not.toContain('Find something');
+    const warnings = warn.mock.calls.flat().join('\n');
+
+    // s7 has page cards with no items, featured links whose only link is
+    // unsafe, and highlights whose only highlight links nowhere.
     expect(html).not.toContain('All skipped');
+    expect(html).not.toContain('Bad link');
+    expect(html).not.toContain('javascript:');
+    expect(html).not.toContain('Links nowhere');
+    for (const key of ['s7c0w0', 's7c0w1', 's7c0w2']) {
+      expect(warnings).toMatch(new RegExp(`"${key}".*isn't valid`));
+    }
+    // s0 still shows its featured links, without the unknown type and the
+    // malformed text widget.
+    expect(html).toContain('Popular links');
     expect(html).not.toContain('Broken');
-    expect(warn.mock.calls.flat().join('\n')).toContain('"mapEmbed"');
-    expect(warn.mock.calls.flat().join('\n')).toMatch(/"s0c0w2".*isn't valid/);
+    expect(warnings).toContain('"mapEmbed"');
+    expect(warnings).toMatch(/"s0c0w2".*isn't valid/);
   });
 
   it('wraps a card text widget in a bordered panel', () => {
@@ -392,6 +418,30 @@ describe('PageLayout sections', () => {
     expect(sectionMarkup(html, 'layout-s1-heading')).toContain(
       '<div class="border-msb-base-lighter rounded-sm border bg-white p-6"><h3',
     );
+  });
+
+  it('renders every widget in the seeded Planning page', () => {
+    const html = render(planning);
+
+    expect(warn).not.toHaveBeenCalled();
+    // featuredLinks: buttons (s0) and cards (s1).
+    expect(sectionMarkup(html, 'Popular links')).toMatch(
+      /<a [^>]*href="\/planning\/plans\/[^"]*"[^>]*>.*Plans<\/span><\/a>/,
+    );
+    expect(html).toContain('<ul aria-labelledby="layout-s1c0w0-heading"');
+    // pageCards (s2, s4) and highlights as a list (s2) and a grid (s4).
+    expect(html).toContain('<ul aria-labelledby="layout-s2c0w0-heading"');
+    expect(html).toContain('<ul aria-labelledby="layout-s2c1w0-heading"');
+    expect(html).toContain('<ul aria-labelledby="layout-s4c0w0-heading"');
+    expect(html).toContain('<ul aria-labelledby="layout-s4c2w0-heading"');
+    // quickSearch and documentCollection (s3).
+    expect(html).toContain('<search aria-labelledby="layout-s3c0w0-heading">');
+    expect(html).toContain('data-placeholder="Search plans and notices"');
+    expect(sectionMarkup(html, 'layout-s3c1w0-heading')).toContain(
+      'Dolorem consequatur possimus doloremque.',
+    );
+    // Links to another site keep their full address.
+    expect(html).toContain('href="http://parks.localhost:3000/');
   });
 
   it('renders nothing for a layout without sections', () => {
