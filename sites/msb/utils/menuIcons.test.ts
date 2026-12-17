@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MenuIcon } from '@msb/cms-sdk';
-import { MENU_ICON_CLASSES, menuIconClass } from './menuIcons';
+import { MENU_ICON_CLASSES, isSocialIcon, menuIconClass } from './menuIcons';
 
 describe('MENU_ICON_CLASSES', () => {
   it('maps every icon to its Material Design Icons class', () => {
@@ -26,5 +26,15 @@ describe('menuIconClass', () => {
     // don't list yet.
     expect(menuIconClass('pets' as MenuIcon)).toBeUndefined();
     expect(menuIconClass('toString' as MenuIcon)).toBeUndefined();
+  });
+});
+
+describe('isSocialIcon', () => {
+  it('is true for the social media icons only', () => {
+    for (const icon of ['facebook', 'twitter', 'youtube', 'instagram', 'rss']) {
+      expect(isSocialIcon(icon as MenuIcon)).toBe(true);
+    }
+    expect(isSocialIcon('magnify')).toBe(false);
+    expect(isSocialIcon(null)).toBe(false);
   });
 });

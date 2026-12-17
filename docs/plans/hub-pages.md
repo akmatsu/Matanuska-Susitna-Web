@@ -1,7 +1,7 @@
 # Hub pages and site shell on the website
 
-Status: phases 1 (SDK), 2 (theme and logo), and 3 (header and utility
-menus) done; phases 4 to 8 not started. Branch:
+Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
+menus), and 4 (footer) done; phases 5 to 8 not started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -42,6 +42,30 @@ Notes from the work so far:
   actions there are left out.
 - Phase 3: `app/[site]/layout.tsx` didn't need changes: `SiteHeader`
   renders the utility menu above the `<header>`.
+- Phase 4: `primaryNav` is deleted. Of `@matsugov/app-config`, only
+  `orgName` is left (the `Banner` in `@matsugov/ui` uses it). `sites/msb`
+  still lists the package as a dependency but no longer imports it.
+- Phase 4: the footer had no `<nav>`. Its columns are now in
+  `<nav aria-label="Footer">` (`SiteFooter/FooterMenu.tsx`), with the same
+  spacing as `FooterBody`, so the layout doesn't move.
+- Phase 4: `FooterSocialIcon` and `FooterSection` in `@matsugov/ui` changed
+  too (the plan didn't list them). `FooterSocialIcon` picked its icon by
+  matching the label text ("Facebook") and always opened a new tab; it now
+  takes an icon class from `utils/menuIcons.ts`, and the CMS's `newTab`
+  decides. `FooterSection`'s title is optional, and its unused `condition`
+  prop is gone.
+- Phase 4: the plan didn't say what to do with footer items that aren't in
+  a group. They are collected into an untitled column where they appear,
+  so nothing an editor adds is silently dropped.
+- Phase 4: in the footer, a link with a social icon is a round icon button
+  (its label is the accessible name). Other icons are ignored there. A
+  `cta` shows as a plain link. `visibleMenuItems` takes a function for
+  `actions`, which is how subsites drop the sign-in action (and a column
+  that only had it).
+- Phase 4: footer links no longer open full web addresses in a new tab on
+  their own (the site `Link` did that). Like the header, the CMS's `newTab`
+  decides. The address still links to Google Maps in a new tab, now as a
+  search for the address text instead of a saved place link.
 
 ## Context
 
