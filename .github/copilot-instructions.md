@@ -30,7 +30,7 @@ These are always-on instructions for the Matanuska-Susitna Borough public web mo
 
 ## App architecture
 
-- Navigation, hero chrome, and org branding belong to [sites/msb/app/layout.tsx](../sites/msb/app/layout.tsx) and pull from [sites/msb/configs/config.ts](../sites/msb/configs/config.ts) (`primaryNav`). Don't hard-code nav links.
+- The site shell (header, menus, logo, theme, footer) belongs to [sites/msb/app/[site]/layout.tsx](../sites/msb/app/%5Bsite%5D/layout.tsx) and is built from the site's CMS record (`loadSite()`). Menus come from `site.menus` through [sites/msb/utils/menuItems.ts](../sites/msb/utils/menuItems.ts); menu icons map through [sites/msb/utils/menuIcons.ts](../sites/msb/utils/menuIcons.ts). Don't hard-code nav links: editors manage them in the CMS. (The footer's "Explore" column still reads `primaryNav` in [sites/msb/configs/config.ts](../sites/msb/configs/config.ts) until it moves to the footer menu.)
 - Detail routes follow [sites/msb/app/departments/%5Bslug%5D/](../sites/msb/app/departments/%5Bslug%5D/): an includes file, a `View` component shared by `page.tsx` and `draft/page.tsx`, and `ContentPageLayout` with `RichContent` and the `*View` sidebar modules (`PageListItemsView`, `PageFacilitiesView`, etc.).
 - Platform-level config (`basePath`, `transpilePackages`, `optimizePackageImports`, remote image hosts) lives in [sites/msb/next.config.mjs](../sites/msb/next.config.mjs) — update there rather than scattering config into components.
 - Prefer composing `@matsugov/ui` exports over rebuilding markup so typography/spacing stay consistent. New UI primitives go in `packages/ui/src/components/` with a Storybook story, then are re-exported from the package entry.

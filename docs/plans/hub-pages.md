@@ -1,7 +1,7 @@
 # Hub pages and site shell on the website
 
-Status: phases 1 (SDK) and 2 (theme and logo) done; phases 3 to 8 not
-started. Branch:
+Status: phases 1 (SDK), 2 (theme and logo), and 3 (header and utility
+menus) done; phases 4 to 8 not started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -22,6 +22,26 @@ Notes from the work so far:
 - Phase 2: a new shared `components/static/SiteLogoImage.tsx` sizes the logo
   to its shown height, using the stored width and height for the shape, so
   a wide subsite logo stays wide.
+- Phase 3: `primaryNav` is still in `configs/config.ts`, because the
+  footer's "Explore" column uses it. Phase 4 deletes it when it rebuilds the
+  footer (decided 2026-12-17).
+- Phase 3: `DropdownButton` is an ARIA menu (Headless UI `Menu`), not a
+  disclosure, and its other uses are real menus, so it was left alone.
+  Groups use a new plain React disclosure, `components/client/HeaderMenuGroup.tsx`
+  (Headless UI isn't a dependency of `sites/msb`). Open question 4 is
+  settled.
+- Phase 3: `MobileMenu` and `HeaderNav` in `@matsugov/ui` changed too (the
+  plan didn't list them). Both take a `label` for their `<nav>`. The closed
+  mobile drawer was hidden only with opacity, so its links stayed in the tab
+  order and screen reader output; it is `invisible` now. Its open button
+  has `aria-expanded`, and Escape closes it.
+- Phase 3: the menu filter is `utils/menuItems.ts` (`visibleMenuItems`), for
+  the footer to reuse. It also runs hrefs through `safeLinkHref()`. The
+  header leaves out actions (the cookie provider only wraps the footer).
+  The utility menu shows links and buttons as small links; groups and
+  actions there are left out.
+- Phase 3: `app/[site]/layout.tsx` didn't need changes: `SiteHeader`
+  renders the utility menu above the `<header>`.
 
 ## Context
 
@@ -510,7 +530,8 @@ Each phase is one reviewable commit (or a few) on `feat/cms-sdk-sites`. Run
 ### Phase 4: Footer
 
 - Touched: `components/static/SiteFooter/SiteFooter.tsx` and its parts.
-- Touched also: `packages/app-config` (delete the fields nothing uses now).
+- Touched also: `packages/app-config` (delete the fields nothing uses now)
+  and `configs/config.ts` (delete `primaryNav`, moved here from phase 3).
 - New: tests for groups, actions, social icons, and null details.
 - CMS: matsu.gov's footer menu (Explore, Engage, Employees, and Follow Us
   groups, with the cookie and sign-in actions) and its footer contact,
@@ -650,9 +671,8 @@ checked against the CMS code on `feat/typesense-dev-setup`, are below.
    new schema version and an upgrade step. New widget types and new optional
    fields don't. The website already plans to skip unknown types and treat
    new fields as optional.
-4. **Header groups.** The CMS allows groups in the header menu. That needs an
-   accessible disclosure menu, which doesn't exist yet. If `DropdownButton`
-   doesn't fit, phase 3 grows.
+4. **Header groups. Resolved** (phase 3). `DropdownButton` didn't fit, so
+   groups use a new disclosure, `components/client/HeaderMenuGroup.tsx`.
 5. **Main site on a hub page. Resolved** (CMS `7a386e3`). The site form
    rejects a hub page as the main site's home page until the CMS's phase 4.
 6. **Fixture data. Resolved** (CMS `32b5c6d`). See Phase 5 and Testing.
