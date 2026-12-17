@@ -8,6 +8,7 @@ import { SiteHeader } from '@/components/static/Header/SiteHeader';
 import { SiteFooter } from '@/components/static/SiteFooter/SiteFooter';
 import { Suspense } from 'react';
 import { loadSite } from '@/utils/sites';
+import { themeAttribute } from '@/utils/siteTheme';
 
 const MAIN_SITE_TITLE = 'The Matanuska-Susitna Borough';
 const MAIN_SITE_DESCRIPTION =
@@ -37,10 +38,12 @@ export default async function SiteLayout({
 }: LayoutProps<'/[site]'>) {
   const site = await loadSite((await params).site);
 
+  // The theme goes on a wrapper because `<html>` is in the root layout,
+  // which doesn't know the site.
   return (
-    <>
+    <div data-theme={themeAttribute(site.theme)}>
       <SiteInfo site={site} />
-      <SiteHeader />
+      <SiteHeader site={site} />
       <main id="main-content" className="position-relative">
         <SideNavDrawerProvider>{children}</SideNavDrawerProvider>
       </main>
@@ -49,9 +52,9 @@ export default async function SiteLayout({
         <Suspense>
           <FeedbackButton />
         </Suspense>
-        <SiteFooter />
+        <SiteFooter site={site} />
         {process.env.NODE_ENV === 'production' && <AnalyticsScript />}
       </CookieBannerProvider>
-    </>
+    </div>
   );
 }

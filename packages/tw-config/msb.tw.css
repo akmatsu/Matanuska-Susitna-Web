@@ -2,6 +2,23 @@
 @plugin '@iconify/tailwind4';
 @plugin '@tailwindcss/typography';
 
+/*
+  Site themes. Each site in the CMS has a theme, and the website puts it on
+  a wrapper around the page as `data-theme` (see `sites/msb/utils/siteTheme.ts`).
+
+  The values in `@theme` below are the `default` theme. They sit on `:root`,
+  so they also reach anything drawn outside the wrapper, like popovers. A new
+  theme adds a block that overrides only the color tokens it changes:
+
+    [data-theme='parks'] {
+      --color-primary: ...;
+    }
+
+  A variable set on `:root` from a token (like `--tw-prose-body` in the
+  site's CSS) is worked out on `:root`, so a theme has to set it again.
+  Check each new theme's text and background colors for 4.5:1 contrast.
+*/
+
 @theme {
   /* start theme aliases */
   --color-msb-base-lightest: var(--color-us-gray-5);

@@ -5,11 +5,12 @@ import { primaryNav } from '@/configs/config';
 import Link from 'next/link';
 import { LinkButton } from '../LinkButton';
 import { ComponentProps } from 'react';
+import type { Site } from '@msb/cms-sdk';
 
-export function SiteHeader() {
+export function SiteHeader({ site }: { site: Site }) {
   return (
     <Header>
-      <SiteLogo />
+      <SiteLogo site={site} />
       <HeaderNav>
         <NavItems />
       </HeaderNav>
