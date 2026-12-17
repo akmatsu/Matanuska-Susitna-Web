@@ -61,6 +61,16 @@ describe('listAlerts', () => {
     expect(url).toBe('http://cms.test/api/sites/v1/alerts');
     expect(init.next).toEqual({ revalidate: 60, tags: ['cms', 'cms:alerts'] });
   });
+
+  it('limits the alerts to a site', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ data: [] }));
+
+    await listAlerts({ site: 'parks' });
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      'http://cms.test/api/sites/v1/alerts?filter%5Bsite%5D=parks',
+    );
+  });
 });
 
 describe('listRedirects', () => {

@@ -2,10 +2,11 @@ import { listAlerts, type Alert as CmsAlert } from '@msb/cms-sdk';
 import { MarkdownRenderer } from './MarkdownRenderer/MarkdownRenderer';
 import { Alert } from '@matsugov/ui/Alert';
 
-export async function Alerts() {
+/** The site's own alerts, plus the alerts for every site. */
+export async function Alerts({ site }: { site: string }) {
   let alerts: CmsAlert[];
   try {
-    alerts = await listAlerts();
+    alerts = await listAlerts({ site });
   } catch (error) {
     // Alerts are on every page, so a CMS outage shouldn't take pages down.
     console.error('Error fetching alerts:', error);

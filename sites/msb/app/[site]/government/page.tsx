@@ -1,0 +1,259 @@
+import { PublicNotices } from '@/components/static/landing';
+import { HomePageHighlightCard } from '@/components/static/landing/HomePageHighlightCard';
+import { LandingPageBody } from '@/components/static/landing/LandingPageBody';
+import { DarkFlatCard } from '@/components/static/LandingPage/ProminentCard';
+import { Link } from '@/components/static/Link';
+import { PageContainer } from '@/components/static/Page';
+import { ProseWrapper } from '@/components/static/ProseWrapper';
+import { Hero } from '@matsugov/ui';
+import { Text } from '@matsugov/ui/Text';
+import {
+  getBoard,
+  getTopic,
+  listAllOrgUnits,
+  listPublicNotices,
+} from '@msb/cms-sdk';
+import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
+import clsx from 'clsx';
+import { notFound } from 'next/navigation';
+
+const LANDING_PAGE_KEY = 'government';
+
+export function generateMetadata() {
+  return landingPageMetadata(LANDING_PAGE_KEY, 'Government');
+}
+
+export default async function GovernmentPage({
+  params,
+}: PageProps<'/[site]/government'>) {
+  const { site } = await params;
+  const cache = { revalidate: NEXT_DEFAULT_REVALIDATE };
+  const [result, mayor, assembly, notices, offices] = await Promise.all([
+    loadLandingPage(LANDING_PAGE_KEY),
+    getTopic('mayor', cache),
+    getBoard('assembly', cache),
+    listPublicNotices({ site, sort: '-urgency', perPage: 5, ...cache }),
+    // Sorted by title.
+    listAllOrgUnits({
+      site,
+      filter: { unitType: ['office'], showPage: true },
+      ...cache,
+    }),
+  ]);
+
+  if (!result) return notFound();
+
+  const page = result.data;
+  const publicNotices = notices.data;
+  const highlights = page.highlights.slice(0, 2);
+
+  const elected = [
+    {
+      title: mayor?.data.title,
+      description: mayor?.data.description,
+      href: '/mayor',
+      icon: 'icon-[mdi--account-tie-woman]',
+    },
+    {
+      title: assembly?.data.title,
+      description: assembly?.data.description,
+      href: '/assembly',
+      icon: 'icon-[mdi--account-group]',
+    },
+  ];
+
+  return (
+    <>
+      {page.heroImage && <Hero image={page.heroImage} />}
+      <div className="flex flex-col gap-8">
+        <section>
+          <PageContainer size="lg">
+            <ProseWrapper>
+              <h1 className="mt-0">{page.title}</h1>
+              <LandingPageBody result={result} />
+            </ProseWrapper>
+          </PageContainer>
+        </section>
+        <div>
+          <div className="bg-surface-primary pb-8 text-white">
+            <PageContainer size="lg">
+              <section>
+                <Text type="heading2">Elected</Text>
+                <div className="flex flex-wrap items-stretch justify-center gap-4">
+                  {elected.map((e) => (
+                    <DarkFlatCard
+                      key={e.title}
+                      title={e.title!}
+                      icon={e.icon}
+                      href={e.href}
+                      description={e.description || null}
+                      className="h-full w-full"
+                      maxWith="md"
+                    />
+                  ))}
+                </div>
+              </section>
+              <section>
+                <Text type="heading2">Officers</Text>
+                {offices?.length && (
+                  <div className="flex flex-wrap items-stretch justify-center gap-4 lg:justify-between">
+                    {offices?.map((o) => (
+                      <DarkFlatCard
+                        key={o.id}
+                        title={o.title}
+                        icon={o.icon}
+                        href={`/departments/${o.slug}`}
+                        description={o.description || null}
+                        className="h-full w-full"
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            </PageContainer>
+          </div>
+          <div className="bg-msb-base-lightest">
+            <PageContainer size="lg">
+              <section>
+                <Text type="heading2">Boards & Commissions</Text>
+                <div className="flex flex-wrap items-stretch justify-center gap-8 sm:justify-between">
+                  <DarkFlatCard
+                    title="Boards"
+                    icon="icon-[mdi--account-group]"
+                    href="/boards#boards-and-commissions"
+                    className="h-full w-24 text-center"
+                    light
+                    vertical
+                  />
+                  <DarkFlatCard
+                    title="Community Councils"
+                    icon="icon-[mdi--home-group]"
+                    href="/boards?type=community_council#boards-and-commissions"
+                    className="h-full w-24 text-center"
+                    light
+                    vertical
+                  />
+                  <DarkFlatCard
+                    title="FSA Boards"
+                    icon="icon-[mdi--fire-truck]"
+                    href="/boards?type=fsa_board#boards-and-commissions"
+                    className="h-full w-24 text-center"
+                    light
+                    vertical
+                  />
+                  <DarkFlatCard
+                    title="RSA Boards"
+                    icon="icon-[mdi--road-variant]"
+                    href="/boards?type=rsa_board#boards-and-commissions"
+                    light
+                    className="h-full w-24 text-center"
+                    vertical
+                  />
+                  <DarkFlatCard
+                    title="SSA Boards"
+                    icon="icon-[mdi--water-pump]"
+                    href="/boards?type=ssa_board#boards-and-commissions"
+                    className="h-full w-24 text-center"
+                    light
+                    vertical
+                  />
+                </div>
+              </section>
+            </PageContainer>
+          </div>
+        </div>
+        <PageContainer size={highlights?.length ? 'lg' : 'sm'}>
+          <div
+            className={clsx('grid', {
+              'grid-cols-5 gap-8': !!highlights?.length,
+            })}
+          >
+            <div className="col-span-5 sm:col-span-3">
+              <ProseWrapper>
+                <section className="border-msb-base-light border-b pt-1 pb-4">
+                  <h2 className="mt-1">Resources</h2>
+                  <div className="grid grid-cols-2 gap-4">
+                    <section>
+                      <h3 className="mt-0">Services</h3>
+                      <ul className="not-prose">
+                        <li>
+                          <Link href="/elections">Elections</Link>
+                        </li>
+                        <li>
+                          <Link href="/taxes">Taxes</Link>
+                        </li>
+                        <li>
+                          <Link href="/public-notices">Public Notices</Link>
+                        </li>
+                        <li>
+                          <Link href="/boards/public-meetings">
+                            Public Meetings
+                          </Link>
+                        </li>
+                      </ul>
+                    </section>
+                    <section>
+                      <h3 className="mt-0">Regulations</h3>
+                      <ul className="not-prose">
+                        <li>
+                          <Link href="/code">Borough Code</Link>
+                        </li>
+                        <li>
+                          <Link href="/legislation">Legislation</Link>
+                        </li>
+                        <li>
+                          <Link href="/plans">Land Use Plans</Link>
+                        </li>
+                      </ul>
+                    </section>
+                    <section>
+                      <h3 className="mt-0">Transparency</h3>
+                      <ul className="not-prose">
+                        <li>
+                          <Link href="/budget">Borough Budget</Link>
+                        </li>
+                        <li>
+                          <Link href="/checkbook">Open Checkbook</Link>
+                        </li>
+                        <li>
+                          <Link href="/grants">Grants</Link>
+                        </li>
+                        <li>
+                          <Link href="/public-records">Public Records</Link>
+                        </li>
+                        <li>
+                          <Link href="/lobbying">Lobbying</Link>
+                        </li>
+                      </ul>
+                    </section>
+                  </div>
+                </section>
+              </ProseWrapper>
+            </div>
+            {!!highlights?.length && (
+              <div className="col-span-5 sm:col-span-2">
+                <ul className="not-prose flex flex-col gap-4">
+                  {highlights.map((item) => (
+                    <HomePageHighlightCard highlight={item} key={item.id} />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {!!publicNotices?.length && (
+            <ProseWrapper>
+              <section>
+                <h2>Announcement & Public Notices</h2>
+                <div className="not-prose">
+                  <PublicNotices items={publicNotices} />
+                </div>
+              </section>
+            </ProseWrapper>
+          )}
+        </PageContainer>
+      </div>
+    </>
+  );
+}

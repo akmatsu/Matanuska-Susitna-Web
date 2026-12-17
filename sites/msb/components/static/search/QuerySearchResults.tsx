@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import pluralize from 'pluralize';
 import { SearchListItem } from './SearchListItem';
-import { searchPages, type PageSearchDocument } from '@/utils/search/typesense';
+import { searchPages } from '@msb/cms-sdk';
 
-function getSearchListKey(type?: string) {
+function getSearchListKey(type?: string | null) {
   if (
     type === 'orgUnit' ||
     type === 'org-unit' ||
@@ -45,14 +45,18 @@ function getSearchListKey(type?: string) {
   return pluralize(type || 'topic');
 }
 
+// Only the query string, so the link stays on the current search page,
+// including on a site under a path like `/planning`.
 function buildPageHref(query: string, page: number, type?: string) {
   const params = new URLSearchParams({ query, page: String(page) });
   if (type) {
     params.set('type', type);
   }
 
-  return `/search?${params.toString()}`;
+  return `?${params.toString()}`;
 }
+
+const PER_PAGE = 12;
 
 function getPaginationItems(currentPage: number, totalPages: number) {
   if (totalPages <= 7) {
@@ -102,15 +106,29 @@ function getPaginationItems(currentPage: number, totalPages: number) {
 }
 
 export async function QuerySearchResults({
+  site,
   query,
   page,
   type,
 }: {
+  site: string;
   query: string;
   page: number;
   type?: string;
 }) {
-  const results = await searchPages({ query, page, type });
+  const res = await searchPages({
+    site,
+    q: query.trim() || undefined,
+    type: type?.trim() || undefined,
+    page,
+    perPage: PER_PAGE,
+  });
+  const results = {
+    hits: res.data,
+    found: res.meta.total,
+    page: res.meta.current_page,
+    totalPages: res.meta.last_page,
+  };
 
   if (!results.hits.length) {
     return (
@@ -130,7 +148,7 @@ export async function QuerySearchResults({
       </p>
 
       <ul role="list" className="mb-6 flex flex-col gap-4">
-        {results.hits.map((item: PageSearchDocument) => (
+        {results.hits.map((item) => (
           <SearchListItem
             key={item.id}
             item={item as any}

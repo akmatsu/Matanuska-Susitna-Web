@@ -45,6 +45,8 @@ Each page type has the same four functions, named after the type (here, parks):
 - **`listParks({ include, filter, sort, page, perPage })`** returns one page.
 - **`listAllParks({ include, filter, sort })`** walks every page.
 
+All four except the draft getter take a `site` option, a site key like `main`. It is sent as `filter[site]`, so only pages on that site come back. With `site`, `getPark` returns `null` for a page that isn't on the site. Without it, pages from every site are returned. An unknown or draft site key makes the CMS answer 400, which throws a `CmsApiError`.
+
 The page types are services, topics, org units, parks, trails, facilities, communities, assembly districts, public notices, plans, policies, boards, elections and events.
 
 - Org units are returned even when `showPage` is `false`. The site decides whether they get a page. Use `filter: { showPage: true }` for lists of pages.
@@ -56,9 +58,17 @@ The page types are services, topics, org units, parks, trails, facilities, commu
 - **`getLandingPage(key)`** gets a landing page by its key (its title as a slug, like `government`). `content` is null until the page is saved once with the rich text editor, so fall back to the markdown `body`.
 - **`getDocumentCollection(id)`** gets a document collection with its published documents.
 - **`listTopPages({ from, to, limit })`** returns the most viewed pages.
-- **`listAlerts()`** returns every site-wide alert. Alert `body` is markdown.
+- **`listAlerts({ site })`** returns the alerts. With `site`, it returns only the alerts for that site plus the alerts for every site. Alert `body` is markdown.
 - **`listAllRedirects()`** returns every redirect. `to.target` is null when the target is missing or unpublished; don't redirect then.
 - **`recordPageView({ pageType, pageId })`** posts a page view. `pageType` is a Keystone list name (`PAGE_VIEW_TYPES`). Use `isValidPageView()` on anything that comes from a browser.
+
+### Sites
+
+One app can serve several websites. Each one is a `Site` record in the CMS.
+
+- **`listSites()`** returns every live site, with its `key`, `host`, `pathPrefix`, `baseUrl` (its address in this environment) and `isPrimary`. The main site comes first. Use it to work out which site a request is for.
+- **`getSite(key)`** returns one live site with its theme, logo, SEO defaults, home page, footer details and menus. It returns `null` for an unknown or draft site.
+- Each menu item's `href` is already resolved for the site. It is `null` for groups and actions, and for links whose page is missing or unpublished (leave those out).
 
 ## Draft previews
 
@@ -78,6 +88,7 @@ Every request (except draft previews) is tagged, e.g. `cms`, `cms:services` and 
 
 - Single pages use one tag, like `cms:home-page`.
 - A landing page has both `cms:landing-pages` and `cms:landing-pages:<key>`, because the CMS sends only the first one when a highlight changes.
+- Sites have `cms:sites`, and `getSite(key)` also has `cms:sites:<key>`. The CMS sends these when a site or one of its menus is saved. It sends `cms` when a site is added or removed, or its address changes.
 - Top pages have only `cms`. New views send no webhook, so the counts refresh on the `revalidate` time.
 
 ### Publish webhook

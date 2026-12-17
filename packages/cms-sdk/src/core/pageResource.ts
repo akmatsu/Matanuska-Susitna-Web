@@ -20,6 +20,21 @@ export type PageDetail<T> = {
  */
 export type FilterValue = string | number | boolean | readonly string[];
 
+/**
+ * Limits a request to one site. Sent as `filter[site]`. Without it, pages
+ * from every site are returned. An unknown or draft site key makes the CMS
+ * answer 400, which throws a `CmsApiError`.
+ */
+export type SiteOption = {
+  /** A site key, like `main`. */
+  site?: string;
+};
+
+/** The `filter[site]` query for a site option, or nothing. */
+function siteQuery(site?: string) {
+  return site ? { 'filter[site]': site } : {};
+}
+
 export type PageListOptions<
   I extends readonly string[],
   Sort extends string,
@@ -31,7 +46,8 @@ export type PageListOptions<
   sort?: Sort;
   /** Each key is sent as `filter[<key>]`. */
   filter?: Filter;
-} & CacheOptions;
+} & SiteOption &
+  CacheOptions;
 
 /** Turns `{ topics: ['a', 'b'] }` into `{ 'filter[topics]': 'a,b' }`. */
 export function toFilterQuery(
@@ -73,16 +89,20 @@ export function pageResource<
 
   /**
    * Gets one published record by slug, with the requested relations.
-   * Returns `null` when it doesn't exist or isn't published.
+   * Returns `null` when it doesn't exist or isn't published, or when
+   * `site` is given and the record isn't on that site.
    */
   async function get<const I extends readonly Include[] = []>(
     slug: string,
-    options: { include?: I } & CacheOptions = {},
+    options: { include?: I } & SiteOption & CacheOptions = {},
   ): Promise<PageDetail<With<I[number]>> | null> {
     const res = await nullOn404(
       cmsGetUntyped(config.show, {
         path: { slug },
-        query: { include: includeQuery(options.include) },
+        query: {
+          include: includeQuery(options.include),
+          ...siteQuery(options.site),
+        },
         next: cacheConfig(
           [cmsTags.list(config.resource), cmsTags.item(config.resource, slug)],
           options,
@@ -133,6 +153,7 @@ export function pageResource<
         per_page: options.perPage,
         sort: options.sort,
         ...toFilterQuery(options.filter),
+        ...siteQuery(options.site),
       },
       next: cacheConfig([cmsTags.list(config.resource)], options),
     });
