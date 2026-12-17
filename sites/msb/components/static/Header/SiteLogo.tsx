@@ -1,22 +1,29 @@
-import { appConfig } from '@matsugov/app-config';
-import Image from 'next/image';
+import type { Site } from '@msb/cms-sdk';
 import NextLink from 'next/link';
+import { sitePath } from '@/utils/siteResolver';
+import { SiteLogoImage } from '../SiteLogoImage';
 
-export function SiteLogo() {
+/**
+ * The site's logo and name in the header, linking to the site's home page.
+ * A site without a logo in the CMS shows only its name.
+ */
+export function SiteLogo({ site }: { site: Site }) {
+  const label = `${site.name} home`;
+
   return (
     <NextLink
-      href="/"
+      href={sitePath(site, '/')}
       className="text-msb-base-darkest no-underline"
-      aria-label="Go to MSB home page"
-      title="MSB Home"
+      aria-label={label}
+      title={label}
     >
       <div className="flex items-center gap-2">
-        <div className="relative size-10 flex-1 lg:size-14">
-          <Image src={appConfig.orgLogoUrl} alt={appConfig.orgLogoAlt} fill />
-        </div>
-        <span className="text-sm font-bold lg:text-2xl">
-          {appConfig.orgName}
-        </span>
+        <SiteLogoImage
+          logo={site.logo}
+          height={56}
+          className="h-10 w-auto lg:h-14"
+        />
+        <span className="text-sm font-bold lg:text-2xl">{site.name}</span>
       </div>
     </NextLink>
   );

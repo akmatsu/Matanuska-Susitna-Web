@@ -12,15 +12,16 @@ import { FooterCookieButton } from './FooterCookieButton';
 import { FooterAuthButtonController } from './FooterAuthButtonController';
 import { appConfig } from '@matsugov/app-config';
 import { PhoneLink } from '../PhoneLink';
+import type { Site } from '@msb/cms-sdk';
 
-export function SiteFooter() {
+export function SiteFooter({ site }: { site: Site }) {
   return (
     <Footer>
       <div className="px-4 py-5">
         <Link href="#">Return to top</Link>
       </div>
       <FooterBody>
-        <FooterLogo />
+        <FooterLogo site={site} />
         <FooterSection title="Explore">
           {primaryNav.map(({ href, label }) => (
             <li key={label}>

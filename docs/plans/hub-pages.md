@@ -1,6 +1,7 @@
 # Hub pages and site shell on the website
 
-Status: phase 1 (SDK) done; phases 2 to 8 not started. Branch:
+Status: phases 1 (SDK) and 2 (theme and logo) done; phases 3 to 8 not
+started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -10,6 +11,17 @@ Notes from the work so far:
   `cms:codegen` script and the docs now point at `../web-cms` (open
   question 10).
 - Phase 1: `PageIcon` is exported from the SDK now, for phase 7's icon map.
+- Phase 2: the default theme is the `@theme` values in
+  `packages/tw-config/msb.tw.css`, which Tailwind puts on `:root`. There is
+  no `[data-theme='default']` block: it would have been a second copy of
+  every color token (decided 2026-12-17). A new theme adds a block that
+  overrides only the tokens it changes. `utils/siteTheme.ts` holds the
+  `Record<SiteTheme, string>` check.
+- Phase 2: `SiteHeader` and `SiteFooter` also changed (the plan didn't list
+  them). They now take `site` and pass it to the logos.
+- Phase 2: a new shared `components/static/SiteLogoImage.tsx` sizes the logo
+  to its shown height, using the stored width and height for the shape, so
+  a wide subsite logo stays wide.
 
 ## Context
 
@@ -369,8 +381,9 @@ requests or cache tags. A save of a site or menu sends `cms:sites:<key>`.
   site).
 - **Theme:** a wrapper `<div data-theme={site.theme}>` in the `[site]` layout
   (the `<html>` element is in the root layout, which doesn't know the site).
-  `packages/tw-config` defines `[data-theme='default']` with today's values,
-  so nothing changes visually. A typed `Record<SiteTheme, ...>` check makes a
+  The `@theme` values in `packages/tw-config` (on `:root`) are the default
+  theme, so nothing changes visually. Other themes add a
+  `[data-theme='<name>']` block that overrides only the tokens they change. A typed `Record<SiteTheme, ...>` check makes a
   new CMS theme fail the build until the website defines it.
 - **Logo:** `SiteLogo` and `FooterLogo` take `site`. Use `site.logo` (`url`,
   `description` as alt, `width`, `height`) and `site.name`. With no logo,
@@ -697,6 +710,8 @@ Confirmed on 2026-12-17:
 - Headings step up a level when a heading above is missing (see
   Accessibility).
 - All work goes on `feat/cms-sdk-sites`.
+- The default theme is the `@theme` values on `:root`, with no
+  `[data-theme='default']` copy (phase 2).
 
 ## Assumptions
 
