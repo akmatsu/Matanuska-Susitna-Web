@@ -1,6 +1,6 @@
 import React from 'react';
-import clsx from 'clsx';
 import Image from 'next/image';
+import { cn } from '../../lib/utils';
 
 type HeroProps = {
   image?: string | null;
@@ -8,6 +8,11 @@ type HeroProps = {
   position?: string;
   children?: React.ReactNode;
   height?: string;
+  /**
+   * The image's alt text. Pass `""` when the image is only decoration,
+   * for example when a heading on top of it already says what it is.
+   */
+  alt?: string;
 };
 
 export function Hero({
@@ -15,6 +20,7 @@ export function Hero({
   position,
   className,
   children,
+  alt = 'Hero Image',
 }: HeroProps) {
   const pos = position || getPosition(image) || '50% 50%';
   const url = getImageBaseUrl(image);
@@ -37,7 +43,8 @@ export function Hero({
   if (url)
     return (
       <section
-        className={clsx(
+        // cn() lets a caller's className replace the default heights.
+        className={cn(
           `relative h-37.5 w-full md:h-50 lg:h-62.5 xl:h-75`,
           className,
         )}
@@ -45,7 +52,7 @@ export function Hero({
         <Image
           src={url}
           fill
-          alt="Hero Image"
+          alt={alt}
           style={{ objectPosition: pos, objectFit: 'cover' }}
           className="absolute top-0 z-0"
         />

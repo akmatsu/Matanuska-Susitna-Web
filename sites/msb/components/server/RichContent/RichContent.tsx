@@ -4,7 +4,7 @@ import type {
   TipTapDoc,
 } from '@msb/cms-sdk';
 import { createMarkMapping } from './marks';
-import { createNodeMapping } from './nodes';
+import { createNodeMapping, planHeadings } from './nodes';
 import { renderTipTap } from './render';
 
 /** True when the document has something to render. */
@@ -25,12 +25,22 @@ export function RichContent(props: {
   doc?: TipTapDoc | null;
   references?: ContentReferences;
   documentCollections?: ContentDocumentCollections;
+  /**
+   * The level the document's highest heading should have, when the text
+   * sits under a heading the page already has. All headings and step
+   * titles move to fit, so the levels never skip. Leave it unset to keep
+   * the levels the editor chose.
+   */
+  headingBase?: number;
 }) {
   if (!hasRichContent(props.doc)) return null;
 
   return renderTipTap(props.doc, {
     nodes: createNodeMapping({
       documentCollections: props.documentCollections ?? {},
+      headings: props.headingBase
+        ? planHeadings(props.doc, props.headingBase)
+        : undefined,
     }),
     marks: createMarkMapping({ references: props.references ?? {} }),
     unhandledNode: ({ node, children }) => {

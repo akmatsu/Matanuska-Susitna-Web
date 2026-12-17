@@ -1,7 +1,8 @@
 # Hub pages and site shell on the website
 
 Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
-menus), and 4 (footer) done; phases 5 to 8 not started. Branch:
+menus), 4 (footer), and 5 (layout renderer core) done; phases 6 to 8 not
+started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -66,6 +67,38 @@ Notes from the work so far:
   their own (the site `Link` did that). Like the header, the CMS's `newTab`
   decides. The address still links to Google Maps in a new tab, now as a
   search for the address text instead of a saved place link.
+- Phase 5: fixtures were captured from the seeded local CMS on
+  2026-12-17. Only "Planning and development" can be fetched with
+  `filter[site]=planning`: the CMS answers 404 for a hub page the site
+  doesn't use as its home page. "Quick links" and "Recreation" (the large
+  hero) were fetched without `filter[site]`.
+- Phase 5: the seed has no `heroImage` and no headings or step lists in
+  its text widgets. The image hero is tested by setting `heroImage` in the
+  test, and the heading shift by the hand-edited copy
+  (`planning-and-development.edited.json`) and inline RichContent tests.
+- Phase 5: step titles in a text widget follow the heading rule too
+  (decided 2026-12-17). `ProcessListItem` in `@matsugov/ui` takes an
+  optional `headingLevel` (default h4, so other pages don't change). With
+  `headingBase` set, each step list's titles are one level below the
+  nearest heading above the list.
+- Phase 5: `SearchDynamicWrapper` changed too (the plan didn't list it). It
+  hardcoded `autoFocus`; it now takes `autoFocus` (default on, as before)
+  and `placeholder`.
+- Phase 5: `Hero` uses `cn()` (tailwind-merge) now, so a caller's
+  `className` can replace its default heights. The hub hero uses minimum
+  heights, so the band grows when text wraps or is zoomed instead of
+  overflowing.
+- Phase 5: an unknown hero `variant` is treated as `none` (only the h1, no
+  image).
+- Phase 5: the plan said the search box keeps a visible "Search website"
+  label. It has none: `Combobox` uses the label only as `aria-label`, and
+  the placeholder is the only visible text. This is the same as the main
+  home page today and was not changed.
+- Phase 5: shared widget pieces are in `widgets/types.ts` (props and
+  context) and `widgets/WidgetHeading.tsx` (the widget heading and its
+  levels), for phase 7's widgets to reuse.
+- Phase 5: until phase 7, only text widgets render. On the seeded Planning
+  page, most sections are left out, because all their widgets are skipped.
 
 ## Context
 
@@ -503,7 +536,8 @@ matches the visual order at every width.
 
 **Other checks.** Text on the hero panel and on `muted` sections meets 4.5:1.
 The page reflows at 320px wide and at 400% zoom. Focus outlines show on
-cards and buttons. The search box keeps its visible "Search website" label.
+cards and buttons. The search box keeps its "Search website" accessible
+name (it has no visible label; see the phase 5 notes).
 `DocCollectionView`'s sort button is named only by `title`; adding an
 `aria-label` there is a small separate fix (noted, not in scope).
 
