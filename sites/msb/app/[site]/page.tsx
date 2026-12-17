@@ -11,6 +11,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { loadSite } from '@/utils/sites';
 import { loadSiteHomePage } from './SiteHomePage';
+import defaultShareImage from '../opengraph-image.jpg';
+
+/** Matches `app/opengraph-image.alt.txt`, the file-based image's alt text. */
+const DEFAULT_SHARE_IMAGE_ALT = 'The Matanuska-Susitna Borough Seal';
 
 /**
  * The main site has its own home page. Every other site uses the page set
@@ -24,11 +28,40 @@ export async function generateMetadata({
   if (site.isPrimary) return {};
 
   const home = await loadSiteHomePage(site);
-  return {
+  const description = home?.description ?? site.seo.description ?? undefined;
+  const canonical = home?.canonicalUrl ?? new URL(site.baseUrl).href;
+  const metadata: Metadata = {
     title: site.name,
-    description: home?.description ?? site.seo.description ?? undefined,
-    alternates: { canonical: new URL(site.baseUrl).href },
+    description,
+    alternates: { canonical },
   };
+
+  // Only hub pages set `image` (null when they have none). Other home pages
+  // keep the metadata they had before.
+  if (home?.image !== undefined) {
+    const shareImage = site.seo.shareImage?.url
+      ? { url: site.seo.shareImage.url, alt: site.seo.shareImage.description }
+      : undefined;
+    metadata.openGraph = {
+      title: site.name,
+      description,
+      url: canonical,
+      // Setting openGraph here replaces the root's, including the
+      // file-based `app/opengraph-image.jpg`. So the borough seal is named
+      // again as the last fallback.
+      images: [
+        home.image ??
+          shareImage ?? {
+            url: defaultShareImage.src,
+            width: defaultShareImage.width,
+            height: defaultShareImage.height,
+            alt: DEFAULT_SHARE_IMAGE_ALT,
+          },
+      ],
+    };
+  }
+
+  return metadata;
 }
 
 export default async function Home({ params }: PageProps<'/[site]'>) {

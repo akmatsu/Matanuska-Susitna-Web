@@ -1,8 +1,9 @@
 # Hub pages and site shell on the website
 
 Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
-menus), 4 (footer), 5 (layout renderer core), 6 (preview route), and 7
-(remaining widgets) done; phase 8 not started. Branch:
+menus), 4 (footer), 5 (layout renderer core), 6 (preview route), 7
+(remaining widgets), and 8 (hub page as site home page) done. Phase 9
+(rollout) has no code. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -144,6 +145,20 @@ Notes from the work so far:
 - Phase 7: the edited fixture's "All skipped" section also has featured
   links whose only link is `javascript:` and highlights whose only
   highlight has no `href`.
+- Phase 8: the plan had the Open Graph risk backward (risk 9). The root
+  `app/opengraph-image.jpg` applies only at the root segment, and only
+  when that segment sets no `openGraph.images` of its own. The page's
+  `openGraph` then replaces the whole object, so a hub hero image wins.
+  The real gap was the other way: with no hero and no site share image,
+  the borough seal was dropped too. `page.tsx` now imports the seal and
+  uses it as the last fallback (hero, then share image, then seal), so a
+  hub root always has an image and an `og:url` (decided 2026-12-17). The
+  seal's alt text is copied from `app/opengraph-image.alt.txt`.
+- Phase 8: `HubPageView` takes `siteKey`, not `site`, as phase 6 built it.
+- Phase 8: checked on the local CMS. `planning.localhost:3000/` renders
+  the seeded hub page, with the site name as the title, the hub
+  description, the canonical address, and the seal as the share image.
+  matsu.gov and parks still render as before.
 
 ## Context
 
@@ -789,8 +804,9 @@ checked against the CMS code on `feat/typesense-dev-setup`, are below.
    as `hub-pages`, `search`, and `government`, plus each page type's first
    path segment). Topics that already have such a slug from Keystone keep
    it, and Keystone can still create them until the cutover.
-9. **Open Graph image.** The root `app/opengraph-image.jpg` may override the
-   hub page's image (file-based metadata wins in Next). Checked in phase 8.
+9. **Open Graph image. Resolved** (phase 8). The hub image wins. A page
+   that sets `openGraph` drops the root file image, so the seal is named
+   again as the last fallback. See the Phase 8 note.
 10. **Codegen path. Resolved** (phase 1). `pnpm cms:codegen` now reads
     `../web-cms/openapi/sites.json`, matching the CMS repo's name
     (`akmatsu/web-cms`). The script, the SDK README, `AGENTS.md`, and
