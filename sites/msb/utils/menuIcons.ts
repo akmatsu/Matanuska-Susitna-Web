@@ -27,3 +27,17 @@ export function menuIconClass(icon: MenuIcon | null): string | undefined {
   if (!icon || !Object.hasOwn(MENU_ICON_CLASSES, icon)) return undefined;
   return MENU_ICON_CLASSES[icon];
 }
+
+// The icons that make a footer link a round social media button.
+const SOCIAL_ICONS: ReadonlySet<MenuIcon> = new Set<MenuIcon>([
+  'facebook',
+  'twitter',
+  'youtube',
+  'instagram',
+  'rss',
+]);
+
+/** Whether a menu item's icon marks it as a social media link. */
+export function isSocialIcon(icon: MenuIcon | null): icon is MenuIcon {
+  return icon !== null && SOCIAL_ICONS.has(icon);
+}

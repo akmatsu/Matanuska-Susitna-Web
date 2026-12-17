@@ -5,17 +5,13 @@ import NextLink from 'next/link';
 import { HeaderMenuGroup } from '@/components/client/HeaderMenuGroup';
 import { menuIconClass } from '@/utils/menuIcons';
 import {
+  NEW_TAB_TEXT,
+  newTabProps,
   visibleMenuItems,
   type MenuLinkItem,
   type VisibleMenuItem,
 } from '@/utils/menuItems';
 import { LinkButton } from '../LinkButton';
-
-const NEW_TAB_TEXT = '(opens in a new tab)';
-
-function newTabProps(item: MenuLinkItem) {
-  return item.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
-}
 
 /** Whether only the icon shows on wide screens. Needs an icon we know. */
 function isIconOnly(item: MenuLinkItem) {

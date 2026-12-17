@@ -94,6 +94,20 @@ describe('visibleMenuItems', () => {
     expect(visibleMenuItems([cookies, group], { actions: false })).toEqual([]);
   });
 
+  it('keeps only the actions a filter allows, and drops emptied groups', () => {
+    const signIn = item({
+      label: 'Sign in',
+      kind: 'action',
+      href: null,
+      action: 'signInOut',
+    });
+    const group = item({ kind: 'group', href: null, children: [signIn] });
+    const kept = visibleMenuItems([cookies, signIn, group], {
+      actions: (action) => action !== 'signInOut',
+    });
+    expect(kept.map((i) => i.label)).toEqual(['Change cookie settings']);
+  });
+
   it('leaves out actions and kinds this build does not know', () => {
     // A CMS that is newer than this build can send values the types
     // don't list yet.
