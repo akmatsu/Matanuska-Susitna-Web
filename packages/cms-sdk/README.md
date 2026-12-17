@@ -1,6 +1,6 @@
 # @msb/cms-sdk
 
-A typed client for the sites REST API of the Laravel/Filament CMS (`laravel-based-cms`).
+A typed client for the sites REST API of the Laravel/Filament CMS (`web-cms`).
 
 msb and widgets read all CMS data through this package. It replaced `@msb/js-sdk` (Keystone GraphQL).
 
@@ -56,6 +56,7 @@ The page types are services, topics, org units, parks, trails, facilities, commu
 
 - **`getHomePage()`**, **`getBoardPage()`** and **`getElectionsPage()`** get pages that exist once. They return `null` when the CMS has no such page yet.
 - **`getLandingPage(key)`** gets a landing page by its key (its title as a slug, like `government`). `content` is null until the page is saved once with the rich text editor, so fall back to the markdown `body`.
+- **`getHubPage(id, { site })`** gets a hub page: a page built in the CMS's layout editor (a hero, then sections of widgets). It has no URL of its own and shows at the root of each site that picks it as its home page, so get its `id` from the site's `homePage`. Pass `site`: each widget link's `href` is then a path on that site when the page is on it, and a full address otherwise. With `site`, it returns `null` unless that site uses the hub page as its home page. `getHubPageDraft(link, { site })` loads a draft (see Draft previews).
 - **`getDocumentCollection(id)`** gets a document collection with its published documents.
 - **`listTopPages({ from, to, limit })`** returns the most viewed pages.
 - **`listAlerts({ site })`** returns the alerts. With `site`, it returns only the alerts for that site plus the alerts for every site. Alert `body` is markdown.
@@ -78,6 +79,7 @@ The `get<Type>Draft()` functions load a draft. They take `({ id, expires, signat
 - They return `null` when the draft is gone (usually because it was published).
 - They throw a `CmsApiError` with status 403 when the link is invalid or expired.
 - They are never cached (`cache: 'no-store'`).
+- `getHubPageDraft()` also takes `{ site }`, sent as `filter[site]`. The signature doesn't cover it, so adding it is safe.
 - The CMS signs the request path (`/api/sites/v1/<type>-drafts/{id}`), so don't rewrite that path in a proxy.
 
 ## Caching
@@ -87,6 +89,7 @@ Requests use the Next.js data cache through `fetch`'s `next` option. The default
 Every request (except draft previews) is tagged, e.g. `cms`, `cms:services` and `cms:services:<slug>`. The resource part is the sites API path segment. In apps with `cacheComponents` turned on, wrap calls in `'use cache'`.
 
 - Single pages use one tag, like `cms:home-page`.
+- A hub page has both `cms:hub-pages` and `cms:hub-pages:<id>`, because the CMS sends only the first one when a highlight changes. The `site` option changes the request URL, so each site gets its own cache entry under the same tags.
 - A landing page has both `cms:landing-pages` and `cms:landing-pages:<key>`, because the CMS sends only the first one when a highlight changes.
 - Sites have `cms:sites`, and `getSite(key)` also has `cms:sites:<key>`. The CMS sends these when a site or one of its menus is saved. It sends `cms` when a site is added or removed, or its address changes.
 - Top pages have only `cms`. New views send no webhook, so the counts refresh on the `revalidate` time.
@@ -109,7 +112,7 @@ When something is saved, the CMS sends `POST /api/revalidate` to the site with t
 pnpm cms:codegen
 ```
 
-This needs the `laravel-based-cms` repo checked out next to this one (`../laravel-based-cms`).
+This needs the `web-cms` repo checked out next to this one (`../web-cms`).
 
 `src/types.ts` gives the generated schemas friendly names. `src/tiptap.ts` hand-types the TipTap rich text nodes, because the spec only describes a generic node.
 

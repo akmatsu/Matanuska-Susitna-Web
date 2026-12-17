@@ -29,6 +29,7 @@ export * from './electionsPage';
 export * from './events';
 export * from './homePage';
 export * from './landingPages';
+export * from './hubPages';
 export * from './topPages';
 export * from './search';
 export * from './documentCollections';

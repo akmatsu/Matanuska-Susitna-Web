@@ -7,6 +7,7 @@ describe('isCmsTag', () => {
     cmsTags.list('public-notices'),
     cmsTags.item('parks', 'lazy-moose'),
     cmsTags.item('document-collections', '42'),
+    cmsTags.item('hub-pages', '9d3c1f8e-0b7a-4c55-9a1e-6f2d4b8c0e11'),
     'cms:home-page',
   ])('accepts %s', (tag) => {
     expect(isCmsTag(tag)).toBe(true);

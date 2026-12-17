@@ -1,7 +1,15 @@
 # Hub pages and site shell on the website
 
-Status: plan, not started. Branch: `feat/cms-sdk-sites` (PR #167), one commit
-or small group of commits per phase so each can be reviewed on its own.
+Status: phase 1 (SDK) done; phases 2 to 8 not started. Branch:
+`feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
+so each can be reviewed on its own.
+
+Notes from the work so far:
+
+- Phase 1: types were generated from `web-cms` at `c010494`. The
+  `cms:codegen` script and the docs now point at `../web-cms` (open
+  question 10).
+- Phase 1: `PageIcon` is exported from the SDK now, for phase 7's icon map.
 
 ## Context
 
@@ -647,10 +655,10 @@ checked against the CMS code on `feat/typesense-dev-setup`, are below.
    it, and Keystone can still create them until the cutover.
 9. **Open Graph image.** The root `app/opengraph-image.jpg` may override the
    hub page's image (file-based metadata wins in Next). Checked in phase 8.
-10. **Codegen path.** `pnpm cms:codegen` reads
-    `../laravel-based-cms/openapi/sites.json`, but the CMS repo is checked
-    out as `../web-cms`. Recommend updating the script, the SDK README, and
-    `.github/copilot-instructions.md` to `../web-cms` in phase 1.
+10. **Codegen path. Resolved** (phase 1). `pnpm cms:codegen` now reads
+    `../web-cms/openapi/sites.json`, matching the CMS repo's name
+    (`akmatsu/web-cms`). The script, the SDK README, `AGENTS.md`, and
+    `.github/copilot-instructions.md` were updated.
 11. **Invalidation. Answered.** No hub page change sends `cms:sites:<key>`.
     A save, publish, or unpublish of a hub page sends `cms`, `cms:hub-pages`,
     and `cms:hub-pages:<id>`. Changing a site's home page sends
