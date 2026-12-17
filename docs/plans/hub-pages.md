@@ -1,0 +1,701 @@
+# Hub pages and site shell on the website
+
+Status: plan, not started. Branch: `feat/cms-sdk-sites` (PR #167), one commit
+or small group of commits per phase so each can be reviewed on its own.
+
+## Context
+
+The Laravel CMS (`web-cms`, branch `feat/typesense-dev-setup`) adds **hub
+pages**: pages built in a layout editor (a hero, then sections of one to three
+columns, each holding widgets). A site can pick a hub page as its home page.
+A hub page has no URL of its own. Its URL is the root of each site that uses
+it.
+
+The website must:
+
+1. Fetch hub pages and render their layouts faithfully and accessibly.
+2. Show a hub page at a site's root when the site picks one.
+3. Preview hub page drafts.
+4. Build each site's shell (header, footer, logo, theme) from the site's CMS
+   data. Today the shell is hardcoded for matsu.gov. This was planned in #137
+   ("Site layout") but not built. It is in scope here, and it must ship
+   before any live site uses a hub page as its home page. The shell comes
+   only from CMS data: all hardcoded nav, footer text, logo, and social
+   links are removed.
+
+Source of truth for the API: `web-cms/openapi/sites.json`. The CMS plan is in
+`web-cms/docs/blueprints/hub-pages.md`.
+
+## What exists today
+
+### Fetching CMS content
+
+- All CMS reads go through `@msb/cms-sdk` (`packages/cms-sdk`), server only
+  (`import 'server-only'`). `cmsGet()` in `src/core/client.ts` adds
+  `Authorization: Bearer ${CMS_API_KEY}` and refuses redirects so the key is
+  never sent elsewhere.
+- Types come from `src/generated/sites.d.ts` (`openapi-typescript`).
+  `src/types.ts` gives friendly names, and `WithTipTap` narrows rich text
+  fields to the hand-written `TipTapDoc`.
+- Caching uses `fetch`'s `next` option. `cacheConfig(tags, options)` in
+  `src/core/cache.ts` always adds `cms`, and sets `revalidate` (default 60;
+  the site passes `NEXT_DEFAULT_REVALIDATE`). Tags are `cms`,
+  `cms:<resource>`, `cms:<resource>:<key>` (`cmsTags`).
+- `nullOn404()` turns a 404 into `null`. Other errors throw `CmsApiError`.
+- The CMS webhook calls `sites/msb/app/api/revalidate/route.ts`, which checks
+  the HMAC signature and expires each tag that passes `isCmsTag()`.
+- Drafts: `pageResource().getDraft(link)` takes a `DraftPreviewLink`
+  (`{ id, expires, signature }`), sends them unchanged, and uses
+  `cache: 'no-store'`. 403 throws, 404 returns `null`.
+
+### How a request finds its site and home page
+
+1. `sites/msb/proxy.ts` calls `findSiteRequest()` (host and path prefix,
+   resolved by `utils/siteResolver.ts` from a cached `listSites()`), then
+   rewrites `parks.matsu.gov/x` to `/parks/x`. Handlers run first:
+   `mainSiteSections`, `searchRedirect`, `cmsRedirects`.
+2. `app/[site]/layout.tsx` and `app/[site]/page.tsx` call `loadSite(key)`
+   (`utils/sites.ts`, `getSite()` tagged `cms:sites` and `cms:sites:<key>`).
+3. `app/[site]/page.tsx`: the primary site renders `MainHomePage` (the
+   `getHomePage()` singleton). Any other site calls `loadSiteHomePage(site)`
+   in `app/[site]/SiteHomePage.tsx`. It takes the last segment of
+   `site.homePage.path` as a slug and looks up a loader by
+   `site.homePage.type`. No slug or no loader means `notFound()`.
+4. A hub page's `path` is `/`, so today a hub home page gives a 404.
+5. Metadata: subsite roots use `title: site.name`, the home page's
+   description, and `canonical: site.baseUrl`.
+
+### The site shell
+
+`app/[site]/layout.tsx` renders `SiteInfo` (gov banner and site alerts),
+`SiteHeader`, `<main id="main-content">`, and `SiteFooter`. Only alerts are
+site aware. Everything else is hardcoded:
+
+- Header nav and footer "Explore" come from `primaryNav` in
+  `sites/msb/configs/config.ts`. The search and email buttons are hardcoded in
+  `SiteHeader.tsx`.
+- `SiteLogo` and `FooterLogo` use `appConfig` (`@matsugov/app-config`).
+- The footer's other columns, social links, address, phone, and hours are
+  hardcoded in `SiteFooter.tsx`.
+- No theme is applied. Tokens live in `packages/tw-config/msb.tw.css`.
+
+The CMS already returns what the shell needs from `getSite()`: `theme`
+(only `default` exists), `logo` (`ImageResource`), `seo`, `footer`
+(`contact`, `address`, `hours`), and `menus.header`, `menus.footer`,
+`menus.utility`. Menu items have `kind` (`link`, `cta`, `group`, `action`),
+an `href` already resolved for the site (null for groups, actions, and
+unpublished targets), `action` (`cookieSettings`, `signInOut`), `icon` (a
+fixed list of MDI names), `variant`, `iconOnly`, `newTab`, and `children`
+(groups only, two levels at most).
+
+### Components we can reuse
+
+| Need                        | Existing piece                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Rich text                   | `components/server/RichContent` (takes `doc`, `references`, `documentCollections`; allowlists nodes and marks)                  |
+| Highlights                  | `components/static/landing/HomePageHighlightCard.tsx` (uses `LinkCard`)                                                         |
+| Cards                       | `LinkCard`, `CardHeader`, `CardTitle` (`as` prop sets the heading tag), `CardBody`, `CardMedia` from `@matsugov/ui`             |
+| Icon link cards             | `components/static/LinkIconCard.tsx`                                                                                            |
+| Icon buttons                | `components/static/Page/toolbeltHighlight.tsx`, `LinkButton`                                                                    |
+| Document lists              | `components/client/DocCollectionView.tsx`                                                                                       |
+| Search box                  | `components/client/search/SearchDynamicWrapper.tsx` and `Autocomplete.tsx` (takes `site`; label "Search website")               |
+| Hero image                  | `Hero` from `@matsugov/ui` (falls back to a default image, alt is "Hero Image")                                                 |
+| Safe links                  | `safeLinkHref()` in `RichContent/safeUrl.ts`, `internalLinkHref()` in `Page/PageActions.tsx`                                    |
+| Draft previews              | `components/server/DraftPreview.tsx` (`DraftPreview`, `draftPreviewMetadata`)                                                   |
+| Header, mobile menu, footer | `Header`, `HeaderNav`, `NavLink`, `MobileMenu`, `Footer`, `FooterBody`, `FooterSection`, `FooterSocialIcon` from `@matsugov/ui` |
+| Cookie and sign-in buttons  | `FooterCookieButton`, `FooterAuthButtonController`                                                                              |
+| Canonical URLs              | `canonicalAlternates()`, `sitePath()` in `utils/`                                                                               |
+
+Icons: org unit and home page featured item icons are class names like
+`icon-[mdi--pets]`, safelisted in `sites/msb/app/global.tw.css` with
+`@source inline(...)`. Hub page `featuredLinks` icons are now the `PageIcon`
+enum in the spec (the same 21 values; anything else comes back as null).
+
+### Draft previews for other page types
+
+Each type has `draft/page.tsx` next to its live page. It exports
+`draftPreviewMetadata('<Type>')` (noindex, nofollow, `referrer:
+no-referrer`) and renders `DraftPreview` with `livePath`, the search params,
+a `get<Type>Draft(link, { include })` loader, and the type's shared `View`.
+No `id` or a 404 redirects to the live page. A 403 shows "Preview link not
+valid". Tests: `components/server/DraftPreview.test.tsx`.
+
+### Tests
+
+Vitest in `sites/msb` and `packages/cms-sdk`, node environment. Render tests
+use `renderToStaticMarkup` and mock `server-only` and the `@matsugov/ui`
+barrel (see `RichContent.test.tsx`). There is no DOM or axe library.
+
+## Design
+
+### 1. Data fetching and caching
+
+New `packages/cms-sdk/src/hubPages.ts`, written like `landingPages.ts` (a
+hub page has no slug or list, so `pageResource()` doesn't fit):
+
+- `getHubPage(id, options?: SiteOption & CacheOptions)` calls
+  `/hub-pages/{id}`, sending `site` as `filter[site]`, and returns `PageDetail<HubPage> | null` (`null` on 404). Tags: `cms`,
+  `cms:hub-pages`, `cms:hub-pages:<id>`. The list tag is needed because a
+  highlight change sends only `cms:hub-pages`.
+- `getHubPageDraft(link: DraftPreviewLink, options?: SiteOption)` calls
+  `/hub-page-drafts/{id}` with `expires`, `signature`, and `filter[site]`,
+  `cache: 'no-store'`. It takes the same `{ id, expires, signature }` object
+  as every other `get<Type>Draft()`, rather than three arguments.
+  `filter[site]` isn't part of the signature, so adding it is safe.
+- With `site`, every widget link's `href` is resolved for that site (see
+  Links in widgets), and the show endpoint returns 404 unless that site uses
+  the hub page as its home page. An unknown or draft site key returns 400.
+  The site key is part of the request URL, so the data cache keeps one entry
+  per site. Tags stay the same.
+- No `include` option: the endpoints take none.
+- Types in `src/types.ts`: `HubPage` (text widget `content` narrowed to
+  `TipTapDoc`), `PageLayout`, `PageLayoutSection`, `PageLayoutWidget` (the
+  known union) and one alias per widget, picked from the union with
+  `Extract<PageLayoutWidget, { type: 'text' }>` and so on.
+- Request strategy: one `getSite()` (already cached and shared by the layout
+  and page), then one `getHubPage(id)`. `generateMetadata` and the page make
+  the same call, so Next dedupes it. Widgets need no extra requests: the CMS
+  embeds highlights, page summaries, and collections.
+- Backstop: `revalidate: NEXT_DEFAULT_REVALIDATE` (60s) on every request.
+  Content edits in Keystone send no webhook, and referenced pages send only
+  `cms` (stale-while-revalidate), so the TTL is what bounds staleness.
+- `cms:hub-pages:<uuid>` already passes `isCmsTag()`. Add a test case.
+
+### 2. Home page resolution
+
+Change `loadSiteHomePage()` so each loader receives the `homePage` reference
+instead of a slug:
+
+- Existing loaders get the slug from `home.path` as today (a small
+  `slugFromPath()` helper). Their behavior does not change.
+- New `hubPage` loader: `getHubPage(home.id, { site: site.key })`. It returns the title,
+  description, hero image, the canonical URL (`home.canonicalUrl`), and
+  `<HubPageView result={...} site={site} />`.
+- `LoadedHomePage` gains optional `canonicalUrl` and `image` fields, used only
+  by hub pages, so ordinary home page metadata stays as it is.
+
+What happens when things are missing:
+
+| Case                                            | Result                                                                                                                                                                                        |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hub page unpublished, scheduled out, or deleted | The CMS sets `homePage` to null, or `getHubPage()` 404s while the site is still cached. Both give `notFound()`: the site's 404 page in the site's shell, same as an ordinary home page today. |
+| `homePage.type` is a type we don't know         | `notFound()`, as today.                                                                                                                                                                       |
+| Primary site                                    | Unchanged: always `MainHomePage`. Moving matsu.gov to a hub page is the CMS's later phase 4.                                                                                                  |
+
+Rollout guard: no site shows a hub page until an editor sets one as its home
+page. Sites with an ordinary home page take the same code path as before,
+only with the reference passed in place of the slug.
+
+### 3. Layout rendering
+
+New folder `sites/msb/components/server/PageLayout/`. It lives in `server/`
+because the text widget renders `RichContent`. It is named for the layout,
+not hub pages, because the CMS plans to give other page types a layout area
+later.
+
+- `PageLayout.tsx`: renders `layout.sections`.
+- `PageLayoutHero.tsx`: the hero (hub pages only, but kept here).
+- `widgets/registry.ts` and one file per widget in `widgets/`.
+- `headings.ts`: the heading level rule (see Accessibility).
+- `sites/msb/app/[site]/hub-pages/HubPageView.tsx`: hero plus layout, shared
+  by the home page loader and the draft page (the same split as other
+  types' `View` components).
+
+**Widget registry.** A map from `type` to an entry:
+
+```ts
+type WidgetEntry<W> = {
+  /** Checks the widget's shape. Returns null to skip it. */
+  parse: (raw: W) => W | null;
+  Component: (props: WidgetProps<W>) => ReactNode;
+};
+
+const WIDGETS = {
+  text: { parse: parseText, Component: TextWidget },
+  // ...
+} satisfies {
+  [K in PageLayoutWidget['type']]: WidgetEntry<WidgetOf<K>> | null;
+};
+```
+
+- The mapped type makes the build fail when regenerated types add a widget
+  type that isn't registered. A type can be mapped to `null` to say "known,
+  not rendered yet", so types can be regenerated before a widget is built.
+- `renderWidget(raw, context)`: looks up `raw.type`. An unknown type, a
+  `null` entry, or a failed `parse()` returns `null` and logs one
+  `console.warn` naming the type and key, like `RichContent` does for unknown
+  nodes. It never throws.
+- `parse()` functions are small hand-written checks (arrays are arrays,
+  required strings are strings) that also drop bad items, such as a card
+  whose link is unsafe. A widget left with no items is skipped. No schema
+  library is added.
+- New fields are treated as optional: components never require a field that
+  the current spec doesn't mark required.
+- Adding a widget later: regenerate types, add a component and a `parse()`,
+  register it, add a fixture. Nothing else changes.
+
+**Sections.**
+
+- Each section is a full-width band (`background: 'muted'` uses
+  `bg-msb-base-lightest`; `none` is transparent) with an inner
+  `max-w-6xl` container, like `MainHomePage`.
+- Columns are a CSS grid. All layouts stack to one column below the
+  breakpoint:
+
+  | layout           | Grid from `md` (`lg` for thirds) |
+  | ---------------- | -------------------------------- |
+  | `full`           | 1 column                         |
+  | `half`           | 2 equal                          |
+  | `twoThirdsLeft`  | 3 tracks, column 1 spans 2       |
+  | `twoThirdsRight` | 3 tracks, column 2 spans 2       |
+  | `thirds`         | 3 equal, from `lg`               |
+
+- An unknown `layout` is treated as `full`. Only the first
+  `columnCount(layout)` columns render. An empty column still renders (as an
+  empty grid cell) so a wide column keeps its width.
+- A section whose widgets all get skipped renders nothing. The CMS already
+  leaves out sections with no widgets; this covers the website's own skips.
+
+**Hero.**
+
+| variant   | Renders                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `large`   | Full-width image band (today's `Hero` height), with the h1 and the optional search on a dark, semi-opaque panel over the image. |
+| `compact` | A short image band (about half the height) with the h1 on the panel. Search, if on, sits under the h1.                          |
+| `none`    | No image. A plain page header in the content container with a visible h1, and the search under it if on.                        |
+
+- With no `heroImage`, `large` and `compact` render a solid
+  `bg-surface-primary` band rather than `Hero`'s built-in default photo, which
+  editors never chose.
+- The image is decorative (the h1 is the text), so it gets `alt=""`. This
+  needs an optional `alt` prop on `Hero` in `packages/ui` (default unchanged).
+  The `?position=` query on hero URLs keeps working through `Hero`.
+- Search uses `SearchDynamicWrapper`/`Autocomplete` with the current site key
+  and `searchPlaceholder`. Add an optional `placeholder` prop to
+  `Autocomplete`. Hub pages pass `autoFocus={false}`: focus that jumps on load
+  skips the header for screen reader and keyboard users.
+
+**Widgets (phase 1 set).**
+
+| type                 | Renders with                                                                          | Notes                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `text`               | `RichContent` with the page's `references` and `documentCollections`                  | `variant: 'card'` wraps it in a bordered panel.                                            |
+| `highlights`         | `HomePageHighlightCard` (grid) or a plain link list (`variant: 'list'`)               | Link from the item's `href`; items with no `href` are dropped.                             |
+| `featuredLinks`      | `variant: 'buttons'` like `ToolbeltHighlight`; `variant: 'cards'` with `LinkIconCard` | `columns` sets the grid (2, 3, 4). `icon` maps through a typed `Record<PageIcon, string>`. |
+| `pageCards`          | `LinkCard` with optional image and description                                        | `showDescription`, `columns`.                                                              |
+| `quickSearch`        | `SearchDynamicWrapper` for the current site                                           | `placeholder`. The CMS allows one search per page (hero or widget).                        |
+| `documentCollection` | `DocCollectionView`                                                                   | Title shown by the widget heading.                                                         |
+
+**Links in widgets.** Every `featuredLinks`, `pageCards`, and `highlights`
+item has an `href` that the CMS resolves for the site passed as
+`filter[site]`, with the same rule as menu items: a path on that site when
+the page is on it (with the site's path prefix, like `/planning/plans/x`),
+otherwise the page's full canonical URL. A document gives its file URL and a
+URL item its web address. Widgets use `href` as is, through `safeLinkHref()`
+(the CMS doesn't sanitize URLs on save). A null `href` drops the item.
+
+Rich text `references` still have no `href`, so links inside text widgets
+keep `RichContent`'s current behavior (`path`, else `url`) and the same
+cross-site limit every page type has today. That is out of scope here.
+
+### 4. Preview
+
+New `sites/msb/app/[site]/hub-pages/draft/page.tsx`:
+
+- `export const metadata = draftPreviewMetadata('Hub Page')`: noindex,
+  nofollow, no referrer.
+- Loads the site with `loadSite()` (cached), then renders `DraftPreview` with
+  `livePath={sitePath(site, '/')}`, `load={(link) => getHubPageDraft(link, { site: site.key })}`,
+  and `<HubPageView>`.
+- Signature handling is `DraftPreview`'s: the values are passed unchanged,
+  `expires` must be digits, a 403 shows "Preview link not valid", a 404 (the
+  draft was published) redirects to the site root.
+- The CMS links to `/hub-pages/draft` on the hub page's canonical site, or on
+  the main site when no site uses it. The draft renders in that site's shell.
+- Routing: the static `hub-pages` segment wins over `[slug]` for
+  `/hub-pages/draft`. No proxy handler matches `/hub-pages`. `/hub-pages`
+  itself has no page.
+- Never cached (`no-store` in the SDK).
+
+### 5. SEO and metadata
+
+In `app/[site]/page.tsx`'s `generateMetadata`, for a hub home page only:
+
+- `title`: `site.name`, as for other subsite roots. The hub page's own title
+  is the visible h1.
+- `description`: `hub.description || site.seo.description`. The CMS's
+  default is `''`, so use `||`, not `??`.
+- `alternates.canonical`: `homePage.canonicalUrl`, falling back to
+  `site.baseUrl`. A hub page used by several sites points them all at its
+  first site.
+- `openGraph`: `title`, `description`, `url` (the canonical URL), and
+  `images`: `heroImage` without its `?position=` query, else
+  `site.seo.shareImage` (with its `description` as `alt`).
+- Check: Next's docs say file-based metadata (`app/opengraph-image.jpg`)
+  overrides `generateMetadata`. Confirm in the rendered `<head>` that the hub
+  image wins. If not, move the default image into the `[site]` layout's
+  metadata.
+- Drafts: noindex (above). Hub pages aren't in the search index (CMS decision).
+
+### 6. Site shell
+
+All built from `site` (already loaded in `app/[site]/layout.tsx`), so no new
+requests or cache tags. A save of a site or menu sends `cms:sites:<key>`.
+
+- **CMS data only.** The shell has no hardcoded content and no fallback.
+  When a menu, the logo, or a footer detail is `null`, that part is not
+  rendered. Removed: `primaryNav` in `configs/config.ts`, the hardcoded
+  Search and Get Email Updates buttons in `SiteHeader.tsx`, the hardcoded
+  footer columns, social links, address, phone, and hours in
+  `SiteFooter.tsx`, and the shell's use of `appConfig` (`orgLogoUrl`,
+  `orgLogoAlt`, `orgName`, `orgPhone`, `orgSocialLinks`). Fields of
+  `@matsugov/app-config` that nothing uses afterward are deleted too.
+- **Deploy gate.** Because nothing falls back, matsu.gov's site record in the
+  production CMS must hold its menus, logo, and footer details before the
+  shell phases deploy. Stage and production both read the production CMS,
+  so this applies to the first push to `stage` too. See Phase 9 and open
+  question 1.
+- **Kept as structure, not content:** the federal-style `Banner` and site
+  alerts, the "Return to top" link, and the copyright line
+  ("&copy; <year> Matanuska-Susitna Borough", the legal owner of every
+  site).
+- **Theme:** a wrapper `<div data-theme={site.theme}>` in the `[site]` layout
+  (the `<html>` element is in the root layout, which doesn't know the site).
+  `packages/tw-config` defines `[data-theme='default']` with today's values,
+  so nothing changes visually. A typed `Record<SiteTheme, ...>` check makes a
+  new CMS theme fail the build until the website defines it.
+- **Logo:** `SiteLogo` and `FooterLogo` take `site`. Use `site.logo` (`url`,
+  `description` as alt, `width`, `height`) and `site.name`. With no logo,
+  only the site name shows. The link goes to `sitePath(site, '/')`, labeled
+  "`<site name>` home".
+- **Header menu:** `link` items as `NavLink`s; `cta` items as `LinkButton`
+  with `variant` mapped to `primary` or `secondary`; `group` items as a
+  disclosure (a button with `aria-expanded` that shows its child links), in
+  a small client component under `components/client/`. Reuse `DropdownButton`
+  from `@matsugov/ui` only if it follows the disclosure pattern; otherwise fix
+  it there. Items with a null `href` (other than groups and actions) are left
+  out. The same items render in `MobileMenu`, with groups as nested lists.
+- **Icons:** `MENU_ICON_CLASSES: Record<MenuIcon, string>` with full literal
+  classes (`'icon-[mdi--magnify]'`), so Tailwind generates them and a new CMS
+  icon fails the build. Icons are `aria-hidden`. `iconOnly` items keep their
+  label as `aria-label` and show the label below `lg`.
+- **Utility menu:** a small `<nav aria-label="Utility">` list above the
+  header when present. Nothing when null.
+- **Footer:** `menus.footer` groups become `FooterSection`s. Actions:
+  `cookieSettings` renders `FooterCookieButton`; `signInOut` renders
+  `FooterAuthButtonController` on the primary site only (sign-in works only
+  on matsu.gov). Social links are footer menu items with the `facebook`,
+  `twitter`, `youtube`, `instagram`, or `rss` icon. `site.footer.contact`
+  (its phone), `address`, and `hours` fill the bottom bar; each is hidden
+  when null.
+- **New tab:** `newTab` links get `target="_blank" rel="noopener noreferrer"`
+  and visually hidden "(opens in a new tab)" text.
+
+### 7. Accessibility
+
+This is a public government site, so this is a hard requirement (WCAG 2.2
+AA).
+
+**Headings.** Editors control which headings exist but not their levels. The
+rule: every heading is one level below the nearest heading above it.
+
+| Heading                                      | Level                                                                                                                |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Hero title (every variant, including `none`) | h1, always visible                                                                                                   |
+| Section heading                              | h2                                                                                                                   |
+| Widget heading                               | h3 in a section with a heading, h2 in one without                                                                    |
+| Card titles in a widget                      | one below the widget heading (or below the section heading when the widget has none)                                 |
+| Headings inside a text widget                | shifted so the document's highest heading lands one level below the nearest heading above (editors can use h1 to h3) |
+
+With all headings present this is exactly h1, h2, h3. Levels stop at h6.
+The levels are passed down as a prop: React context isn't available in
+Server Components. Text widgets need a new optional `headingBase` prop on
+`RichContent`. When set, the renderer finds the document's highest heading
+and shifts every heading by the same amount. When unset, nothing changes, so
+other pages are not affected.
+
+**Landmarks.** The `[site]` layout's `<main id="main-content">` holds the
+page. A section with a heading is `<section aria-labelledby>` (a named
+region). A section without one is a `<div>`. Each search box sits in a
+`<search>` element (or `role="search"`) with an accessible name. Shell menus
+are `<nav>` elements with distinct labels ("Main", "Footer", "Utility").
+Heading ids come from the section and widget `key`s, which are unique within
+a response.
+
+**Reading order.** The DOM order is the column order. No CSS `order` and no
+reversed grids. On small screens columns stack in that order:
+`twoThirdsRight` reads narrow column, then wide column. The keyboard order
+matches the visual order at every width.
+
+**Lists and links.**
+
+- Card and link lists are `<ul>` with `aria-labelledby` set to the widget
+  heading when there is one.
+- Each card has one link. Its text starts with the card title.
+- Images in cards are decorative (`alt=""`): the title is the link text.
+  Today's "Featured Image of ..." alt text is redundant.
+- Icons are `aria-hidden`.
+
+**Other checks.** Text on the hero panel and on `muted` sections meets 4.5:1.
+The page reflows at 320px wide and at 400% zoom. Focus outlines show on
+cards and buttons. The search box keeps its visible "Search website" label.
+`DocCollectionView`'s sort button is named only by `title`; adding an
+`aria-label` there is a small separate fix (noted, not in scope).
+
+## Phases
+
+Each phase is one reviewable commit (or a few) on `feat/cms-sdk-sites`. Run
+`pnpm lint`, `pnpm --filter @msb/cms-sdk test`, `pnpm --filter msb test`, and
+`pnpm msb:build` (type check) after each.
+
+### Phase 1: SDK
+
+- Touched: `packages/cms-sdk/src/generated/sites.d.ts` (regenerated),
+  `src/types.ts`, `src/index.ts`, `README.md`, `src/core/cache.test.ts`
+  (hub tag case), maybe `package.json` (codegen path, question 10).
+- New: `src/hubPages.ts`, `src/hubPages.test.ts`.
+- CMS: the hub pages spec in `openapi/sites.json` (on
+  `feat/typesense-dev-setup`; the website needs it merged before this phase
+  merges).
+- Done when: `getHubPage` and `getHubPageDraft` are typed and exported. Tests
+  cover the path, `filter[site]`, tags, default revalidate, 404 to `null`,
+  the draft query values, `no-store`, and 403 throwing. Nothing in `sites/` uses them yet.
+
+### Phase 2: Theme and logo
+
+- Touched: `app/[site]/layout.tsx`, `components/static/Header/SiteLogo.tsx`,
+  `SiteFooter/FooterLogo.tsx`, `packages/tw-config/msb.tw.css`.
+- New: none, or a small `utils/siteTheme.ts`.
+- CMS: matsu.gov's `logo` set in production (deploy gate).
+- Done when: matsu.gov looks the same, with its logo from the CMS. A test
+  subsite shows its logo and name. A site with no logo shows only its name.
+  A new theme value fails the type check. The shell no longer reads
+  `appConfig` for the logo or name.
+
+### Phase 3: Header and utility menus
+
+- Touched: `components/static/Header/SiteHeader.tsx`, `app/[site]/layout.tsx`,
+  `configs/config.ts` (delete `primaryNav`), `.github/copilot-instructions.md`
+  (its "App architecture" section says nav comes from `primaryNav`).
+- New: `components/static/Header/MenuItems.tsx`,
+  `components/client/HeaderMenuGroup.tsx` (disclosure), `utils/menuIcons.ts`,
+  tests for item filtering and icon mapping.
+- CMS: matsu.gov's header and utility menus filled in production, with the
+  Search and Get Email Updates buttons as `cta` items (deploy gate).
+- Done when: every site's header comes from its menu, including groups and
+  CTAs, on desktop and in the mobile menu. matsu.gov's header matches today's.
+  A null menu renders no nav. Keyboard and screen reader checks pass.
+
+### Phase 4: Footer
+
+- Touched: `components/static/SiteFooter/SiteFooter.tsx` and its parts.
+- Touched also: `packages/app-config` (delete the fields nothing uses now).
+- New: tests for groups, actions, social icons, and null details.
+- CMS: matsu.gov's footer menu (Explore, Engage, Employees, and Follow Us
+  groups, with the cookie and sign-in actions) and its footer contact,
+  address, and hours filled in production (deploy gate).
+- Done when: every site's footer comes from its footer menu and footer
+  details. matsu.gov's footer matches today's. A null detail is hidden. The
+  sign-in action renders only on the primary site.
+
+### Phase 5: Layout renderer core
+
+- Touched: `components/server/RichContent/RichContent.tsx` and `nodes.tsx`
+  (`headingBase`), `packages/ui/src/components/Hero` (`alt` prop),
+  `components/client/search/Autocomplete.tsx` (`placeholder`).
+- New: `components/server/PageLayout/` (`PageLayout.tsx`,
+  `PageLayoutHero.tsx`, `headings.ts`, `widgets/registry.ts`,
+  `widgets/TextWidget.tsx`, `__fixtures__/`), `app/[site]/hub-pages/HubPageView.tsx`,
+  tests.
+- CMS: the seeded hub pages (`migrate:fresh --seed` on a local database):
+  "Planning and development" (every widget, layout, and background, compact
+  hero; the Planning site's home page) and "Quick links" (no hero, no
+  headings).
+- Done when: the registry renders `text` and skips everything else without
+  errors. All hero variants, section layouts, and backgrounds render. The
+  heading tests pass. Nothing is routed yet.
+
+### Phase 6: Preview route
+
+- New: `app/[site]/hub-pages/draft/page.tsx` and its test.
+- CMS: the draft endpoint and the CMS Preview button.
+- Done when: the CMS Preview button opens the draft in the right site's
+  shell, with noindex and no-referrer. Expired links show the message.
+  Published drafts redirect to the site root. Editors can now review layouts
+  (only text widgets render so far).
+
+### Phase 7: Remaining widgets
+
+- New: `widgets/HighlightsWidget.tsx`, `FeaturedLinksWidget.tsx`,
+  `PageCardsWidget.tsx`, `QuickSearchWidget.tsx`,
+  `DocumentCollectionWidget.tsx`, tests.
+- Touched: `widgets/registry.ts`, `HomePageHighlightCard.tsx` (heading level
+  and alt text props).
+- CMS: `href` on widget items and the `PageIcon` enum (done).
+- Done when: every phase 1 widget renders from the fixtures. Malformed
+  widgets and items are skipped. Links use `href`, and items with a null or
+  unsafe `href` are dropped.
+
+### Phase 8: Hub page as site home page
+
+- Touched: `app/[site]/SiteHomePage.tsx`, `app/[site]/page.tsx`.
+- New: `app/[site]/SiteHomePage.test.tsx`.
+- CMS: `homePage` with `type: 'hubPage'`, `id`, and `canonicalUrl` (exists).
+- Done when: a test subsite whose home page is a hub page renders it at its
+  root with the right title, description, canonical, and Open Graph tags.
+  Ordinary home pages and matsu.gov are unchanged. An unpublished hub page
+  gives the site's 404.
+
+### Phase 9: Rollout
+
+No new code. Order:
+
+1. **Before any shell phase reaches `stage` or `main`:** enter matsu.gov's
+   logo, header, utility, and footer menus, and footer details in the
+   production CMS so they match today's site. Check them locally against
+   the production API first: with no fallback, a gap shows up as missing
+   nav on matsu.gov.
+2. Merge phases 1 to 8. The shell changes are live from here. Hub pages stay
+   dark: no site uses one yet.
+3. The CMS ships hub pages to production. Stage reads the production CMS,
+   so this is the first point where stage can show a hub page.
+4. On stage, with a live test subsite: check its shell, then set a hub page
+   as its home page and check the page, preview, and metadata. Run the manual
+   accessibility checks.
+5. Editors set hub pages as home pages on real subsites.
+6. Add the hub page and shell steps (logo, menus, footer details) to the
+   "how to launch a new subsite" guide that #137 asks for.
+
+If the CMS ships before phase 8 is deployed, editors must not set a hub page
+as a home page yet: that site's root would 404.
+
+## Testing
+
+- **SDK** (`hubPages.test.ts`, mocked `fetch`, like `pageTypes.test.ts`):
+  request path, tags, `revalidate`, 404 to `null`, draft query and
+  `no-store`, 403 throws.
+- **Registry** (`registry.test.ts`): every known type maps to an entry; an
+  unknown type returns `null` and warns once; a `null` entry is skipped; each
+  `parse()` rejects malformed input (missing `items`, wrong types, unsafe
+  links) and drops bad items; a widget with no items left is skipped.
+- **Rendering** (`PageLayout.test.tsx`, `renderToStaticMarkup`):
+  - Fixtures are real responses captured from the seeded local CMS with
+    `curl` against `/api/sites/v1/hub-pages/{id}?filter[site]=planning`:
+    "Planning and development" (every widget, layout, and background; its
+    links include both `/planning/...` paths and full addresses) and "Quick
+    links" (`hero: none`, no section or widget headings). The first
+    published hub page has a pending draft, for a preview fixture. The large
+    hero comes from the other seeded pages. One extra copy is hand-edited to
+    add an unknown widget type and a malformed widget; the file says so.
+  - Assertions: exactly one h1; heading levels never skip (read in order from
+    the markup); each section's grid classes; DOM order equals column order;
+    `muted` class; empty columns kept; unknown layout falls back to `full`.
+- **Shell:** menu item filtering (null hrefs, groups, actions), icon mapping,
+  a null menu, logo, or footer detail renders nothing, sign-in only on the
+  primary site, no import of `primaryNav` or the removed `appConfig` fields.
+- **Resolution** (`SiteHomePage.test.tsx`, SDK mocked): `hubPage` calls
+  `getHubPage(home.id, { site: site.key })`; a 404 gives `null`; existing types still call their
+  getter with the slug from `path`; metadata uses `homePage.canonicalUrl`
+  and the hero image.
+- **Preview** (`hub-pages/draft/page.test.tsx`): noindex metadata; the link
+  is passed through with the site key; a `null` draft redirects to `sitePath(site, '/')`.
+- **Manual on stage:** axe DevTools on the hub page and shell; keyboard only;
+  NVDA heading and landmark lists; 320px width and 400% zoom; Open Graph
+  preview of the hub page URL.
+
+## Risks and open questions
+
+Ranked by how much each could derail the work. The CMS questions went to the
+CMS session ("Hub pages blueprint phase 1") on 2026-12-17. Its answers,
+checked against the CMS code on `feat/typesense-dev-setup`, are below.
+**Needs a decision** marks a CMS change or fact only you can settle.
+
+1. **matsu.gov's site data in production. Needs a check.** The shell has no
+   fallback, so matsu.gov shows only what its CMS record holds. The CMS
+   session doesn't run against production and can't tell. Someone needs to
+   open Sites → main in the production admin panel and check the header,
+   footer, and utility menus, the logo, the footer contact (its location is
+   the address), and the footer hours. Until they match today's site, the
+   shell phases can't reach `stage` or `main`.
+2. **Highlight `href` type in the spec. Resolved** (CMS `c010494`). It is
+   now `string | null` in `openapi/sites.json`, like the `featuredLinks` and
+   `pageCards` ones, with a test for a null `href`. Regenerate the types from
+   this commit or later.
+3. **Contract and timing. Needs a decision.** `schemaVersion: 1` is what is
+   built and tested, but it isn't final until the CMS branch is reviewed and
+   merged. The CMS changes this plan asked for are pushed to
+   `feat/typesense-dev-setup` (`1c10aec`..`c010494`); no CMS PR is open yet. Timing for CMS `main` and production is
+   yours to set. After release, renaming or removing a widget field needs a
+   new schema version and an upgrade step. New widget types and new optional
+   fields don't. The website already plans to skip unknown types and treat
+   new fields as optional.
+4. **Header groups.** The CMS allows groups in the header menu. That needs an
+   accessible disclosure menu, which doesn't exist yet. If `DropdownButton`
+   doesn't fit, phase 3 grows.
+5. **Main site on a hub page. Resolved** (CMS `7a386e3`). The site form
+   rejects a hub page as the main site's home page until the CMS's phase 4.
+6. **Fixture data. Resolved** (CMS `32b5c6d`). See Phase 5 and Testing.
+7. **Icons. Resolved** (CMS `1c10aec`). `featuredLinks` `icon` is
+   `PageIcon | null`, an enum of the 21 old `OrgUnit::ICONS` values. A stored
+   value outside the list comes back as null. Org unit and home page
+   featured item icons stay plain strings (Keystone can write anything), so
+   their `@source inline` safelist stays.
+8. **Reserved slugs. Resolved** (CMS `0da0c7c`). New topics and changed
+   topic slugs can't use `Site::reservedPathPrefixes()` (website routes such
+   as `hub-pages`, `search`, and `government`, plus each page type's first
+   path segment). Topics that already have such a slug from Keystone keep
+   it, and Keystone can still create them until the cutover.
+9. **Open Graph image.** The root `app/opengraph-image.jpg` may override the
+   hub page's image (file-based metadata wins in Next). Checked in phase 8.
+10. **Codegen path.** `pnpm cms:codegen` reads
+    `../laravel-based-cms/openapi/sites.json`, but the CMS repo is checked
+    out as `../web-cms`. Recommend updating the script, the SDK README, and
+    `.github/copilot-instructions.md` to `../web-cms` in phase 1.
+11. **Invalidation. Answered.** No hub page change sends `cms:sites:<key>`.
+    A save, publish, or unpublish of a hub page sends `cms`, `cms:hub-pages`,
+    and `cms:hub-pages:<id>`. Changing a site's home page sends
+    `cms:sites:<key>`. A hub page can't be deleted while a site uses it. On
+    the website, `getHubPage()` is tagged `cms:hub-pages:<id>`, which the
+    webhook expires right away, so an unpublish takes effect on the next
+    visit. `getSite()` is also tagged `cms` (every SDK request is, through
+    `cacheConfig()`), which the webhook marks stale, so the site record
+    refreshes in the background. Scheduled unpublishing is the one gap: the
+    page is hidden in the API as soon as `unpublishAt` passes, but the tags
+    are sent by `pages:unpublish-expired`, which runs every 5 minutes. A
+    cached hub page can show for up to 5 minutes or the 60s TTL, whichever
+    comes first. This is the same for every page type. Accepted.
+12. **Footer details. Answered.** There is no separate footer phone. Show
+    `footer.contact.phone`. `footer.address` is the contact's location, and
+    `footer.hours` is one line of text. The site has no fields for a
+    copyright line or "Return to top", so those stay in the website code.
+    Social links are footer menu items with `MenuIcon` icons.
+13. **Pre-existing, not fixed here:** other draft routes redirect to a
+    `livePath` without the site's path prefix; `robots.ts` disallows
+    `*/drafts/*` but routes use `/draft` (noindex covers it);
+    `RichContent` dynamic links use `path`, which is the same on every site, because rich text `references` have no `href`.
+
+## Decisions
+
+Confirmed on 2026-12-17:
+
+- The shell comes only from CMS data. All hardcoded nav, footer content,
+  logo, and social links are removed, with no fallback.
+- `getHubPageDraft()` takes the same `{ id, expires, signature }` object as
+  the other draft getters.
+- The page `<title>` at a hub page root is the site name; the hub page title
+  is the h1.
+- A hub hero with no image shows a solid band, not `Hero`'s default photo.
+  This may be revisited.
+- Headings step up a level when a heading above is missing (see
+  Accessibility).
+- All work goes on `feat/cms-sdk-sites`.
+
+## Assumptions
+
+- `thirds` goes to three columns at `lg`; the other layouts split at `md`.
+- `highlights` `list` variant is a plain list of links without images;
+  `text` `card` variant is a bordered panel. Visual details get settled in
+  review.
+- Subsites hide the sign-in action, even if their footer menu includes it.
+- The "Return to top" link and the borough-wide copyright line stay in the
+  footer as structure on every site. The CMS has no fields for them.
