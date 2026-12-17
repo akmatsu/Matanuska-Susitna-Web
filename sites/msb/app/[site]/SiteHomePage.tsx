@@ -4,6 +4,7 @@ import {
   getBoard,
   getCommunity,
   getFacility,
+  getHubPage,
   getOrgUnit,
   getPark,
   getPlan,
@@ -39,28 +40,59 @@ import { SERVICE_INCLUDES } from './services/[slug]/serviceIncludes';
 import { ServiceView } from './services/[slug]/ServiceView';
 import { TRAIL_INCLUDES } from './trails/[slug]/trailIncludes';
 import { TrailView } from './trails/[slug]/TrailView';
+import { HubPageView } from './hub-pages/HubPageView';
 
 /** A site's home page, loaded and ready to render. */
 type LoadedHomePage = {
   title: string;
   description: string | null;
   element: ReactNode;
+  /**
+   * The page's canonical address. Only hub pages set it: a hub page used by
+   * several sites points them all at its first site.
+   */
+  canonicalUrl?: string | null;
+  /**
+   * The image to share the page with. Only hub pages set it, so other home
+   * pages keep the metadata they had before. `null` means the hub page has
+   * no image of its own.
+   */
+  image?: { url: string; alt?: string } | null;
 };
 
+const cache = { revalidate: NEXT_DEFAULT_REVALIDATE };
+
+/** The CMS's reference to a site's home page. */
+type HomePageRef = NonNullable<Site['homePage']>;
+
 type HomePageLoader = (
-  slug: string,
-  site: string,
+  home: HomePageRef,
+  site: Site,
 ) => Promise<LoadedHomePage | null>;
 
-/** Ties a page type's request to the view its own route renders. */
+/**
+ * The CMS sends the page's path, like `/services/my-service`. Its last
+ * segment is the slug.
+ */
+function slugFromPath(path: string | null): string | null {
+  const slug = path?.split('/').filter(Boolean).at(-1);
+  return slug ? decodeURIComponent(slug) : null;
+}
+
+/**
+ * Ties a page type's request to the view its own route renders. These page
+ * types are looked up by the slug in their path.
+ */
 function homePage<
   R extends { data: { title: string; description?: string | null } },
 >(
   load: (slug: string, site: string) => Promise<R | null>,
   View: (props: { result: R }) => ReactNode | Promise<ReactNode>,
 ): HomePageLoader {
-  return async (slug, site) => {
-    const result = await load(slug, site);
+  return async (home, site) => {
+    const slug = slugFromPath(home.path);
+    if (!slug) return null;
+    const result = await load(slug, site.key);
     if (!result) return null;
     return {
       title: result.data.title,
@@ -70,13 +102,33 @@ function homePage<
   };
 }
 
-const cache = { revalidate: NEXT_DEFAULT_REVALIDATE };
+/**
+ * A hub page has no path of its own (its path is `/`), so it is looked up
+ * by id. With the site, the CMS answers 404 (null here) unless this site
+ * uses the page as its home page.
+ */
+const hubPage: HomePageLoader = async (home, site) => {
+  const result = await getHubPage(home.id, { site: site.key, ...cache });
+  if (!result) return null;
+  const page = result.data;
+  return {
+    title: page.title,
+    // The CMS sends '' when there is no description, so this uses ||.
+    description: page.description || null,
+    canonicalUrl: home.canonicalUrl,
+    // Hero images can carry a `?position=` query for the hero's focus
+    // point. Share images don't use it.
+    image: page.heroImage ? { url: page.heroImage.split('?')[0] } : null,
+    element: <HubPageView result={result} siteKey={site.key} />,
+  };
+};
 
 /**
  * Every page type a site can use as its home page, keyed by the `type` the
  * CMS sends. Each one renders the same way as on its own route.
  */
 const HOME_PAGE_LOADERS: Record<string, HomePageLoader> = {
+  hubPage,
   topic: homePage(
     (slug, site) => getTopic(slug, { site, include: TOPIC_INCLUDES, ...cache }),
     TopicView,
@@ -150,14 +202,10 @@ const HOME_PAGE_LOADERS: Record<string, HomePageLoader> = {
  * Loads the page a site uses as its home page, as set in the CMS. Returns
  * `null` when the site has none, the page type can't be a home page here,
  * or the page isn't published on the site.
- *
- * The CMS sends the page's path, like `/services/my-service`. Its last
- * segment is the slug.
  */
 export function loadSiteHomePage(site: Site): Promise<LoadedHomePage | null> {
   const home = site.homePage;
-  const slug = home?.path?.split('/').filter(Boolean).at(-1);
   const load = home && HOME_PAGE_LOADERS[home.type];
-  if (!slug || !load) return Promise.resolve(null);
-  return load(decodeURIComponent(slug), site.key);
+  if (!load) return Promise.resolve(null);
+  return load(home, site);
 }
