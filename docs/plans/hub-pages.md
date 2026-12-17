@@ -1,8 +1,8 @@
 # Hub pages and site shell on the website
 
 Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
-menus), 4 (footer), and 5 (layout renderer core) done; phases 6 to 8 not
-started. Branch:
+menus), 4 (footer), 5 (layout renderer core), and 6 (preview route) done;
+phases 7 and 8 not started. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -99,6 +99,20 @@ Notes from the work so far:
   levels), for phase 7's widgets to reuse.
 - Phase 5: until phase 7, only text widgets render. On the seeded Planning
   page, most sections are left out, because all their widgets are skipped.
+- Phase 6: checked against the local CMS on 2026-12-17 with a link from
+  its Preview action. The CMS opens the planning hub page's draft at
+  `/planning/hub-pages/draft`, on its canonical site. A valid link renders
+  in the planning shell with noindex, nofollow, and no-referrer. A bad
+  signature shows "Preview link not valid". A signed link for a draft that
+  doesn't exist (as after publishing) and a link with no `id` both
+  redirect to `/planning`.
+- Phase 6: the other draft pages pass `livePath` without the site's path
+  prefix (for example `/${slug}`), so on a path-prefix site like
+  `/planning` their redirect goes to the main site. The hub page preview
+  uses `sitePath()`, as planned. The others were not changed.
+- Phase 6: there was no test for a `draft/page.tsx` before. The new one
+  calls `DraftPreview` directly, because `renderToStaticMarkup` can't
+  render an async component.
 
 ## Context
 
