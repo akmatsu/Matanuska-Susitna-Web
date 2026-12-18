@@ -1,4 +1,5 @@
 import type { TextWidget as TextWidgetData } from '@msb/cms-sdk';
+import clsx from 'clsx';
 import { ProseWrapper } from '@/components/static/ProseWrapper';
 import { RichContent } from '@/components/server/RichContent';
 import { headingText } from '../headings';
@@ -32,7 +33,12 @@ export function TextWidget({ widget, context }: WidgetProps<TextWidgetData>) {
     <div
       className={
         widget.variant === 'card'
-          ? 'border-msb-base-lighter rounded-sm border bg-white p-6'
+          ? clsx(
+              'border-msb-base-lighter rounded-sm border bg-white p-6',
+              // The card's own text and heading must not inherit the dark
+              // section's light text.
+              context.onDark && 'text-ink',
+            )
           : undefined
       }
     >
@@ -43,7 +49,10 @@ export function TextWidget({ widget, context }: WidgetProps<TextWidgetData>) {
           level={levels.heading}
         />
       )}
-      <ProseWrapper>
+      <ProseWrapper
+        // A card has its own white background, so its text stays dark.
+        onDark={context.onDark && widget.variant !== 'card'}
+      >
         <RichContent
           doc={widget.content}
           references={context.references}

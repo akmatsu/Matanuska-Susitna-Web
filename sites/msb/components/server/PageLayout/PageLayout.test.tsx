@@ -390,6 +390,67 @@ describe('PageLayout sections', () => {
     expect(html).toContain('<section aria-labelledby="layout-s4-heading">');
   });
 
+  describe('section backgrounds', () => {
+    function oneSection(background: string, variant = 'plain') {
+      return render(
+        withSections(planning, [
+          {
+            key: 'a',
+            heading: 'Band',
+            layout: 'full',
+            background,
+            columns: [
+              {
+                widgets: [{ ...textWidget('a0', 'Band text'), variant }],
+              },
+            ],
+          },
+        ] as unknown as PageLayoutSection[]),
+      );
+    }
+
+    it('gives accent and dark sections their own token colors', () => {
+      expect(oneSection('accent')).toContain(
+        'class="bg-section-accent text-section-accent-foreground"',
+      );
+      expect(oneSection('dark')).toContain(
+        'class="bg-section-dark text-section-dark-foreground"',
+      );
+    });
+
+    it('treats an unknown background as none', () => {
+      const html = oneSection('sparkly');
+
+      expect(html).toContain('<section aria-labelledby="layout-a-heading">');
+      expect(html).not.toMatch(/bg-section|bg-msb-base-lightest/);
+    });
+
+    it('uses light text and links for plain text on a dark section', () => {
+      const html = oneSection('dark');
+
+      expect(html).toContain('prose-invert');
+      expect(html).toContain('prose-a:text-section-dark-foreground');
+      expect(html).not.toContain('prose-a:text-primary');
+    });
+
+    it('keeps dark text on a text card inside a dark section', () => {
+      const html = oneSection('dark', 'card');
+
+      expect(html).toContain('bg-white');
+      expect(html).toContain('text-ink');
+      expect(html).not.toContain('prose-invert');
+    });
+
+    it('keeps the default text colors on other backgrounds', () => {
+      for (const background of ['none', 'muted', 'accent']) {
+        const html = oneSection(background);
+
+        expect(html).toContain('prose-a:text-primary');
+        expect(html).not.toContain('prose-invert');
+      }
+    });
+  });
+
   it('leaves out sections whose widgets were all skipped', () => {
     const html = render(edited);
 
