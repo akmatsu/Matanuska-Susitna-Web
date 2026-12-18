@@ -1,4 +1,5 @@
 import type { HighlightsWidget as HighlightsWidgetData } from '@msb/cms-sdk';
+import clsx from 'clsx';
 import Link from 'next/link';
 import { HomePageHighlightCard } from '@/components/static/landing/HomePageHighlightCard';
 import {
@@ -83,7 +84,14 @@ export function HighlightsWidget({
             <>
               <Link
                 href={item.href ?? ''}
-                className="text-primary hover:text-primary-dark font-bold"
+                // The navy link color can't be read on a dark section, so the
+                // link takes the section's text color and is underlined.
+                className={clsx(
+                  'font-bold',
+                  context.onDark
+                    ? 'underline'
+                    : 'text-primary hover:text-primary-dark',
+                )}
               >
                 {item.title}
               </Link>

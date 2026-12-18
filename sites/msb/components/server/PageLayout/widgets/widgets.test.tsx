@@ -403,6 +403,21 @@ describe('HighlightsWidget', () => {
     expect(html).toContain('Plow routes for the season.');
   });
 
+  it('underlines list links in the section text color on a dark section', () => {
+    const list = { ...highlights, variant: 'list' as const };
+    const dark = renderToStaticMarkup(
+      <HighlightsWidget widget={list} context={{ ...context, onDark: true }} />,
+    );
+    const light = renderToStaticMarkup(
+      <HighlightsWidget widget={list} context={context} />,
+    );
+
+    expect(dark).toContain('underline');
+    expect(dark).not.toContain('text-primary');
+    expect(light).toContain('text-primary');
+    expect(light).not.toContain('underline');
+  });
+
   it('puts card titles one below the section heading without its own', () => {
     const html = renderToStaticMarkup(
       <HighlightsWidget

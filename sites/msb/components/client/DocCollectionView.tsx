@@ -25,7 +25,7 @@ export function DocCollectionFrame(props: {
   onPageChange: (page: number) => void;
 }) {
   return (
-    <span className="not-prose block border border-black">
+    <span className="not-prose block border border-black bg-white text-black">
       <span className="bg-msb-base-lightest block flex justify-between border-b border-black p-2">
         <span className="font-semibold">{props.title}</span>
         <Button
