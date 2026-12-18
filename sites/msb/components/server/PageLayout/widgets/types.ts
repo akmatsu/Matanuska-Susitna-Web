@@ -13,6 +13,11 @@ export type WidgetContext = {
    * or the page's h1 when the section has none.
    */
   parentLevel: HeadingLevel;
+  /**
+   * True inside a dark section. Widgets that draw text straight on the
+   * section (not on a card of their own) use light text there.
+   */
+  onDark?: boolean;
   /** The site the page is shown on, like `planning`. */
   siteKey: string;
   /** Records that links in rich text point to. */

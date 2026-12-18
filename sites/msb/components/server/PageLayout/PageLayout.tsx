@@ -50,6 +50,28 @@ function sectionLayout(layout: unknown): SectionLayout {
     : SECTION_LAYOUTS.full;
 }
 
+/**
+ * Classes for each section background. The colors are tokens, so a site's
+ * theme sets them (see `utils/siteThemeColors.ts`). `accent` and `dark`
+ * set their own text color: it is the one the CMS checks contrast for.
+ */
+const SECTION_BACKGROUNDS = {
+  none: undefined,
+  muted: 'bg-msb-base-lightest',
+  accent: 'bg-section-accent text-section-accent-foreground',
+  dark: 'bg-section-dark text-section-dark-foreground',
+} satisfies Record<PageLayoutSection['background'], string | undefined>;
+
+/** The section's background. An unknown one is treated as `none`. */
+function sectionBackground(
+  background: unknown,
+): keyof typeof SECTION_BACKGROUNDS {
+  return typeof background === 'string' &&
+    Object.hasOwn(SECTION_BACKGROUNDS, background)
+    ? (background as keyof typeof SECTION_BACKGROUNDS)
+    : 'none';
+}
+
 type LayoutContext = {
   siteKey: string;
   references: ContentReferences;
@@ -108,9 +130,11 @@ function LayoutSection(props: {
   const layout = sectionLayout(section.layout);
   const heading = headingText(section.heading);
   const sectionLevel = nextHeadingLevel(PAGE_HEADING_LEVEL);
+  const background = sectionBackground(section.background);
   const widgetContext = {
     ...props.context,
     parentLevel: heading ? sectionLevel : PAGE_HEADING_LEVEL,
+    onDark: background === 'dark',
   };
 
   // An empty column is kept, so a wide column keeps its width.
@@ -131,9 +155,7 @@ function LayoutSection(props: {
   return (
     <Wrapper
       aria-labelledby={heading ? id : undefined}
-      className={
-        section.background === 'muted' ? 'bg-msb-base-lightest' : undefined
-      }
+      className={SECTION_BACKGROUNDS[background]}
     >
       <div className="mx-auto max-w-6xl px-4 py-12">
         {heading && (
