@@ -2138,6 +2138,8 @@ export interface components {
             heading: string | null;
             /** @enum {integer} */
             columns: 2 | 3 | 4;
+            /** @enum {string} */
+            cardLayout: "stacked" | "horizontal";
             showDescription: boolean;
             items: {
                 type: string;
