@@ -112,6 +112,7 @@ const featuredLink = {
     canonicalUrl: null,
     url: null,
   },
+  linkText: null,
   href: '/planning/plans',
 };
 
@@ -131,6 +132,7 @@ const pageCard = {
   path: '/services/permits',
   canonicalUrl: 'https://matsu.gov/services/permits',
   url: null,
+  linkText: null,
   description: 'Apply for a permit.',
   heroImage: 'https://images.matsu.gov/permits.jpg?position=50%25%2020%25',
   href: 'https://matsu.gov/services/permits',
