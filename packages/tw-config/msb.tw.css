@@ -3,20 +3,22 @@
 @plugin '@tailwindcss/typography';
 
 /*
-  Site themes. Each site in the CMS has a theme, and the website puts it on
-  a wrapper around the page as `data-theme` (see `sites/msb/utils/siteTheme.ts`).
+  Site colors. The values in `@theme` below are the default look. They sit
+  on `:root`, so they also reach anything drawn outside the page wrapper,
+  like popovers.
 
-  The values in `@theme` below are the `default` theme. They sit on `:root`,
-  so they also reach anything drawn outside the wrapper, like popovers. A new
-  theme adds a block that overrides only the color tokens it changes:
-
-    [data-theme='parks'] {
-      --color-primary: ...;
-    }
+  A site in the CMS can override a short list of these tokens
+  (`themeColors`). The `[site]` layout sets them as inline variables on a
+  wrapper around the page (see `sites/msb/utils/siteThemeColors.ts`, which
+  holds the list). There are no named themes, so nothing here needs a block
+  per site.
 
   A variable set on `:root` from a token (like `--tw-prose-body` in the
-  site's CSS) is worked out on `:root`, so a theme has to set it again.
-  Check each new theme's text and background colors for 4.5:1 contrast.
+  site's CSS) is worked out on `:root`, so an override on the wrapper does
+  not reach it. Set it again inside the wrapper if a site needs it.
+
+  The CMS checks text and background contrast against the defaults below,
+  so a token that is checked there must keep its literal default value.
 */
 
 @theme {
@@ -32,6 +34,17 @@
 
   --color-surface-primary: #162e50;
   --color-surface-base: #f6fbf9;
+
+  /*
+    Colors for a page layout section's background (`accent` and `dark`) and
+    for rules drawn beside text. Literal values on purpose: the CMS checks
+    contrast against these exact defaults.
+  */
+  --color-section-accent: #d9e8f6;
+  --color-section-accent-foreground: #1b1b1b;
+  --color-section-dark: #162e50;
+  --color-section-dark-foreground: #ffffff;
+  --color-rule-accent: #3160ad;
 
   --color-primary-lighter: var(--color-us-blue-10);
   --color-primary-light: var(--color-us-blue-30);
