@@ -33,6 +33,14 @@ describe('RuleLinkCard', () => {
     expect(html).toContain('border-l-[3px]');
   });
 
+  it('uses the section text color for the rule and link on a dark section', () => {
+    const html = renderToStaticMarkup(<RuleLinkCard {...card} onDark />);
+
+    expect(html).toContain('border-section-dark-foreground');
+    expect(html).not.toContain('border-rule-accent');
+    expect(html).not.toContain('text-primary');
+  });
+
   it('uses the heading level it is given', () => {
     const html = renderToStaticMarkup(
       <RuleLinkCard {...card} headingLevel={4} />,

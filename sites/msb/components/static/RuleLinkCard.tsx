@@ -16,6 +16,11 @@ export function RuleLinkCard(props: {
   linkText?: string | null;
   className?: string;
   /**
+   * True on a dark section. The rule and the link text take the section's
+   * text color, because the site's blue can't be read on dark blue.
+   */
+  onDark?: boolean;
+  /**
    * The title's heading level, so it fits the headings above it.
    * @default 3
    */
@@ -27,16 +32,19 @@ export function RuleLinkCard(props: {
     <Link
       href={props.href}
       className={clsx(
-        'group focus-ring border-rule-accent flex flex-col gap-2 border-l-[3px] px-7 py-8 text-inherit no-underline',
+        'group focus-ring flex flex-col gap-2 border-l-[3px] px-7 py-8 text-inherit no-underline',
+        props.onDark ? 'border-section-dark-foreground' : 'border-rule-accent',
         props.className,
       )}
     >
-      <Heading className="text-[22px] leading-tight font-bold">
+      <Heading className="text-[1.375rem] leading-tight font-bold">
         {props.title}
       </Heading>
       {props.description && <p>{props.description}</p>}
       {props.linkText && (
-        <CardLinkText className="mt-auto pt-3">{props.linkText}</CardLinkText>
+        <CardLinkText inherit={props.onDark} className="mt-auto pt-3">
+          {props.linkText}
+        </CardLinkText>
       )}
     </Link>
   );
