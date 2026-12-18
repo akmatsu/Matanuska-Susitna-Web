@@ -1,6 +1,9 @@
 import { Hero } from '@matsugov/ui';
 import type { PageLayout } from '@msb/cms-sdk';
 import clsx from 'clsx';
+import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
+import { LinkButton } from '@/components/static/LinkButton/LinkButton';
+import { headingText } from './headings';
 import { LayoutSearch } from './LayoutSearch';
 
 type HeroVariant = PageLayout['hero']['variant'];
@@ -22,6 +25,56 @@ function heroVariant(variant: unknown): HeroVariant {
   return variant === 'large' || variant === 'compact' ? variant : 'none';
 }
 
+/** The most buttons a hero shows. The CMS allows the same. */
+const MAX_HERO_BUTTONS = 2;
+
+type HeroButton = { label: string; href: string; primary: boolean };
+
+/**
+ * The hero's buttons the page can show: ones with a label and a safe
+ * `href`. The CMS already leaves out unpublished targets (`href` is null),
+ * and older responses have no `buttons` at all.
+ */
+function heroButtons(hero: PageLayout['hero'] | undefined): HeroButton[] {
+  const raw: unknown = hero?.buttons;
+  if (!Array.isArray(raw)) return [];
+
+  return raw
+    .flatMap((item: Partial<PageLayout['hero']['buttons'][number]>) => {
+      const label = headingText(item?.label);
+      const href = safeLinkHref(item?.href);
+      return label && href
+        ? [{ label, href, primary: item.variant === 'primary' }]
+        : [];
+    })
+    .slice(0, MAX_HERO_BUTTONS);
+}
+
+/**
+ * The hero's call-to-action buttons. `primary` uses the site's accent
+ * (secondary) color so it stands out, and `secondary` the site's primary
+ * color. Both are checked for contrast against their text in the CMS.
+ */
+function HeroButtons({ buttons }: { buttons: HeroButton[] }) {
+  if (buttons.length === 0) return null;
+
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+      {buttons.map((button) => (
+        <LinkButton
+          key={`${button.label}-${button.href}`}
+          href={button.href}
+          color={button.primary ? 'secondary' : 'primary'}
+          size="lg"
+          blockOnMobile
+        >
+          {button.label}
+        </LinkButton>
+      ))}
+    </div>
+  );
+}
+
 /**
  * The top of a page built in the layout editor. The page title is always
  * the visible h1. The image is decoration (the h1 says what the page is),
@@ -34,6 +87,8 @@ export function PageLayoutHero(props: {
   siteKey: string;
 }) {
   const variant = heroVariant(props.hero?.variant);
+  const description = headingText(props.hero?.description);
+  const buttons = heroButtons(props.hero);
   const search = props.hero?.showSearch ? (
     <LayoutSearch
       siteKey={props.siteKey}
@@ -46,7 +101,9 @@ export function PageLayoutHero(props: {
     return (
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-12">
         <h1 className="text-4xl font-bold">{props.title}</h1>
+        {description && <p className="text-lg">{description}</p>}
         {search}
+        <HeroButtons buttons={buttons} />
       </div>
     );
   }
@@ -55,7 +112,9 @@ export function PageLayoutHero(props: {
   const panel = (
     <div className="bg-surface-primary/90 flex w-full max-w-3xl flex-col gap-4 rounded-sm px-6 py-5 text-white">
       <h1 className="text-3xl font-bold md:text-4xl">{props.title}</h1>
+      {description && <p className="text-lg md:text-xl">{description}</p>}
       {search}
+      <HeroButtons buttons={buttons} />
     </div>
   );
   const bandClass = clsx(

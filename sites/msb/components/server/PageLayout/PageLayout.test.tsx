@@ -195,6 +195,110 @@ describe('PageLayoutHero', () => {
     );
   });
 
+  describe('description and buttons', () => {
+    const button = (label: string, variant: string, href: string | null) => ({
+      label,
+      variant,
+      href,
+      target: {
+        type: 'page',
+        id: label,
+        title: label,
+        path: null,
+        canonicalUrl: null,
+        url: null,
+      },
+    });
+
+    function renderHero(hero: Record<string, unknown>, variant = 'large') {
+      return render({
+        ...recreation,
+        data: {
+          ...recreation.data,
+          layout: {
+            ...recreation.data.layout,
+            hero: { ...recreation.data.layout.hero, variant, ...hero },
+          },
+        },
+      } as unknown as PageDetail<HubPage>);
+    }
+
+    it('shows the description after the h1, in the panel', () => {
+      const html = renderHero({ description: 'Plan your visit.' });
+
+      expect(html.indexOf('Plan your visit.')).toBeGreaterThan(
+        html.indexOf('<h1'),
+      );
+      expect(html).toContain(
+        '<p class="text-lg md:text-xl">Plan your visit.</p>',
+      );
+    });
+
+    it('shows the buttons as links in order, after the description', () => {
+      const html = renderHero({
+        description: 'Plan your visit.',
+        buttons: [
+          button('Reserve the Chalet', 'primary', '/chalet/reserve'),
+          button('Explore the Trails', 'secondary', '/chalet/trails'),
+        ],
+      });
+
+      expect(html).toMatch(
+        /<a [^>]*href="\/chalet\/reserve"[^>]*>Reserve the Chalet<\/a>/,
+      );
+      expect(html.indexOf('Reserve the Chalet')).toBeLessThan(
+        html.indexOf('Explore the Trails'),
+      );
+      expect(html.indexOf('Reserve the Chalet')).toBeGreaterThan(
+        html.indexOf('Plan your visit.'),
+      );
+      // The primary button uses the accent color, the secondary the
+      // site's primary color.
+      expect(html).toMatch(
+        /<a [^>]*class="[^"]*bg-secondary[^"]*"[^>]*>Reserve/,
+      );
+      expect(html).toMatch(/<a [^>]*class="[^"]*bg-primary[^"]*"[^>]*>Explore/);
+    });
+
+    it('leaves out buttons with no label or no safe link, and keeps two', () => {
+      const html = renderHero({
+        buttons: [
+          button('  ', 'primary', '/a'),
+          button('Unpublished', 'primary', null),
+          button('Unsafe', 'primary', 'javascript:alert(1)'),
+          button('One', 'primary', '/one'),
+          button('Two', 'secondary', '/two'),
+          button('Three', 'secondary', '/three'),
+        ],
+      });
+
+      expect(html).not.toMatch(/Unpublished|Unsafe|javascript/);
+      expect(html).toContain('>One</a>');
+      expect(html).toContain('>Two</a>');
+      expect(html).not.toContain('Three');
+    });
+
+    it('shows nothing extra when the CMS sends neither', () => {
+      const html = renderHero({ description: null, buttons: [] });
+
+      expect(html.slice(0, html.indexOf('<h2'))).not.toMatch(/<a |<p /);
+    });
+
+    it('shows them under the h1 when the hero is none', () => {
+      const html = renderHero(
+        {
+          description: 'Plan your visit.',
+          buttons: [button('Reserve', 'primary', '/reserve')],
+        },
+        'none',
+      );
+
+      expect(html).toContain('<h1 class="text-4xl font-bold">Recreation</h1>');
+      expect(html).toContain('<p class="text-lg">Plan your visit.</p>');
+      expect(html).toContain('>Reserve</a>');
+    });
+  });
+
   it('passes the search placeholder', () => {
     const html = render({
       ...recreation,
