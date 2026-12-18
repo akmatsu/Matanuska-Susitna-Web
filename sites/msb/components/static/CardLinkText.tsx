@@ -8,11 +8,16 @@ import clsx from 'clsx';
 export function CardLinkText(props: {
   children: React.ReactNode;
   className?: string;
+  /** Takes the surrounding text color, for text drawn on a dark section. */
+  inherit?: boolean;
 }) {
   return (
     <span
       className={clsx(
-        'text-primary group-hover:text-primary-dark flex items-center gap-1 font-semibold transition-colors',
+        'flex items-center gap-1 font-semibold transition-colors',
+        props.inherit
+          ? 'text-inherit'
+          : 'text-primary group-hover:text-primary-dark',
         props.className,
       )}
     >

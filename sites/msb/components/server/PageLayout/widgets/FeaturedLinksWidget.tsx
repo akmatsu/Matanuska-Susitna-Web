@@ -106,6 +106,7 @@ export function FeaturedLinksWidget({
               description={item.description}
               linkText={item.linkText}
               headingLevel={levels.content}
+              onDark={context.onDark}
               className="h-full"
             />
           ) : (

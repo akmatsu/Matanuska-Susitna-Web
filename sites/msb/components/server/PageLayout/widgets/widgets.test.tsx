@@ -495,6 +495,17 @@ describe('FeaturedLinksWidget', () => {
     expect(linkTexts(html)[0]).toMatch(/^.*Get Directions$/);
   });
 
+  it('passes the dark section on to the rules cards', () => {
+    const html = renderToStaticMarkup(
+      <FeaturedLinksWidget
+        widget={{ ...featuredLinks, variant: 'rules' }}
+        context={{ ...context, onDark: true }}
+      />,
+    );
+
+    expect(html).toContain('border-section-dark-foreground');
+  });
+
   it('keeps the rules variant when parsing', () => {
     expect(
       parseFeaturedLinksWidget({ ...featuredLinks, variant: 'rules' })?.variant,
