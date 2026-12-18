@@ -460,6 +460,32 @@ describe('FeaturedLinksWidget', () => {
     expect(html).not.toContain('arrow-right');
   });
 
+  it('shows text cards with a rule for the rules variant', () => {
+    const html = renderToStaticMarkup(
+      <FeaturedLinksWidget
+        widget={{
+          ...featuredLinks,
+          variant: 'rules',
+          columns: 4,
+          items: [{ ...featuredLink, icon: null, linkText: 'Get Directions' }],
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).toContain('border-rule-accent');
+    expect(html).not.toContain('rounded-full');
+    expect(html).toContain('@5xl:grid-cols-4');
+    expect(linkTexts(html)).toHaveLength(1);
+    expect(linkTexts(html)[0]).toMatch(/^.*Get Directions$/);
+  });
+
+  it('keeps the rules variant when parsing', () => {
+    expect(
+      parseFeaturedLinksWidget({ ...featuredLinks, variant: 'rules' })?.variant,
+    ).toBe('rules');
+  });
+
   it('shows icon buttons for the buttons variant', () => {
     const html = renderToStaticMarkup(
       <FeaturedLinksWidget

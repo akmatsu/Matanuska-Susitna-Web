@@ -1,5 +1,6 @@
 import type { FeaturedLinksWidget as FeaturedLinksWidgetData } from '@msb/cms-sdk';
 import { LinkIconCard } from '@/components/static/LinkIconCard';
+import { RuleLinkCard } from '@/components/static/RuleLinkCard';
 import { ToolbeltButton } from '@/components/static/Page/toolbeltHighlight';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
 import { pageIconClass } from '@/utils/pageIcons';
@@ -60,7 +61,7 @@ export function parseFeaturedLinksWidget(
     ...raw,
     key,
     heading: headingText(raw.heading),
-    variant: oneOf(raw.variant, ['buttons', 'cards'], 'buttons'),
+    variant: oneOf(raw.variant, ['buttons', 'cards', 'rules'], 'buttons'),
     columns: oneOf(raw.columns, WIDGET_COLUMNS, 3),
     items,
   };
@@ -69,30 +70,43 @@ export function parseFeaturedLinksWidget(
 /**
  * Links picked by editors, each with an icon. `buttons` shows small square
  * icon buttons (like the home page toolbelt); `cards` shows wider cards
- * with a title and description.
+ * with a title and description; `rules` shows text cards with a rule down
+ * the left side and no icon.
  */
 export function FeaturedLinksWidget({
   widget,
   context,
 }: WidgetProps<FeaturedLinksWidgetData>) {
   const levels = widgetHeadingLevels(widget.heading, context);
-  const isButtons = widget.variant === 'buttons';
 
   return (
     <WidgetList
       widgetKey={widget.key}
       heading={widget.heading}
       headingLevel={levels.heading}
-      gridClassName={(isButtons ? BUTTON_GRIDS : CARD_GRIDS)[widget.columns]}
+      gridClassName={
+        (widget.variant === 'buttons' ? BUTTON_GRIDS : CARD_GRIDS)[
+          widget.columns
+        ]
+      }
     >
       {widget.items.map((item, index) => (
         <li key={index}>
-          {isButtons ? (
+          {widget.variant === 'buttons' ? (
             <ToolbeltButton
               href={item.href ?? ''}
               icon={item.icon}
               label={item.label}
               className="h-full w-full"
+            />
+          ) : widget.variant === 'rules' ? (
+            <RuleLinkCard
+              href={item.href ?? ''}
+              title={item.label}
+              description={item.description}
+              linkText={item.linkText}
+              headingLevel={levels.content}
+              className="h-full"
             />
           ) : (
             <LinkIconCard
