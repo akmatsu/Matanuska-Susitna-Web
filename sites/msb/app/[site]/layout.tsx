@@ -44,7 +44,7 @@ export default async function SiteLayout({
   return (
     <div
       data-theme={themeAttribute(site.theme)}
-      style={themeColorStyle((site as Record<string, unknown>).themeColors)}
+      style={themeColorStyle(site.themeColors)}
     >
       <SiteInfo site={site} />
       <SiteHeader site={site} />

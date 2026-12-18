@@ -1896,6 +1896,7 @@ export interface components {
                 label: string;
                 icon: components["schemas"]["PageIcon"] | null;
                 description: string | null;
+                linkText: string | null;
                 target: {
                     type: string;
                     id: string;
@@ -2049,7 +2050,7 @@ export interface components {
         };
         /**
          * MenuItemVariant
-         * @description The button style of a menu button (a "cta" item). The website maps each one to its own button colors.
+         * @description The button style of a menu button (a "cta" item) or a hub page hero button. The website maps each one to its own button colors.
          * @enum {string}
          */
         MenuItemVariant: "primary" | "secondary";
@@ -2145,6 +2146,7 @@ export interface components {
                 path: string | null;
                 canonicalUrl: string | null;
                 url: string | null;
+                linkText: string | null;
                 description: string | null;
                 heroImage: string | null;
                 href: string | null;
@@ -2178,12 +2180,26 @@ export interface components {
         /** PageLayoutResource */
         PageLayoutResource: {
             /** @constant */
-            schemaVersion: 1;
+            schemaVersion: 2;
             hero: {
                 /** @enum {string} */
                 variant: "large" | "compact" | "none";
                 showSearch: boolean;
                 searchPlaceholder: string | null;
+                description: string | null;
+                buttons: {
+                    label: string;
+                    variant: components["schemas"]["MenuItemVariant"];
+                    target: {
+                        type: string;
+                        id: string;
+                        title: string;
+                        path: string | null;
+                        canonicalUrl: string | null;
+                        url: string | null;
+                    };
+                    href: string | null;
+                }[];
             };
             sections: components["schemas"]["PageLayoutSectionResource"][];
         };
@@ -2194,7 +2210,7 @@ export interface components {
             /** @enum {string} */
             layout: "full" | "half" | "twoThirdsLeft" | "twoThirdsRight" | "thirds";
             /** @enum {string} */
-            background: "none" | "muted";
+            background: "none" | "muted" | "accent" | "dark";
             columns: {
                 widgets: (components["schemas"]["TextWidgetResource"] | components["schemas"]["HighlightsWidgetResource"] | components["schemas"]["FeaturedLinksWidgetResource"] | components["schemas"]["PageCardsWidgetResource"] | components["schemas"]["QuickSearchWidgetResource"] | components["schemas"]["DocumentCollectionWidgetResource"])[];
             }[];
@@ -2611,6 +2627,22 @@ export interface components {
             isPrimary: boolean;
             /** @description One of the themes the website defines, like `default`. */
             theme: components["schemas"]["SiteTheme"];
+            /**
+             * @description Colors that replace the theme's defaults, as `#rrggbb`. A
+             *     missing color, or null for all of them, means the default.
+             */
+            themeColors: {
+                surfacePrimary?: string;
+                primary?: string;
+                primaryForeground?: string;
+                secondary?: string;
+                secondaryForeground?: string;
+                sectionAccent?: string;
+                sectionAccentForeground?: string;
+                sectionDark?: string;
+                sectionDarkForeground?: string;
+                ruleAccent?: string;
+            } | null;
             logo: components["schemas"]["ImageResource"] | null;
             seo: {
                 /** @description Used for pages that have no description of their own. */
