@@ -108,19 +108,20 @@ export function PageLayoutHero(props: {
     );
   }
 
-  // A dark panel keeps the white text readable over any image.
+  // A dark panel keeps the white text readable over any image. It sits at
+  // the start of the same content column the sections use (`max-w-6xl`
+  // with `px-4`), so its left edge lines up with the page below it.
   const panel = (
-    <div className="bg-surface-primary/90 flex w-full max-w-3xl flex-col gap-4 rounded-sm px-6 py-5 text-white">
-      <h1 className="text-3xl font-bold md:text-4xl">{props.title}</h1>
-      {description && <p className="text-lg md:text-xl">{description}</p>}
-      {search}
-      <HeroButtons buttons={buttons} />
+    <div className="mx-auto w-full max-w-6xl px-4">
+      <div className="bg-surface-primary/90 flex w-full max-w-xl flex-col gap-4 rounded-sm px-6 py-5 text-left text-white backdrop-blur-sm">
+        <h1 className="text-3xl font-bold md:text-4xl">{props.title}</h1>
+        {description && <p className="text-lg md:text-xl">{description}</p>}
+        {search}
+        <HeroButtons buttons={buttons} />
+      </div>
     </div>
   );
-  const bandClass = clsx(
-    'flex items-center justify-center px-4 py-8',
-    BAND_HEIGHTS[variant],
-  );
+  const bandClass = clsx('flex items-center py-8', BAND_HEIGHTS[variant]);
 
   // Without an image, show a solid band rather than `Hero`'s default
   // photo, which no editor chose.

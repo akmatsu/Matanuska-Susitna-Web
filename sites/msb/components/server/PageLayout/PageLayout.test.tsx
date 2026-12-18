@@ -195,6 +195,22 @@ describe('PageLayoutHero', () => {
     );
   });
 
+  it('lines the panel up with the content column, at its start', () => {
+    const html = render({
+      ...recreation,
+      data: {
+        ...recreation.data,
+        heroImage: 'https://example.com/hero.jpg',
+      },
+    });
+    const hero = html.slice(0, html.indexOf('<h2'));
+
+    // The same column as the sections: `max-w-6xl` with `px-4`.
+    expect(hero).toContain('<div class="mx-auto w-full max-w-6xl px-4">');
+    expect(hero).toMatch(/<div class="bg-surface-primary\/90 [^"]*max-w-xl/);
+    expect(hero).not.toContain('justify-center');
+  });
+
   describe('description and buttons', () => {
     const button = (label: string, variant: string, href: string | null) => ({
       label,
