@@ -1889,7 +1889,7 @@ export interface components {
             key: string;
             heading: string | null;
             /** @enum {string} */
-            variant: "buttons" | "cards";
+            variant: "buttons" | "cards" | "rules";
             /** @enum {integer} */
             columns: 2 | 3 | 4;
             items: {
