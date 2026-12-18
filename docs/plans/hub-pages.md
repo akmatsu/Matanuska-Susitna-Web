@@ -3,7 +3,9 @@
 Status: phases 1 (SDK), 2 (theme and logo), 3 (header and utility
 menus), 4 (footer), 5 (layout renderer core), 6 (preview route), 7
 (remaining widgets), and 8 (hub page as site home page) done. Phase 9
-(rollout) has no code. Branch:
+(rollout) has no code. The Chalet landing page work (theme colors, more
+section backgrounds, hero text and buttons, card changes) was added after
+phase 8: see "Notes from the Chalet landing page work" below. Branch:
 `feat/cms-sdk-sites` (PR #167), one commit or small group of commits per phase
 so each can be reviewed on its own.
 
@@ -16,9 +18,10 @@ Notes from the work so far:
 - Phase 2: the default theme is the `@theme` values in
   `packages/tw-config/msb.tw.css`, which Tailwind puts on `:root`. There is
   no `[data-theme='default']` block: it would have been a second copy of
-  every color token (decided 2026-12-17). A new theme adds a block that
-  overrides only the tokens it changes. `utils/siteTheme.ts` holds the
-  `Record<SiteTheme, string>` check.
+  every color token (decided 2026-12-17). `utils/siteTheme.ts` holds the
+  `Record<SiteTheme, string>` check, and `default` is still the only theme.
+  Per-site colors no longer need a CSS block per theme: a site sets
+  `themeColors` in the CMS instead (see the Chalet notes below).
 - Phase 2: `SiteHeader` and `SiteFooter` also changed (the plan didn't list
   them). They now take `site` and pass it to the logos.
 - Phase 2: a new shared `components/static/SiteLogoImage.tsx` sizes the logo
@@ -159,6 +162,74 @@ Notes from the work so far:
   the seeded hub page, with the site name as the title, the hub
   description, the canonical address, and the seal as the share image.
   matsu.gov and parks still render as before.
+
+Notes from the Chalet landing page work (2026-12-17 and 2026-12-18). The
+goal was the "Facility Main Page Desktop (Chalet)" design in Figma, built
+on the hub page feature:
+
+- Theme colors: a site's `themeColors` (CMS `6fbae76`) replaces the default
+  color tokens. `utils/siteThemeColors.ts` allows ten keys and maps each to
+  a CSS variable: `surfacePrimary`, `primary`, `primaryForeground`,
+  `secondary`, `secondaryForeground`, `sectionAccent`,
+  `sectionAccentForeground`, `sectionDark`, `sectionDarkForeground`, and
+  `ruleAccent`. Only plain `#rrggbb` values get through, and an unknown key
+  is ignored. The `[site]` layout puts them on its wrapper `<div>` as inline
+  styles, so they override the `@theme` defaults for everything inside the
+  site. The CMS checks the contrast of these colors. `data-theme` and
+  `SiteTheme` are still there (only `default` exists), so `themeColors` is
+  an addition to them, not a replacement.
+- Five new tokens in `packages/tw-config/msb.tw.css`: `section-accent`,
+  `section-accent-foreground`, `section-dark`, `section-dark-foreground`,
+  and `rule-accent`. They are literal values on purpose, because the CMS
+  checks contrast against these exact defaults. The defaults are blue, so a
+  site such as the Chalet needs its own `themeColors` to look green.
+- Section backgrounds: `accent` and `dark` were added next to `none` and
+  `muted` (CMS `0407659`). Each sets its own text color. Text drawn straight
+  on a dark section is light, and text cards keep dark text. An unknown
+  background is still treated as `none`.
+- Dark sections: a `highlights` list link takes the section's text color
+  and is underlined (the navy link color could not be read on navy). The
+  document collection box has its own white background and dark text.
+  Highlight cards, page cards, icon cards, and toolbelt buttons already had
+  their own background. This was checked in the code and in the HTML, not
+  yet by eye.
+- Hero: the hero can have a short `description` and up to two `buttons`
+  (`primary` or `secondary`, label and safe `href`). The panel is left
+  aligned in the same `max-w-6xl px-4` column as the sections, `max-w-xl`,
+  with a light backdrop blur. It follows `surfacePrimary`, so a theme that
+  changes it also changes the header strip and footer. The design's greener
+  panel would need its own CMS key.
+- `linkText`: page cards and featured link cards can show a short link
+  text ("Explore the Chalet") under the description. It is a `span` inside
+  the card's one link (`CardLinkText`), and its arrow is decoration.
+- Page cards `cardLayout` (CMS `1738ddc`): `stacked` (the default) or
+  `horizontal`. `horizontal` uses `ImageLinkCard`, with the image on the
+  left. It stacks the image above the text when the card is narrower than
+  20rem (a container query). A missing or unknown value is `stacked`.
+- Featured links `rules` variant (CMS `41fe366`): `variant` is now
+  `buttons`, `cards`, or `rules`. `rules` shows `RuleLinkCard`, a text card
+  with a 3px left rule in `rule-accent`, a title, a description, and link
+  text, with no icon (`icon` is always null). The "Plan Your Visit" band
+  in the design is this variant at 4 columns in a one-column `accent`
+  section. An unknown variant is still `buttons`.
+- `schemaVersion` is 2 for layouts with the fields above. The website
+  doesn't read it. Every new field is optional in the parsers, so an older
+  response (no `buttons`, no `linkText`, no `cardLayout`) still renders.
+- The Chalet design has no matching page in the seed. The seeder's
+  "every widget" hub page (the Planning site's home) has a "Plan your
+  visit" section instead, and the "Plans" widget on "Planning and
+  development" is `horizontal`.
+- Local check: the planning site is at `localhost:3000/planning` (it has a
+  path prefix), not `planning.localhost:3000`, which shows the main site.
+  This corrects the phase 8 note above. After a CMS re-seed, delete
+  `sites/msb/.next/cache/fetch-cache` before the dev server restarts, or
+  it serves the old layout from its cache.
+- Not done: the rendered page has not been compared with the Figma frame
+  by eye, and a hero with an image and a `themeColors` set in the CMS have
+  not been checked. Accessibility checks (headings, landmarks, contrast,
+  zoom, 320px reflow) are still to do.
+- Known, unchanged: the `Carousel` lint warning, and the `packages/ui`
+  `InPageNavigation` type error.
 
 ## Context
 
@@ -394,7 +465,9 @@ const WIDGETS = {
 **Sections.**
 
 - Each section is a full-width band (`background: 'muted'` uses
-  `bg-msb-base-lightest`; `none` is transparent) with an inner
+  `bg-msb-base-lightest`; `accent` and `dark` use the `section-accent` and
+  `section-dark` tokens, each with its own text color; `none` is
+  transparent) with an inner
   `max-w-6xl` container, like `MainHomePage`.
 - Columns are a CSS grid. All layouts stack to one column below the
   breakpoint:
@@ -434,14 +507,14 @@ const WIDGETS = {
 
 **Widgets (phase 1 set).**
 
-| type                 | Renders with                                                                          | Notes                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `text`               | `RichContent` with the page's `references` and `documentCollections`                  | `variant: 'card'` wraps it in a bordered panel.                                            |
-| `highlights`         | `HomePageHighlightCard` (grid) or a plain link list (`variant: 'list'`)               | Link from the item's `href`; items with no `href` are dropped.                             |
-| `featuredLinks`      | `variant: 'buttons'` like `ToolbeltHighlight`; `variant: 'cards'` with `LinkIconCard` | `columns` sets the grid (2, 3, 4). `icon` maps through a typed `Record<PageIcon, string>`. |
-| `pageCards`          | `LinkCard` with optional image and description                                        | `showDescription`, `columns`.                                                              |
-| `quickSearch`        | `SearchDynamicWrapper` for the current site                                           | `placeholder`. The CMS allows one search per page (hero or widget).                        |
-| `documentCollection` | `DocCollectionView`                                                                   | Title shown by the widget heading.                                                         |
+| type                 | Renders with                                                                                                                  | Notes                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `text`               | `RichContent` with the page's `references` and `documentCollections`                                                          | `variant: 'card'` wraps it in a bordered panel.                                                                       |
+| `highlights`         | `HomePageHighlightCard` (grid) or a plain link list (`variant: 'list'`)                                                       | Link from the item's `href`; items with no `href` are dropped.                                                        |
+| `featuredLinks`      | `variant: 'buttons'` like `ToolbeltHighlight`; `variant: 'cards'` with `LinkIconCard`; `variant: 'rules'` with `RuleLinkCard` | `columns` sets the grid (2, 3, 4). `icon` maps through a typed `Record<PageIcon, string>`. `linkText` shows on cards. |
+| `pageCards`          | `LinkCard` with optional image and description, or `ImageLinkCard` for `cardLayout: 'horizontal'`                             | `showDescription`, `columns`, `linkText`.                                                                             |
+| `quickSearch`        | `SearchDynamicWrapper` for the current site                                                                                   | `placeholder`. The CMS allows one search per page (hero or widget).                                                   |
+| `documentCollection` | `DocCollectionView`                                                                                                           | Title shown by the widget heading.                                                                                    |
 
 **Links in widgets.** Every `featuredLinks`, `pageCards`, and `highlights`
 item has an `href` that the CMS resolves for the site passed as
@@ -522,6 +595,9 @@ requests or cache tags. A save of a site or menu sends `cms:sites:<key>`.
   theme, so nothing changes visually. Other themes add a
   `[data-theme='<name>']` block that overrides only the tokens they change. A typed `Record<SiteTheme, ...>` check makes a
   new CMS theme fail the build until the website defines it.
+  A site's `themeColors` (hex values for ten allowed keys) are added to the
+  same wrapper as inline CSS variables, so a site can change its colors
+  without a new theme or a deploy (`utils/siteThemeColors.ts`).
 - **Logo:** `SiteLogo` and `FooterLogo` take `site`. Use `site.logo` (`url`,
   `description` as alt, `width`, `height`) and `site.name`. With no logo,
   only the site name shows. The link goes to `sitePath(site, '/')`, labeled
@@ -788,7 +864,10 @@ checked against the CMS code on `feat/typesense-dev-setup`, are below.
    yours to set. After release, renaming or removing a widget field needs a
    new schema version and an upgrade step. New widget types and new optional
    fields don't. The website already plans to skip unknown types and treat
-   new fields as optional.
+   new fields as optional. The CMS has since moved the layout to
+   `schemaVersion: 2` (hero text and buttons, `accent` and `dark`
+   backgrounds, `linkText`); the website doesn't read the version and
+   treats those fields as optional.
 4. **Header groups. Resolved** (phase 3). `DropdownButton` didn't fit, so
    groups use a new disclosure, `components/client/HeaderMenuGroup.tsx`.
 5. **Main site on a hub page. Resolved** (CMS `7a386e3`). The site form
@@ -851,6 +930,12 @@ Confirmed on 2026-12-17:
 - All work goes on `feat/cms-sdk-sites`.
 - The default theme is the `@theme` values on `:root`, with no
   `[data-theme='default']` copy (phase 2).
+- Per-site colors come from the CMS's `themeColors` (ten allowed keys, hex
+  only, set as inline CSS variables on the `[site]` wrapper), not from a CSS
+  block per theme (decided 2026-12-17).
+- The "Plan Your Visit" style is its own `featuredLinks` variant, `rules`,
+  chosen by the editor, rather than guessed from a missing icon (decided
+  2026-12-18).
 
 ## Assumptions
 
