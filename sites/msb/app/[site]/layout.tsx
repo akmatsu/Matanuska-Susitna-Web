@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/static/SiteFooter/SiteFooter';
 import { Suspense } from 'react';
 import { loadSite } from '@/utils/sites';
 import { themeAttribute } from '@/utils/siteTheme';
+import { themeColorStyle } from '@/utils/siteThemeColors';
 
 const MAIN_SITE_TITLE = 'The Matanuska-Susitna Borough';
 const MAIN_SITE_DESCRIPTION =
@@ -41,7 +42,10 @@ export default async function SiteLayout({
   // The theme goes on a wrapper because `<html>` is in the root layout,
   // which doesn't know the site.
   return (
-    <div data-theme={themeAttribute(site.theme)}>
+    <div
+      data-theme={themeAttribute(site.theme)}
+      style={themeColorStyle((site as Record<string, unknown>).themeColors)}
+    >
       <SiteInfo site={site} />
       <SiteHeader site={site} />
       <main id="main-content" className="position-relative">
