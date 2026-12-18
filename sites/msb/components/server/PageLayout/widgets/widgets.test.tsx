@@ -144,6 +144,7 @@ const pageCards: PageCardsData = {
   heading: 'Services',
   columns: 3,
   showDescription: true,
+  cardLayout: 'stacked',
   items: [pageCard],
 };
 
@@ -479,6 +480,41 @@ describe('FeaturedLinksWidget', () => {
 });
 
 describe('PageCardsWidget', () => {
+  it('shows the image-left card when the layout is horizontal', () => {
+    const html = renderToStaticMarkup(
+      <PageCardsWidget
+        widget={{
+          ...pageCards,
+          cardLayout: 'horizontal',
+          items: [{ ...pageCard, linkText: 'Explore permits' }],
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).toContain('@container');
+    expect(html).toContain('src="https://images.matsu.gov/permits.jpg"');
+    expect(html).toMatch(/<h4 [^>]*>Permits<\/h4>/);
+    expect(html).toContain('Apply for a permit.');
+    expect(linkTexts(html)).toHaveLength(1);
+    expect(linkTexts(html)[0]).toMatch(/^Permits.*Explore permits$/);
+  });
+
+  it('hides the description in the horizontal layout when it is off', () => {
+    const html = renderToStaticMarkup(
+      <PageCardsWidget
+        widget={{
+          ...pageCards,
+          cardLayout: 'horizontal',
+          showDescription: false,
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).not.toContain('Apply for a permit.');
+  });
+
   it('shows cards with a decorative image and the description', () => {
     const html = renderToStaticMarkup(
       <PageCardsWidget widget={pageCards} context={context} />,
@@ -515,6 +551,18 @@ describe('PageCardsWidget', () => {
     expect(html).toMatch(
       /<span aria-hidden="true" class="[^"]*icon-\[mdi--arrow-right\]/,
     );
+  });
+
+  it('falls back to stacked for a missing or unknown card layout', () => {
+    for (const cardLayout of [undefined, 'grid', 3]) {
+      expect(
+        parsePageCardsWidget(loose(pageCards, { cardLayout }))?.cardLayout,
+      ).toBe('stacked');
+    }
+    expect(
+      parsePageCardsWidget({ ...pageCards, cardLayout: 'horizontal' })
+        ?.cardLayout,
+    ).toBe('horizontal');
   });
 
   it('shows the link text even when descriptions are turned off', () => {

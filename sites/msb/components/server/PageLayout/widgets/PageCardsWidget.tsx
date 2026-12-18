@@ -13,6 +13,7 @@ import {
   safeLinkHref,
 } from '@/components/server/RichContent/safeUrl';
 import { CardLinkText } from '@/components/static/CardLinkText';
+import { ImageLinkCard } from '@/components/static/ImageLinkCard';
 import { headingText } from '../headings';
 import { oneOf, parseItems, text, WIDGET_COLUMNS, widgetKey } from './parse';
 import type { WidgetProps } from './types';
@@ -20,6 +21,8 @@ import { widgetHeadingLevels } from './WidgetHeading';
 import { CARD_GRIDS, WidgetList } from './WidgetList';
 
 type PageCard = PageCardsWidgetData['items'][number];
+
+const CARD_LAYOUTS = ['stacked', 'horizontal'] as const;
 
 /**
  * Keeps a card that has a title and a safe `href`. An unsafe image is
@@ -55,6 +58,8 @@ export function parsePageCardsWidget(
     heading: headingText(raw.heading),
     columns: oneOf(raw.columns, WIDGET_COLUMNS, 3),
     showDescription: raw.showDescription !== false,
+    // An unknown layout (a newer CMS) falls back to the CMS default.
+    cardLayout: oneOf(raw.cardLayout, CARD_LAYOUTS, 'stacked'),
     items,
   };
 }
@@ -81,43 +86,55 @@ export function PageCardsWidget({
     >
       {widget.items.map((item, index) => (
         <li key={index}>
-          <LinkCard
-            href={item.href ?? ''}
-            linkAs={Link}
-            className="group h-full"
-          >
-            {item.heroImage && (
-              <CardMedia className="relative aspect-[2] overflow-hidden">
-                <Image
-                  // Hero images can carry a `?position=` query for the
-                  // hero's focus point. It isn't part of the file.
-                  src={item.heroImage.split('?')[0]}
-                  alt=""
-                  loading="lazy"
-                  className="object-cover"
-                  fill
-                />
-              </CardMedia>
-            )}
-            <CardHeader>
-              <CardTitle
-                as={Title}
-                className="text-primary group-hover:text-primary-dark transition-colors"
-              >
-                {item.title}
-              </CardTitle>
-            </CardHeader>
-            {widget.showDescription && item.description && (
-              <CardBody>
-                <p>{item.description}</p>
-              </CardBody>
-            )}
-            {item.linkText && (
-              <CardBody>
-                <CardLinkText>{item.linkText}</CardLinkText>
-              </CardBody>
-            )}
-          </LinkCard>
+          {widget.cardLayout === 'horizontal' ? (
+            <ImageLinkCard
+              href={item.href ?? ''}
+              title={item.title}
+              image={item.heroImage?.split('?')[0]}
+              description={widget.showDescription ? item.description : null}
+              linkText={item.linkText}
+              headingLevel={levels.content}
+              className="h-full"
+            />
+          ) : (
+            <LinkCard
+              href={item.href ?? ''}
+              linkAs={Link}
+              className="group h-full"
+            >
+              {item.heroImage && (
+                <CardMedia className="relative aspect-[2] overflow-hidden">
+                  <Image
+                    // Hero images can carry a `?position=` query for the
+                    // hero's focus point. It isn't part of the file.
+                    src={item.heroImage.split('?')[0]}
+                    alt=""
+                    loading="lazy"
+                    className="object-cover"
+                    fill
+                  />
+                </CardMedia>
+              )}
+              <CardHeader>
+                <CardTitle
+                  as={Title}
+                  className="text-primary group-hover:text-primary-dark transition-colors"
+                >
+                  {item.title}
+                </CardTitle>
+              </CardHeader>
+              {widget.showDescription && item.description && (
+                <CardBody>
+                  <p>{item.description}</p>
+                </CardBody>
+              )}
+              {item.linkText && (
+                <CardBody>
+                  <CardLinkText>{item.linkText}</CardLinkText>
+                </CardBody>
+              )}
+            </LinkCard>
+          )}
         </li>
       ))}
     </WidgetList>
