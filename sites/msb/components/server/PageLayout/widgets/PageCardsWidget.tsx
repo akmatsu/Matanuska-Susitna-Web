@@ -12,6 +12,7 @@ import {
   safeImageSrc,
   safeLinkHref,
 } from '@/components/server/RichContent/safeUrl';
+import { CardLinkText } from '@/components/static/CardLinkText';
 import { headingText } from '../headings';
 import { oneOf, parseItems, text, WIDGET_COLUMNS, widgetKey } from './parse';
 import type { WidgetProps } from './types';
@@ -35,6 +36,7 @@ function parsePageCard(raw: Record<string, unknown>): PageCard | null {
     title,
     href,
     description: text(item.description),
+    linkText: text(item.linkText),
     heroImage: safeImageSrc(item.heroImage),
   };
 }
@@ -108,6 +110,11 @@ export function PageCardsWidget({
             {widget.showDescription && item.description && (
               <CardBody>
                 <p>{item.description}</p>
+              </CardBody>
+            )}
+            {item.linkText && (
+              <CardBody>
+                <CardLinkText>{item.linkText}</CardLinkText>
               </CardBody>
             )}
           </LinkCard>

@@ -44,6 +44,7 @@ function parseFeaturedLink(raw: Record<string, unknown>): FeaturedLink | null {
     href,
     icon: pageIconClass(item.icon) as FeaturedLink['icon'],
     description: text(item.description),
+    linkText: text(item.linkText),
   };
 }
 
@@ -99,6 +100,7 @@ export function FeaturedLinksWidget({
               icon={item.icon}
               title={item.label}
               description={item.description}
+              linkText={item.linkText}
               headingLevel={levels.content}
               className="h-full"
             />

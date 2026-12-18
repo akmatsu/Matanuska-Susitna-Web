@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import Link from 'next/link';
+import { CardLinkText } from './CardLinkText';
 
 /**
  * A link card with a round icon beside the title. The icon is decoration,
@@ -10,6 +11,8 @@ export function LinkIconCard(props: {
   icon?: string | null;
   title?: string | null;
   description?: string | null;
+  /** Optional link text under the description, like "View plans". */
+  linkText?: string | null;
   className?: string;
   /**
    * The title's heading level, so it fits the headings above it.
@@ -40,6 +43,9 @@ export function LinkIconCard(props: {
           {props.title}
         </Heading>
         <p>{props.description}</p>
+        {props.linkText && (
+          <CardLinkText className="mt-2">{props.linkText}</CardLinkText>
+        )}
       </div>
     </Link>
   );

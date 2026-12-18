@@ -279,6 +279,30 @@ describe('parse functions', () => {
     expect(pc?.items[0].heroImage).toBeNull();
   });
 
+  it('keep a link text, and drop a blank or missing one', () => {
+    const pc = parsePageCardsWidget(
+      loose(pageCards, {
+        items: [
+          { ...pageCard, linkText: '  Read more ' },
+          { ...pageCard, linkText: '   ' },
+          { ...pageCard, linkText: undefined },
+        ],
+      }),
+    );
+    expect(pc?.items.map((item) => item.linkText)).toEqual([
+      'Read more',
+      null,
+      null,
+    ]);
+
+    const fl = parseFeaturedLinksWidget(
+      loose(featuredLinks, {
+        items: [{ ...featuredLink, linkText: 'View plans' }],
+      }),
+    );
+    expect(fl?.items[0].linkText).toBe('View plans');
+  });
+
   it('drop icons this build does not know', () => {
     const parsed = parseFeaturedLinksWidget(
       loose(featuredLinks, {
@@ -407,6 +431,34 @@ describe('FeaturedLinksWidget', () => {
     expect(linkTexts(html)[0]).toMatch(/^Plans/);
   });
 
+  it('shows the link text on a card, inside the one link', () => {
+    const html = renderToStaticMarkup(
+      <FeaturedLinksWidget
+        widget={{
+          ...featuredLinks,
+          items: [{ ...featuredLink, linkText: 'View plans' }],
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).toContain('View plans');
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(linkTexts(html)[0]).toMatch(/^Plans.*View plans$/);
+    // The arrow is decoration.
+    expect(html).toMatch(
+      /<span aria-hidden="true" class="[^"]*icon-\[mdi--arrow-right\]/,
+    );
+  });
+
+  it('shows no link text line when there is none', () => {
+    const html = renderToStaticMarkup(
+      <FeaturedLinksWidget widget={featuredLinks} context={context} />,
+    );
+
+    expect(html).not.toContain('arrow-right');
+  });
+
   it('shows icon buttons for the buttons variant', () => {
     const html = renderToStaticMarkup(
       <FeaturedLinksWidget
@@ -442,6 +494,43 @@ describe('PageCardsWidget', () => {
     expect(html).toContain('Apply for a permit.');
     expect(linkTexts(html)).toHaveLength(1);
     expect(linkTexts(html)[0]).toMatch(/^Permits/);
+  });
+
+  it('shows the link text after the description, inside the one link', () => {
+    const html = renderToStaticMarkup(
+      <PageCardsWidget
+        widget={{
+          ...pageCards,
+          items: [{ ...pageCard, linkText: 'Explore permits' }],
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html.match(/<a /g)).toHaveLength(1);
+    expect(html.indexOf('Explore permits')).toBeGreaterThan(
+      html.indexOf('Apply for a permit.'),
+    );
+    expect(linkTexts(html)[0]).toMatch(/^Permits.*Explore permits$/);
+    expect(html).toMatch(
+      /<span aria-hidden="true" class="[^"]*icon-\[mdi--arrow-right\]/,
+    );
+  });
+
+  it('shows the link text even when descriptions are turned off', () => {
+    const html = renderToStaticMarkup(
+      <PageCardsWidget
+        widget={{
+          ...pageCards,
+          showDescription: false,
+          items: [{ ...pageCard, linkText: 'Explore permits' }],
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).toContain('Explore permits');
+    expect(html).not.toContain('Apply for a permit.');
   });
 
   it('hides descriptions when turned off and images when missing', () => {
