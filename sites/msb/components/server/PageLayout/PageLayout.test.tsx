@@ -207,7 +207,7 @@ describe('PageLayoutHero', () => {
 
     // The same column as the sections: `max-w-6xl` with `px-4`.
     expect(hero).toContain('<div class="mx-auto w-full max-w-6xl px-4">');
-    expect(hero).toMatch(/<div class="bg-surface-primary\/90 [^"]*max-w-xl/);
+    expect(hero).toMatch(/<div class="bg-surface-primary\/85 [^"]*max-w-xl/);
     expect(hero).not.toContain('justify-center');
   });
 
@@ -238,6 +238,18 @@ describe('PageLayoutHero', () => {
         },
       } as unknown as PageDetail<HubPage>);
     }
+
+    it('uses the hero title as the h1, and the page title without one', () => {
+      const withTitle = renderHero({ title: 'Your Basecamp for Adventure' });
+      expect(withTitle).toMatch(/<h1[^>]*>Your Basecamp for Adventure<\/h1>/);
+
+      for (const title of [null, undefined, '  ']) {
+        const html = renderHero({ title });
+        expect(html).toMatch(
+          new RegExp(`<h1[^>]*>${recreation.data.title}</h1>`),
+        );
+      }
+    });
 
     it('shows the description after the h1, in the panel', () => {
       const html = renderHero({ description: 'Plan your visit.' });
