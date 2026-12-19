@@ -1,5 +1,6 @@
 import type { PageLayoutWidget } from '@msb/cms-sdk';
 import { createElement, type ReactElement } from 'react';
+import { CardWidget, parseCardWidget } from './CardWidget';
 import {
   DocumentCollectionWidget,
   parseDocumentCollectionWidget,
@@ -38,6 +39,7 @@ export const WIDGETS = {
     parse: parseDocumentCollectionWidget,
     Component: DocumentCollectionWidget,
   },
+  card: { parse: parseCardWidget, Component: CardWidget },
 } satisfies {
   [K in WidgetType]: WidgetEntry<WidgetOf<K>> | null;
 };
