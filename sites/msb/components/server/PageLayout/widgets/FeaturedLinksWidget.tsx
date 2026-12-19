@@ -30,6 +30,18 @@ const BUTTON_GRIDS: Record<WidgetColumns, string> = {
 };
 
 /**
+ * For the `rules` variant: removes the rule from the card at the start of
+ * each row, since nothing sits to its left. These follow the column counts
+ * in `CARD_GRIDS`, one range per count, so a card that wraps to the next
+ * row loses its rule too. In a single column every card stays ruled.
+ */
+const FIRST_IN_ROW: Record<WidgetColumns, string> = {
+  2: '@lg:nth-[2n+1]:*:border-l-0',
+  3: '@lg:@max-3xl:nth-[2n+1]:*:border-l-0 @3xl:nth-[3n+1]:*:border-l-0',
+  4: '@lg:@max-3xl:nth-[2n+1]:*:border-l-0 @3xl:@max-5xl:nth-[3n+1]:*:border-l-0 @5xl:nth-[4n+1]:*:border-l-0',
+};
+
+/**
  * Keeps a link that has a label and a safe `href`. An icon this build
  * doesn't know is dropped, and the link shows without it.
  */
@@ -91,7 +103,14 @@ export function FeaturedLinksWidget({
       }
     >
       {widget.items.map((item, index) => (
-        <li key={index}>
+        <li
+          key={index}
+          className={
+            widget.variant === 'rules'
+              ? FIRST_IN_ROW[widget.columns]
+              : undefined
+          }
+        >
           {widget.variant === 'buttons' ? (
             <ToolbeltButton
               href={item.href ?? ''}

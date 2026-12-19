@@ -29,7 +29,7 @@ describe('RuleLinkCard', () => {
   it('draws the rule with the theme color', () => {
     const html = renderToStaticMarkup(<RuleLinkCard {...card} />);
 
-    expect(html).toContain('border-rule-accent');
+    expect(html).toContain('border-surface-primary');
     expect(html).toContain('border-l-[3px]');
   });
 
@@ -37,7 +37,7 @@ describe('RuleLinkCard', () => {
     const html = renderToStaticMarkup(<RuleLinkCard {...card} onDark />);
 
     expect(html).toContain('border-section-dark-foreground');
-    expect(html).not.toContain('border-rule-accent');
+    expect(html).not.toContain('border-surface-primary');
     expect(html).not.toContain('text-primary');
   });
 

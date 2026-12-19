@@ -208,7 +208,7 @@ on the hub page feature:
   20rem (a container query). A missing or unknown value is `stacked`.
 - Featured links `rules` variant (CMS `41fe366`): `variant` is now
   `buttons`, `cards`, or `rules`. `rules` shows `RuleLinkCard`, a text card
-  with a 3px left rule in `rule-accent`, a title, a description, and link
+  with a 3px left rule in `surface-primary`, with no rule on the first card of each row, a title, a description, and link
   text, with no icon (`icon` is always null). The "Plan Your Visit" band
   in the design is this variant at 4 columns in a one-column `accent`
   section. An unknown variant is still `buttons`.
