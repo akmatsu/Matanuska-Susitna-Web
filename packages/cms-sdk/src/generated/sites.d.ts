@@ -1557,6 +1557,34 @@ export interface components {
             orgUnits?: components["schemas"]["PageSummaryResource"][];
             plans?: components["schemas"]["PageSummaryResource"][];
         };
+        /** CardWidgetResource */
+        CardWidgetResource: {
+            /** @constant */
+            type: "card";
+            key: string;
+            title: string;
+            description: string | null;
+            /** @enum {string} */
+            layout: "stacked" | "imageLeft" | "imageRight";
+            image: {
+                url: string;
+                alt: string | null;
+                width: number | null;
+                height: number | null;
+            } | null;
+            link: {
+                text: string | null;
+                target: {
+                    type: string;
+                    id: string;
+                    title: string;
+                    path: string | null;
+                    canonicalUrl: string | null;
+                    url: string | null;
+                };
+                href: string | null;
+            } | null;
+        };
         /** CommunityResource */
         CommunityResource: {
             id: string;
@@ -2186,6 +2214,7 @@ export interface components {
             hero: {
                 /** @enum {string} */
                 variant: "large" | "compact" | "none";
+                title: string | null;
                 showSearch: boolean;
                 searchPlaceholder: string | null;
                 description: string | null;
@@ -2214,7 +2243,7 @@ export interface components {
             /** @enum {string} */
             background: "none" | "muted" | "accent" | "dark";
             columns: {
-                widgets: (components["schemas"]["TextWidgetResource"] | components["schemas"]["HighlightsWidgetResource"] | components["schemas"]["FeaturedLinksWidgetResource"] | components["schemas"]["PageCardsWidgetResource"] | components["schemas"]["QuickSearchWidgetResource"] | components["schemas"]["DocumentCollectionWidgetResource"])[];
+                widgets: (components["schemas"]["TextWidgetResource"] | components["schemas"]["HighlightsWidgetResource"] | components["schemas"]["FeaturedLinksWidgetResource"] | components["schemas"]["PageCardsWidgetResource"] | components["schemas"]["QuickSearchWidgetResource"] | components["schemas"]["DocumentCollectionWidgetResource"] | components["schemas"]["CardWidgetResource"])[];
             }[];
         };
         /** PageSummaryResource */
@@ -2627,6 +2656,11 @@ export interface components {
             /** @description The site's address in this environment, with no trailing slash. */
             baseUrl: string;
             isPrimary: boolean;
+            /**
+             * @description A second line under the name in a subsite's header, like
+             *     "at Government Peak". Null for none.
+             */
+            tagline: string | null;
             /** @description One of the themes the website defines, like `default`. */
             theme: components["schemas"]["SiteTheme"];
             /**
@@ -2673,6 +2707,7 @@ export interface components {
                 header: components["schemas"]["MenuResource"] | null;
                 footer: components["schemas"]["MenuResource"] | null;
                 utility: components["schemas"]["MenuResource"] | null;
+                main: components["schemas"]["MenuResource"] | null;
             };
         };
         /** SiteSummaryResource */

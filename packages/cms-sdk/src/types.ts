@@ -156,6 +156,7 @@ export type DocumentCollectionWidget = Extract<
   PageLayoutWidget,
   { type: 'documentCollection' }
 >;
+export type CardWidget = Extract<PageLayoutWidget, { type: 'card' }>;
 /** An icon class, like `icon-[mdi--pets]`, a featured link can show. */
 export type PageIcon = Schemas['PageIcon'];
 
