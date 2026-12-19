@@ -4,13 +4,23 @@ import type { Site } from '@msb/cms-sdk';
 import { visibleMenuItems } from '@/utils/menuItems';
 import { HeaderMenuItems, UtilityMenu } from './MenuItems';
 import { SiteLogo } from './SiteLogo';
+import { SubsiteHeader } from './SubsiteHeader';
 
 /**
  * The site's utility menu, logo, and header menu, all from the site's CMS
- * record. A site with no header menu (or none of whose items can be shown)
+ * record. A subsite (not the primary site) gets its own layout instead. A site with no header menu (or none of whose items can be shown)
  * gets no nav and no mobile menu button.
  */
 export function SiteHeader({ site }: { site: Site }) {
+  if (!site.isPrimary) {
+    return (
+      <>
+        <UtilityMenu menu={site.menus.utility} />
+        <SubsiteHeader site={site} />
+      </>
+    );
+  }
+
   const items = site.menus.header
     ? visibleMenuItems(site.menus.header.items, { actions: false })
     : [];
