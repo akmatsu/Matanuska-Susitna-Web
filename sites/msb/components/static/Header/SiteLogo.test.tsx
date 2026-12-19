@@ -32,13 +32,14 @@ function site(overrides: Partial<Site> = {}): Site {
     pathPrefix: null,
     baseUrl: 'https://matsu.gov',
     isPrimary: true,
+    tagline: null,
     theme: 'default',
     themeColors: null,
     logo: seal,
     seo: { description: null, shareImage: null },
     homePage: null,
     footer: { contact: null, address: null, hours: null },
-    menus: { header: null, footer: null, utility: null },
+    menus: { main: null, header: null, footer: null, utility: null },
     ...overrides,
   };
 }
@@ -48,6 +49,7 @@ const planning = site({
   name: 'Planning',
   pathPrefix: 'planning',
   isPrimary: false,
+  tagline: null,
   logo: { ...seal, description: 'Planning logo', width: 400, height: 100 },
 });
 

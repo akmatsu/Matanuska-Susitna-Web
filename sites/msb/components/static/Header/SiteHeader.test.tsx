@@ -82,13 +82,14 @@ function site(menus: Partial<Site['menus']> = {}): Site {
     pathPrefix: null,
     baseUrl: 'https://matsu.gov',
     isPrimary: true,
+    tagline: null,
     theme: 'default',
     themeColors: null,
     logo: null,
     seo: { description: null, shareImage: null },
     homePage: null,
     footer: { contact: null, address: null, hours: null },
-    menus: { header, footer: null, utility: null, ...menus },
+    menus: { main: null, header, footer: null, utility: null, ...menus },
   };
 }
 

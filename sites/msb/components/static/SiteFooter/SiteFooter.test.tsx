@@ -102,6 +102,7 @@ function site(overrides: Partial<Site> = {}): Site {
     pathPrefix: null,
     baseUrl: 'https://matsu.gov',
     isPrimary: true,
+    tagline: null,
     theme: 'default',
     themeColors: null,
     logo: null,
@@ -119,7 +120,7 @@ function site(overrides: Partial<Site> = {}): Site {
       address,
       hours: 'Mon.-Fri. 8 AM - 5 PM',
     },
-    menus: { header: null, footer, utility: null },
+    menus: { main: null, header: null, footer, utility: null },
     ...overrides,
   };
 }
@@ -164,7 +165,8 @@ describe('SiteFooter', () => {
       site({
         key: 'parks',
         isPrimary: false,
-        menus: { header: null, footer: employeesOnlySignIn, utility: null },
+        tagline: null,
+        menus: { main: null, header: null, footer: employeesOnlySignIn, utility: null },
       }),
     );
     expect(subsite).not.toContain('Login');
@@ -199,6 +201,7 @@ describe('SiteFooter', () => {
     const loose = render(
       site({
         menus: {
+          main: null,
           header: null,
           utility: null,
           footer: {
@@ -220,7 +223,7 @@ describe('SiteFooter', () => {
 
   it('renders no nav when the site has no footer menu', () => {
     const none = render(
-      site({ menus: { header: null, footer: null, utility: null } }),
+      site({ menus: { main: null, header: null, footer: null, utility: null } }),
     );
     expect(none).not.toContain('<nav');
     expect(none).toContain('Return to top');
