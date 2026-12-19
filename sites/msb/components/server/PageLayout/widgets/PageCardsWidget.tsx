@@ -109,6 +109,7 @@ export function PageCardsWidget({
                     // hero's focus point. It isn't part of the file.
                     src={item.heroImage.split('?')[0]}
                     alt=""
+                    sizes="(min-width: 64rem) 33vw, 100vw"
                     loading="lazy"
                     className="object-cover"
                     fill

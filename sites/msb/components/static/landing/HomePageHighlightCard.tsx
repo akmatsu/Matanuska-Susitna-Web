@@ -36,6 +36,8 @@ export function HomePageHighlightCard(props: {
           <Image
             src={item.image.split('?')[0]} // Remove query params
             alt={props.imageAlt ?? 'Featured Image of ' + item.title}
+            // Cards sit in grids of up to three across.
+            sizes="(min-width: 64rem) 33vw, 100vw"
             loading="lazy"
             className="aspect-[2] h-full w-full object-cover"
             fill

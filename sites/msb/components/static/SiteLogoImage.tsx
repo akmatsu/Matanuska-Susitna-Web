@@ -1,5 +1,6 @@
 import type { CmsImage } from '@msb/cms-sdk';
 import Image from 'next/image';
+import { cmsImageUrl } from '@/utils/cmsImageUrl';
 
 /**
  * A site's logo from the CMS, shown at a fixed height with its own width.
@@ -19,7 +20,8 @@ export function SiteLogoImage({
   height: number;
   className?: string;
 }) {
-  if (!logo?.url) return null;
+  const src = cmsImageUrl(logo?.url);
+  if (!logo || !src) return null;
 
   const width =
     logo.width && logo.height
@@ -28,7 +30,7 @@ export function SiteLogoImage({
 
   return (
     <Image
-      src={logo.url}
+      src={src}
       alt={logo.description}
       width={width}
       height={height}
