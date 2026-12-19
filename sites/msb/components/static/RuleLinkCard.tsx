@@ -6,7 +6,7 @@ import { CardLinkText } from './CardLinkText';
  * A text card with a rule down its left side, like the "Plan Your Visit"
  * columns. It has no border or background of its own, so it sits on the
  * section's background and keeps the section's text color. The rule uses
- * the site's `rule-accent` color. The whole card is one link, and its text
+ * the site's `surface-primary` color, like the header strip. The whole card is one link, and its text
  * starts with the title.
  */
 export function RuleLinkCard(props: {
@@ -33,7 +33,9 @@ export function RuleLinkCard(props: {
       href={props.href}
       className={clsx(
         'group focus-ring flex flex-col gap-2 border-l-[3px] px-7 py-8 text-inherit no-underline',
-        props.onDark ? 'border-section-dark-foreground' : 'border-rule-accent',
+        props.onDark
+          ? 'border-section-dark-foreground'
+          : 'border-surface-primary',
         props.className,
       )}
     >

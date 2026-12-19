@@ -3,7 +3,7 @@ import clsx from 'clsx';
 /**
  * The link text at the bottom of a card, like "Explore the Chalet". The
  * whole card is already one link, so this is a plain `span`, not a second
- * link. The arrow is decoration.
+ * link. It is underlined so it reads as a link. The arrow is decoration.
  */
 export function CardLinkText(props: {
   children: React.ReactNode;
@@ -14,7 +14,7 @@ export function CardLinkText(props: {
   return (
     <span
       className={clsx(
-        'flex items-center gap-1 font-semibold transition-colors',
+        'flex items-center gap-1 font-semibold underline underline-offset-2 transition-colors',
         props.inherit
           ? 'text-inherit'
           : 'text-primary group-hover:text-primary-dark',
