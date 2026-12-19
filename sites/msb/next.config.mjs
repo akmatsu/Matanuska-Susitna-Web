@@ -17,6 +17,9 @@ const nextConfig = {
   },
 
   images: {
+    // Next blocks images that resolve to a private IP, and the local CMS
+    // at localhost:8000 resolves to 127.0.0.1. Only allowed in development.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
     remotePatterns: [
       new URL('https://d1159zutbdy4l.cloudfront.net/**'),
       new URL('https://images.matsu.gov/**'),

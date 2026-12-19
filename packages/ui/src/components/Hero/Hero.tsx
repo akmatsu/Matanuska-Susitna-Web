@@ -53,6 +53,10 @@ export function Hero({
           src={url}
           fill
           alt={alt}
+          // The hero spans the page and sits at the top, so it is the
+          // largest paint and should not wait to load.
+          sizes="100vw"
+          loading="eager"
           style={{ objectPosition: pos, objectFit: 'cover' }}
           className="absolute top-0 z-0"
         />
