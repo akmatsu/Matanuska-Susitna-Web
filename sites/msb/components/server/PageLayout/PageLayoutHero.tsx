@@ -76,8 +76,8 @@ function HeroButtons({ buttons }: { buttons: HeroButton[] }) {
 }
 
 /**
- * The top of a page built in the layout editor. The page title is always
- * the visible h1. The image is decoration (the h1 says what the page is),
+ * The top of a page built in the layout editor. The visible h1 is the
+ * hero's own title when the editor set one, otherwise the page title. The image is decoration (the h1 says what the page is),
  * so it has empty alt text.
  */
 export function PageLayoutHero(props: {
@@ -87,6 +87,7 @@ export function PageLayoutHero(props: {
   siteKey: string;
 }) {
   const variant = heroVariant(props.hero?.variant);
+  const title = headingText(props.hero?.title) ?? props.title;
   const description = headingText(props.hero?.description);
   const buttons = heroButtons(props.hero);
   const search = props.hero?.showSearch ? (
@@ -100,7 +101,7 @@ export function PageLayoutHero(props: {
   if (variant === 'none') {
     return (
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-12">
-        <h1 className="text-4xl font-bold">{props.title}</h1>
+        <h1 className="text-4xl font-bold">{title}</h1>
         {description && <p className="text-lg">{description}</p>}
         {search}
         <HeroButtons buttons={buttons} />
@@ -113,8 +114,8 @@ export function PageLayoutHero(props: {
   // with `px-4`), so its left edge lines up with the page below it.
   const panel = (
     <div className="mx-auto w-full max-w-6xl px-4">
-      <div className="bg-surface-primary/90 flex w-full max-w-xl flex-col gap-4 rounded-sm px-6 py-5 text-left text-white backdrop-blur-sm">
-        <h1 className="text-3xl font-bold md:text-4xl">{props.title}</h1>
+      <div className="bg-surface-primary/85 flex w-full max-w-xl flex-col gap-4 rounded-sm px-6 py-5 text-left text-white backdrop-blur-sm">
+        <h1 className="text-3xl font-bold md:text-4xl">{title}</h1>
         {description && <p className="text-lg md:text-xl">{description}</p>}
         {search}
         <HeroButtons buttons={buttons} />
