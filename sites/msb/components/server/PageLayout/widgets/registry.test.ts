@@ -47,6 +47,7 @@ describe('WIDGETS', () => {
   it('lists every widget type in the spec', () => {
     expect(Object.keys(WIDGETS).sort()).toEqual(
       [
+        'card',
         'documentCollection',
         'featuredLinks',
         'highlights',

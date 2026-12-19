@@ -39,6 +39,7 @@ vi.mock('@/components/client/search/SearchDynamicWrapper', () => ({
 }));
 
 import type {
+  CardWidget as CardData,
   DocumentCollectionWidget as DocumentCollectionData,
   FeaturedLinksWidget as FeaturedLinksData,
   HighlightsWidget as HighlightsData,
@@ -47,6 +48,7 @@ import type {
 } from '@msb/cms-sdk';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { PAGE_ICON_CLASSES, pageIconClass } from '@/utils/pageIcons';
+import { CardWidget, parseCardWidget } from './CardWidget';
 import {
   DocumentCollectionWidget,
   parseDocumentCollectionWidget,
@@ -488,7 +490,7 @@ describe('FeaturedLinksWidget', () => {
       />,
     );
 
-    expect(html).toContain('border-rule-accent');
+    expect(html).toContain('border-surface-primary');
     expect(html).not.toContain('rounded-full');
     expect(html).toContain('@5xl:grid-cols-4');
     expect(linkTexts(html)).toHaveLength(1);
@@ -704,5 +706,92 @@ describe('DocumentCollectionWidget', () => {
 
     expect(html).not.toContain('<h3');
     expect(html).toContain('Planning forms');
+  });
+});
+
+describe('CardWidget', () => {
+  const card: CardData = {
+    type: 'card',
+    key: 'c',
+    title: 'The Chalet',
+    description: 'A scenic venue.',
+    layout: 'imageLeft',
+    image: {
+      url: 'https://images.matsu.gov/chalet.jpg',
+      alt: 'The Chalet',
+      width: 800,
+      height: 600,
+    },
+    link: {
+      text: 'Explore the Chalet',
+      target: {
+        type: 'park',
+        id: '1',
+        title: 'The Chalet',
+        path: '/chalet',
+        canonicalUrl: null,
+        url: null,
+      },
+      href: '/chalet',
+    },
+  };
+
+  it('shows an image-left card as one link starting with the title', () => {
+    const html = renderToStaticMarkup(
+      <CardWidget widget={card} context={context} />,
+    );
+
+    expect(html).toContain('@xs:flex-row');
+    expect(html).toContain('alt="The Chalet"');
+    expect(html).toMatch(/<h3 [^>]*>The Chalet<\/h3>/);
+    expect(linkTexts(html)).toHaveLength(1);
+    expect(linkTexts(html)[0]).toMatch(/^The Chalet.*Explore the Chalet$/);
+  });
+
+  it('shows a stacked card with decorative alt and no link text', () => {
+    const html = renderToStaticMarkup(
+      <CardWidget
+        widget={{
+          ...card,
+          layout: 'stacked',
+          image: { ...card.image!, alt: null },
+          link: { ...card.link!, text: null },
+        }}
+        context={context}
+      />,
+    );
+
+    expect(html).toContain('alt=""');
+    expect(html).not.toContain('@xs:flex-row');
+    expect(linkTexts(html)).toEqual(['The Chalet  A scenic venue.']);
+  });
+
+  it('shows a card with no image and no link as plain content', () => {
+    const html = renderToStaticMarkup(
+      <CardWidget
+        widget={{ ...card, layout: 'imageRight', image: null, link: null }}
+        context={context}
+      />,
+    );
+
+    expect(html).not.toContain('<a ');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('A scenic venue.');
+  });
+
+  it('parses: needs a key and title, drops unsafe parts, defaults the layout', () => {
+    expect(parseCardWidget(loose(card, { key: '' }))).toBeNull();
+    expect(parseCardWidget(loose(card, { title: ' ' }))).toBeNull();
+
+    const parsed = parseCardWidget(
+      loose(card, {
+        layout: 'diagonal',
+        image: { ...card.image, url: 'javascript:alert(1)' },
+        link: { ...card.link, href: 'javascript:alert(1)' },
+      }),
+    );
+    expect(parsed?.layout).toBe('stacked');
+    expect(parsed?.image).toBeNull();
+    expect(parsed?.link).toBeNull();
   });
 });
