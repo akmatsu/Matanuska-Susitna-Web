@@ -74,9 +74,11 @@ const BoardDirectoryDisplay: FC<BoardDirectoryDisplayProps> = ({ data }) => {
 
 const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
   const isVacancy = !member.FirstName && member.LastName === 'vacancy';
+  // Some spreadsheet rows already have a period after the initial.
+  const middleInitial = member['Middle Initial']?.trim().replace(/\.+$/, '');
   const fullName = [
     member.FirstName,
-    member['Middle Initial'] ? `${member['Middle Initial']}.` : undefined,
+    middleInitial ? `${middleInitial}.` : undefined,
     member.LastName,
   ]
     .filter(Boolean)
@@ -158,7 +160,7 @@ const DirectoryCard: FC<{ member: DirectoryMember }> = async ({ member }) => {
       <CardHeader>
         <div className="mb-2">
           <CardTitle as="h2">
-            {fullName.replace(/\.\./gi, '') || 'Board Member'}{' '}
+            {fullName || 'Board Member'}{' '}
             {member.MemberTitle ? `- ${member.MemberTitle}` : ''}
           </CardTitle>
           {member.BoardPosition || member.Company ? (
