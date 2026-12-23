@@ -29,14 +29,11 @@ export function PublicNoticeView({
           pageType: 'PublicNotice',
           typeLabel: 'Public Notice',
         }),
-        // Related notices are page summaries, without urgency or dates, so
-        // the cards keep the CMS's order.
+        // Related notices are page summaries, which have no hero image.
         publicNotices: topPublicNotices(notice.relatedPublicNotices).map(
           (related) => ({
             ...related,
             heroImage: null,
-            urgency: null,
-            publishAt: null,
           }),
         ),
       }}

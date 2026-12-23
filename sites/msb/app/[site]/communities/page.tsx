@@ -29,12 +29,11 @@ export default async function Communities({
       sort: 'title',
       revalidate: NEXT_DEFAULT_REVALIDATE,
     }),
-    // Upcoming events of published communities. Keystone sorted these
-    // latest start first, and that order is kept.
+    // The next upcoming events of published communities, soonest first.
     listEvents({
       site,
       filter: { upcoming: true, hasCommunity: true },
-      sort: '-startDate',
+      sort: 'startDate',
       perPage: 4,
       revalidate: NEXT_DEFAULT_REVALIDATE,
     }),
