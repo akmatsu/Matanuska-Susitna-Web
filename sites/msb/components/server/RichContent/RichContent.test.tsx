@@ -17,7 +17,9 @@ vi.mock('@matsugov/ui', () => ({
 }));
 
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { ReactElement } from 'react';
 import type { ContentReferences, TipTapDoc } from '@msb/cms-sdk';
+import { createNodeMapping } from './nodes';
 import { RichContent } from './RichContent';
 import keystoneConverted from './__fixtures__/keystone-converted.json';
 
@@ -170,6 +172,40 @@ describe('RichContent with untrusted content', () => {
       }),
     );
     expect(html).toContain('allow="fullscreen; autoplay"');
+  });
+
+  it.each([
+    [400, 'width:400px'],
+    ['400', 'width:400px'],
+    ['50%', 'width:50%'],
+  ])('shows an image resized in the Laravel editor (%s)', (width, style) => {
+    const html = render(
+      doc(
+        paragraph({
+          type: 'image',
+          attrs: { src: 'https://img.example/a.png', width, height: 300 },
+        }),
+      ),
+    );
+    expect(html).toContain(`${style};display:block`);
+    expect(html).toContain('height:auto;max-width:100%');
+    expect(html).not.toContain('300');
+  });
+
+  it.each([
+    ['a height percentage', { height: '50%' }, 50],
+    ['a ratio left in alt', { alt: '0.50' }, 50],
+    ['a number in alt that is not a ratio', { alt: '2024' }, 100],
+    ['no size', {}, 100],
+  ])('sizes an image from %s', (_, attrs, imgSize) => {
+    const { image } = createNodeMapping({ documentCollections: {} });
+    const figure = image({
+      node: {
+        type: 'image',
+        attrs: { src: 'https://img.example/a.png', ...attrs },
+      },
+    }) as ReactElement<{ children: ReactElement[] }>;
+    expect(figure.props.children[0].props).toMatchObject({ imgSize });
   });
 
   it('drops images with unsafe sources', () => {
