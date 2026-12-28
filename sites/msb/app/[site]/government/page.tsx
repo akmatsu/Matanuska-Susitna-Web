@@ -50,16 +50,16 @@ export default async function GovernmentPage({
 
   const elected = [
     {
-      title: mayor?.data.title,
-      description: mayor?.data.description,
-      href: '/mayor',
-      icon: 'icon-[mdi--account-tie-woman]',
-    },
-    {
       title: assembly?.data.title,
       description: assembly?.data.description,
       href: '/assembly',
       icon: 'icon-[mdi--account-group]',
+    },
+    {
+      title: mayor?.data.title,
+      description: mayor?.data.description,
+      href: '/mayor',
+      icon: 'icon-[mdi--account-tie-woman]',
     },
   ];
 
