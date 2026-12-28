@@ -71,13 +71,38 @@ function calloutColor(color?: string | null): CalloutColor {
   }
 }
 
-/** Keystone stores a markdown image's size ratio as a height like "150%". */
-function imageSizePercent(height: unknown) {
+/**
+ * An image's size, as `MdImage` props. The editors store it differently:
+ * - The Laravel editor sets `width` in pixels when an image is resized. Its
+ *   `height` is left out, so the image keeps its shape on narrow screens.
+ * - Keystone sets `height` to a percentage, like "50%".
+ * - Keystone leaves the ratio in `alt`, like "0.50", when the image shares
+ *   its line with something else or is in a table cell.
+ */
+function imageSize(attrs?: {
+  width?: unknown;
+  height?: unknown;
+  alt?: string | null;
+}): { fixedWidth: string | number } | { imgSize: number } {
+  const width = safeSize(attrs?.width);
+  if (width !== undefined && parseFloat(String(width)) > 0) {
+    // React only adds "px" to numbers, so "400" has to become 400.
+    return { fixedWidth: Number.isNaN(Number(width)) ? width : Number(width) };
+  }
+
+  const height = attrs?.height;
   if (typeof height === 'string' && height.trim().endsWith('%')) {
     const value = parseFloat(height);
-    if (Number.isFinite(value) && value > 0) return value;
+    if (Number.isFinite(value) && value > 0) return { imgSize: value };
   }
-  return 100;
+
+  // Keystone always writes two decimals, so an alt like "2024" is not a ratio.
+  const alt = attrs?.alt?.trim() ?? '';
+  if (/^\d+\.\d{2}$/.test(alt) && Number(alt) > 0) {
+    return { imgSize: Number(alt) * 100 };
+  }
+
+  return { imgSize: 100 };
 }
 
 /** Older markdown stored the size ratio in alt, so numeric alts aren't real alt text. */
@@ -233,7 +258,7 @@ export function createNodeMapping(context: {
           <MdImage
             src={src}
             title={title ?? undefined}
-            imgSize={imageSizePercent(node.attrs?.height)}
+            {...imageSize(node.attrs)}
             alt={imageAlt(node.attrs?.alt, title)}
           />
           <span className="mx-auto flex max-w-lg justify-center text-sm">
