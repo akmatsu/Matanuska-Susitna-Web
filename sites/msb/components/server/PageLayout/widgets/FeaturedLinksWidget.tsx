@@ -3,6 +3,7 @@ import { LinkIconCard } from '@/components/static/LinkIconCard';
 import { RuleLinkCard } from '@/components/static/RuleLinkCard';
 import { ToolbeltButton } from '@/components/static/Page/toolbeltHighlight';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
+import { resolveIcon, resolveVisual } from '@/utils/cmsVisual';
 import { pageIconClass } from '@/utils/pageIcons';
 import { headingText } from '../headings';
 import {
@@ -42,8 +43,10 @@ const FIRST_IN_ROW: Record<WidgetColumns, string> = {
 };
 
 /**
- * Keeps a link that has a label and a safe `href`. An icon this build
- * doesn't know is dropped, and the link shows without it.
+ * Keeps a link that has a label and a safe `href`. An old `icon` this build
+ * doesn't know is dropped, and the link shows without it. `visual` is kept
+ * as sent: `resolveVisual` checks it, and a logo's address, when it is
+ * drawn.
  */
 function parseFeaturedLink(raw: Record<string, unknown>): FeaturedLink | null {
   const item = raw as FeaturedLink;
@@ -82,7 +85,7 @@ export function parseFeaturedLinksWidget(
 /**
  * Links picked by editors, each with an icon. `buttons` shows small square
  * icon buttons (like the home page toolbelt); `cards` shows wider cards
- * with a title and description; `rules` shows text cards with a rule down
+ * with a title and description, and an icon or a logo; `rules` shows text cards with a rule down
  * the left side and no icon.
  */
 export function FeaturedLinksWidget({
@@ -114,7 +117,7 @@ export function FeaturedLinksWidget({
           {widget.variant === 'buttons' ? (
             <ToolbeltButton
               href={item.href ?? ''}
-              icon={item.icon}
+              visual={resolveIcon(item.visual, item.icon)}
               label={item.label}
               className="h-full w-full"
             />
@@ -131,7 +134,7 @@ export function FeaturedLinksWidget({
           ) : (
             <LinkIconCard
               href={item.href ?? ''}
-              icon={item.icon}
+              visual={resolveVisual(item.visual, item.icon)}
               title={item.label}
               description={item.description}
               linkText={item.linkText}

@@ -13,7 +13,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import type { Menu, MenuItem, Site } from '@msb/cms-sdk';
+import type { IconVisual, Menu, MenuItem, Site } from '@msb/cms-sdk';
 import { SiteHeader } from './SiteHeader';
 
 function item(overrides: Partial<MenuItem> = {}): MenuItem {
@@ -93,6 +93,14 @@ function site(menus: Partial<Site['menus']> = {}): Site {
   };
 }
 
+// An icon that isn't in the old fixed list.
+const rocket: IconVisual = {
+  type: 'icon',
+  key: 'mdi:rocket',
+  viewBox: '0 0 24 24',
+  nodes: [['path', { d: 'M3,3V21H21V3' }]],
+};
+
 const count = (html: string, text: string) => html.split(text).length - 1;
 
 describe('SiteHeader', () => {
@@ -127,9 +135,48 @@ describe('SiteHeader', () => {
     expect(html).toMatch(/href="\/search"[^>]*title="Search"/);
     expect(html).toMatch(/href="\/search"[^>]*aria-label="Search"/);
     expect(html).toContain(
-      'aria-hidden="true" class="icon-[mdi--magnify] size-6 mr-2 shrink-0 lg:mr-0"',
+      'aria-hidden="true" class="size-6 mr-2 shrink-0 lg:mr-0 icon-[mdi--magnify]"',
     );
     expect(html).toContain('<span class="lg:hidden">Search</span>');
+  });
+
+  describe('an icon-only button with a visual', () => {
+    const renderSearch = (overrides: Partial<MenuItem>) =>
+      renderToStaticMarkup(
+        <SiteHeader
+          site={site({
+            header: menu('h', [
+              item({
+                label: 'Search',
+                kind: 'cta',
+                href: '/search',
+                iconOnly: true,
+                ...overrides,
+              }),
+            ]),
+          })}
+        />,
+      );
+
+    it('draws the visual and keeps its name', () => {
+      const html = renderSearch({ icon: null, visual: rocket });
+
+      expect(html).toMatch(/href="\/search"[^>]*aria-label="Search"/);
+      expect(html).toMatch(
+        /<svg [^>]*aria-hidden="true"[^>]*class="size-6 mr-2 shrink-0 lg:mr-0"/,
+      );
+      expect(html).toContain('<span class="lg:hidden">Search</span>');
+    });
+
+    it('shows its label when there is no icon to draw', () => {
+      for (const visual of [null, { ...rocket, nodes: [] }]) {
+        const html = renderSearch({ icon: 'magnify', visual });
+
+        expect(html).not.toContain('mdi--magnify');
+        expect(html).not.toContain('<span class="lg:hidden">');
+        expect(html).toMatch(/<a [^>]*href="\/search"[^>]*>Search<\/a>/);
+      }
+    });
   });
 
   it('opens new tab links in a new tab and says so', () => {

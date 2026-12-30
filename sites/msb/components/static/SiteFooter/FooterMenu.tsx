@@ -1,7 +1,8 @@
 import { FooterLink, FooterSection, FooterSocialIcon } from '@matsugov/ui';
-import type { Menu } from '@msb/cms-sdk';
+import type { Menu, MenuItem } from '@msb/cms-sdk';
 import NextLink from 'next/link';
-import { isSocialIcon, menuIconClass } from '@/utils/menuIcons';
+import { menuItemIcon } from '@/utils/cmsVisual';
+import { isSocialIcon } from '@/utils/menuIcons';
 import {
   NEW_TAB_TEXT,
   newTabProps,
@@ -10,6 +11,7 @@ import {
   type MenuLinkItem,
   type VisibleMenuItem,
 } from '@/utils/menuItems';
+import { CmsVisual } from '../CmsVisual';
 import { FooterAuthButtonController } from './FooterAuthButtonController';
 import { FooterCookieButton } from './FooterCookieButton';
 
@@ -34,6 +36,26 @@ function footerColumns(items: VisibleMenuItem[]) {
   return columns;
 }
 
+/**
+ * The CMS icons that make a footer link a round social media button. The
+ * CMS keeps its brand icons in its own `msb` library, not in `mdi`.
+ */
+const SOCIAL_ICON_KEYS: ReadonlySet<string> = new Set([
+  'msb:facebook',
+  'msb:twitter',
+  'msb:youtube',
+  'msb:instagram',
+  'mdi:rss',
+]);
+
+/** Whether a link's icon marks it as a social media link. */
+function isSocialLink(item: MenuItem) {
+  // Missing (not null) means an older CMS, which only sends `icon`.
+  return item.visual === undefined
+    ? isSocialIcon(item.icon)
+    : item.visual !== null && SOCIAL_ICON_KEYS.has(item.visual.key);
+}
+
 function FooterMenuItem({ item }: { item: FooterItem }) {
   if (item.kind === 'action') {
     switch (item.action) {
@@ -46,14 +68,14 @@ function FooterMenuItem({ item }: { item: FooterItem }) {
     }
   }
 
-  const icon = menuIconClass(item.icon);
-  if (icon && isSocialIcon(item.icon)) {
+  const icon = menuItemIcon(item);
+  if (icon && isSocialLink(item)) {
     return (
       <FooterSocialIcon
         as={NextLink}
         href={item.href}
         label={item.newTab ? `${item.label} ${NEW_TAB_TEXT}` : item.label}
-        iconClassName={icon}
+        icon={<CmsVisual visual={icon} className="size-8 text-white" />}
         {...newTabProps(item)}
       />
     );

@@ -1,14 +1,17 @@
 import clsx from 'clsx';
 import Link from 'next/link';
+import type { DrawableVisual } from '@/utils/cmsVisual';
 import { CardLinkText } from './CardLinkText';
+import { CmsVisual } from './CmsVisual';
 
 /**
- * A link card with a round icon beside the title. The icon is decoration,
- * so screen readers read only the title and description.
+ * A link card with a round icon or a logo beside the title. They are
+ * decoration, so screen readers read only the title and description. A
+ * card without one shows only its text.
  */
 export function LinkIconCard(props: {
   href: string;
-  icon?: string | null;
+  visual?: DrawableVisual | null;
   title?: string | null;
   description?: string | null;
   /** Optional link text under the description, like "View plans". */
@@ -30,14 +33,20 @@ export function LinkIconCard(props: {
         props.className,
       )}
     >
-      <div className="bg-msb-base-lightest flex h-fit w-full items-center justify-center p-4 md:h-full md:w-fit">
-        <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-20 items-center justify-center rounded-full p-4 transition-colors">
-          <span
-            aria-hidden="true"
-            className={clsx('size-full text-white', props.icon)}
-          />
+      {props.visual && (
+        <div className="bg-msb-base-lightest flex h-fit w-full items-center justify-center p-4 md:h-full md:w-fit">
+          {props.visual.type === 'logo' ? (
+            <CmsVisual visual={props.visual} className="size-20" />
+          ) : (
+            <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-20 items-center justify-center rounded-full p-4 transition-colors">
+              <CmsVisual
+                visual={props.visual}
+                className="size-full text-white"
+              />
+            </div>
+          )}
         </div>
-      </div>
+      )}
       <div className="p-4">
         <Heading className="text-primary group-hover:text-primary-dark transitions-colors text-xl font-semibold">
           {props.title}

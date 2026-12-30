@@ -1,6 +1,8 @@
 import type { FeaturedItem } from '@msb/cms-sdk';
 import clsx from 'clsx';
 import Link from 'next/link';
+import { resolveIcon, type DrawableIcon } from '@/utils/cmsVisual';
+import { CmsVisual } from '../CmsVisual';
 import { internalLinkHref } from './PageActions';
 
 export function ToolbeltHighlight(props: { item: FeaturedItem }) {
@@ -12,7 +14,7 @@ export function ToolbeltHighlight(props: { item: FeaturedItem }) {
   return (
     <ToolbeltButton
       href={url}
-      icon={item.icon}
+      visual={resolveIcon(item.visual, item.icon)}
       label={item.linkedItem?.label || item.linkedItem?.target?.title}
     />
   );
@@ -21,11 +23,12 @@ export function ToolbeltHighlight(props: { item: FeaturedItem }) {
 /**
  * A square link with a round icon above its label. Used by the home page
  * toolbelt and the page layout's `featuredLinks` buttons. The icon is
- * decoration, so screen readers read only the label.
+ * decoration, so screen readers read only the label. Without an icon only
+ * the label shows.
  */
 export function ToolbeltButton(props: {
   href: string;
-  icon?: string | null;
+  visual?: DrawableIcon | null;
   label?: string | null;
   /** Width classes. Default: a fixed width of `w-28`. */
   className?: string;
@@ -39,12 +42,11 @@ export function ToolbeltButton(props: {
         props.className ?? 'w-28',
       )}
     >
-      <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-14 items-center justify-center rounded-full transition-colors">
-        <span
-          aria-hidden="true"
-          className={clsx('iconify size-8 text-white', props.icon)}
-        ></span>
-      </div>
+      {props.visual && (
+        <div className="bg-primary group-hover:bg-primary-dark flex aspect-square size-14 items-center justify-center rounded-full transition-colors">
+          <CmsVisual visual={props.visual} className="size-8 text-white" />
+        </div>
+      )}
       <span className="text-sm">{props.label}</span>
     </Link>
   );

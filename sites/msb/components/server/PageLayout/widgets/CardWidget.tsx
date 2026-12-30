@@ -5,6 +5,7 @@ import {
 } from '@/components/server/RichContent/safeUrl';
 import { ImageLinkCard } from '@/components/static/ImageLinkCard';
 import { cmsImageUrl } from '@/utils/cmsImageUrl';
+import { resolveVisual } from '@/utils/cmsVisual';
 import { oneOf, text, widgetKey } from './parse';
 import type { WidgetProps } from './types';
 import { widgetHeadingLevels } from './WidgetHeading';
@@ -13,7 +14,8 @@ const CARD_LAYOUTS = ['stacked', 'imageLeft', 'imageRight'] as const;
 
 /**
  * Keeps a card that has a title. An unsafe image or link is dropped, and
- * the card shows without it.
+ * the card shows without it. `visual` is kept as sent, because
+ * `resolveVisual` checks it when it is drawn.
  */
 export function parseCardWidget(raw: CardWidgetData): CardWidgetData | null {
   const key = widgetKey(raw);
@@ -40,7 +42,8 @@ export function parseCardWidget(raw: CardWidgetData): CardWidgetData | null {
 }
 
 /**
- * One card with an optional image, description and link. With a link, the
+ * One card with an optional image, icon or logo, description and link. The
+ * icon or logo sits beside the title. With a link, the
  * whole card is one link whose text starts with the title. The card has its
  * own white background, so it reads on every section color. The layout
  * only matters when there is an image.
@@ -53,6 +56,7 @@ export function CardWidget({ widget, context }: WidgetProps<CardWidgetData>) {
     <ImageLinkCard
       href={widget.link?.href}
       title={widget.title}
+      visual={resolveVisual(widget.visual)}
       layout={widget.layout}
       image={widget.image?.url.split('?')[0]}
       imageAlt={widget.image?.alt}

@@ -14,6 +14,7 @@ import {
   listPublicNotices,
 } from '@msb/cms-sdk';
 import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
+import { resolveIcon } from '@/utils/cmsVisual';
 import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
 import clsx from 'clsx';
 import { notFound } from 'next/navigation';
@@ -48,17 +49,21 @@ export default async function GovernmentPage({
   const publicNotices = notices.data;
   const highlights = page.highlights.slice(0, 2);
 
+  // These two cards always show an icon: the page's own when the CMS has
+  // one, otherwise the one here.
   const elected = [
     {
       title: assembly?.data.title,
       description: assembly?.data.description,
       href: '/assembly',
+      visual: resolveIcon(assembly?.data.visual),
       icon: 'icon-[mdi--account-group]',
     },
     {
       title: mayor?.data.title,
       description: mayor?.data.description,
       href: '/mayor',
+      visual: resolveIcon(mayor?.data.visual),
       icon: 'icon-[mdi--account-tie-woman]',
     },
   ];
@@ -85,6 +90,7 @@ export default async function GovernmentPage({
                     <DarkFlatCard
                       key={e.title}
                       title={e.title!}
+                      visual={e.visual}
                       icon={e.icon}
                       href={e.href}
                       description={e.description || null}
@@ -102,7 +108,7 @@ export default async function GovernmentPage({
                       <DarkFlatCard
                         key={o.id}
                         title={o.title}
-                        icon={o.icon}
+                        visual={resolveIcon(o.visual, o.icon)}
                         href={`/departments/${o.slug}`}
                         description={o.description || null}
                         className="h-full w-full"

@@ -1,7 +1,9 @@
 import clsx from 'clsx';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { DrawableVisual } from '@/utils/cmsVisual';
 import { CardLinkText } from './CardLinkText';
+import { CmsVisual } from './CmsVisual';
 
 export type ImageLinkCardLayout = 'imageLeft' | 'imageRight' | 'stacked';
 
@@ -17,6 +19,9 @@ const LAYOUT_CLASSES: Record<ImageLinkCardLayout, string> = {
  * the title first. The image is decoration unless `imageAlt` is given.
  * Without an `href` the card is plain content and has no link.
  *
+ * A card can also have a small icon or logo beside its title, with or
+ * without an image. It is decoration, like the image.
+ *
  * The side layouts stack the image above the text when the card is
  * narrower than 20rem. That is a container query on the card's own
  * wrapper, so it follows the space the card gets, not the screen.
@@ -31,6 +36,8 @@ export function ImageLinkCard(props: {
   imageAlt?: string | null;
   /** An image address without its `?position=` query. */
   image?: string | null;
+  /** An icon or logo to show beside the title. */
+  visual?: DrawableVisual | null;
   description?: string | null;
   linkText?: string | null;
   className?: string;
@@ -41,6 +48,10 @@ export function ImageLinkCard(props: {
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }) {
   const Heading = `h${props.headingLevel ?? 3}` as const;
+
+  const heading = (
+    <Heading className="text-lg font-bold">{props.title}</Heading>
+  );
 
   const layout = props.layout ?? 'imageLeft';
   const classes = clsx(
@@ -75,7 +86,23 @@ export function ImageLinkCard(props: {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <Heading className="text-lg font-bold">{props.title}</Heading>
+        {props.visual ? (
+          <div className="flex items-center gap-3">
+            {props.visual.type === 'logo' ? (
+              <CmsVisual visual={props.visual} className="size-12 shrink-0" />
+            ) : (
+              <div className="bg-primary flex size-12 shrink-0 items-center justify-center rounded-full">
+                <CmsVisual
+                  visual={props.visual}
+                  className="size-7 text-white"
+                />
+              </div>
+            )}
+            {heading}
+          </div>
+        ) : (
+          heading
+        )}
         {props.description && <p>{props.description}</p>}
         {props.href && props.linkText && (
           <CardLinkText className="mt-auto pt-2">{props.linkText}</CardLinkText>

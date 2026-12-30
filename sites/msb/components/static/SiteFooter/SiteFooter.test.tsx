@@ -179,11 +179,56 @@ describe('SiteFooter', () => {
       /<a[^>]*href="https:\/\/www.facebook.com\/MatSuBorough"[^>]*target="_blank"[^>]*rel="noopener noreferrer"[^>]*aria-label="Facebook \(opens in a new tab\)"/,
     );
     expect(html).toContain(
-      '<span aria-hidden="true" class="iconify size-8 text-white icon-[mdi--facebook]">',
+      '<span aria-hidden="true" class="size-8 text-white icon-[mdi--facebook]">',
     );
     expect(html).toMatch(
       /<a[^>]*href="https:\/\/www.youtube.com\/user\/matsuboroughvideo"[^>]*aria-label="YouTube"/,
     );
+  });
+
+  describe('a link with a visual', () => {
+    const renderLink = (overrides: Partial<MenuItem>) =>
+      render(
+        site({
+          menus: {
+            main: null,
+            header: null,
+            utility: null,
+            footer: {
+              ...footer,
+              items: [item({ label: 'Follow', href: '/follow', ...overrides })],
+            },
+          },
+        }),
+      );
+    const visual = (key: string) => ({
+      type: 'icon' as const,
+      key,
+      viewBox: '0 0 24 24',
+      nodes: [['path', { d: 'M3,3V21H21V3' }] as [string, { d: string }]],
+    });
+
+    it('is a named round button for the social icons', () => {
+      for (const key of [
+        'msb:facebook',
+        'msb:twitter',
+        'msb:youtube',
+        'msb:instagram',
+        'mdi:rss',
+      ]) {
+        expect(renderLink({ visual: visual(key) })).toMatch(
+          /<a href="\/follow" class="[^"]*rounded-full[^"]*" aria-label="Follow"><svg [^>]*aria-hidden="true"/,
+        );
+      }
+    });
+
+    it('shows only its label for any other icon, or none', () => {
+      for (const value of [visual('mdi:facebook'), visual('mdi:home'), null]) {
+        const html = renderLink({ icon: 'facebook', visual: value });
+        expect(html).toMatch(/<a [^>]*href="\/follow"[^>]*>Follow<\/a>/);
+        expect(html).not.toMatch(/<svg|mdi--facebook/);
+      }
+    });
   });
 
   it('opens a link in a new tab only when the CMS says so', () => {
