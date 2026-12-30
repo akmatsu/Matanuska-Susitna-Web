@@ -19,7 +19,6 @@
     "./Footer": "./src/components/Footer/index.ts",
     "./Header": "./src/components/Header/index.ts",
     "./Hero": "./src/components/Hero/index.ts",
-    "./InPageNavigation": "./src/components/InPageNavigation/index.ts",
     "./Pagination": "./src/components/Pagination/index.ts",
     "./ProcessList": "./src/components/ProcessList/index.ts",
     "./Search": "./src/components/Search/index.ts",
