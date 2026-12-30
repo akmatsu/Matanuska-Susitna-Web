@@ -57,7 +57,10 @@ export default async function SiteLayout({
           <FeedbackButton />
         </Suspense>
         <SiteFooter site={site} />
-        {process.env.NODE_ENV === 'production' && <AnalyticsScript />}
+        {/* Stage is a production build too, so NODE_ENV can't tell them apart.
+            Only the live site is tracked, so other visits don't skew the
+            heatmaps. */}
+        {process.env.DEPLOY_ENV === 'production' && <AnalyticsScript />}
       </CookieBannerProvider>
     </div>
   );

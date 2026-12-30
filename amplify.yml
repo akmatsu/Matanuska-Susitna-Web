@@ -19,7 +19,7 @@ applications:
           commands:
             # Every branch, stage included, builds against production
             # services and settings, so stage shows exactly what
-            # production will.
+            # production will. The exception is DEPLOY_ENV, below.
             - echo "AUTH_SECRET=$AUTH_SECRET" >> ./sites/msb/.env
             - echo "AUTH_MICROSOFT_ENTRA_ID_SECRET=$AUTH_MICROSOFT_ENTRA_ID_SECRET" >> ./sites/msb/.env
             - echo "AUTH_MICROSOFT_ENTRA_ID_ID=$AUTH_MICROSOFT_ENTRA_ID_ID" >> ./sites/msb/.env
@@ -40,7 +40,14 @@ applications:
             - echo "NEXT_PUBLIC_GOOGLE_CALENDAR_PLANNING_ID=$GOOGLE_CALENDAR_PLANNING_ID" >> ./sites/msb/.env
             - echo "NEXT_PUBLIC_GOOGLE_CALENDAR_COMMUNITY_ID=$GOOGLE_CALENDAR_COMMUNITY_ID" >> ./sites/msb/.env
             - echo "NEXT_PUBLIC_BASE_URL=https://matsu.gov" >> ./sites/msb/.env
-            - echo "DEPLOY_ENV=production" >> ./sites/msb/.env
+            # The one setting that differs by branch. Anything other than
+            # "production" turns off analytics.
+            - |
+              if [ "$AWS_BRANCH" = "main" ]; then
+                echo "DEPLOY_ENV=production" >> ./sites/msb/.env
+              else
+                echo "DEPLOY_ENV=stage" >> ./sites/msb/.env
+              fi
             - pnpm run msb:build
       artifacts:
         baseDirectory: sites/msb/.next
