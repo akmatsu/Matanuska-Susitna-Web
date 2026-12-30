@@ -3,7 +3,7 @@ import type { Menu } from '@msb/cms-sdk';
 import clsx from 'clsx';
 import NextLink from 'next/link';
 import { HeaderMenuGroup } from '@/components/client/HeaderMenuGroup';
-import { menuIconClass } from '@/utils/menuIcons';
+import { menuItemIcon } from '@/utils/cmsVisual';
 import {
   NEW_TAB_TEXT,
   newTabProps,
@@ -11,11 +11,12 @@ import {
   type MenuLinkItem,
   type VisibleMenuItem,
 } from '@/utils/menuItems';
+import { CmsVisual } from '../CmsVisual';
 import { LinkButton } from '../LinkButton';
 
-/** Whether only the icon shows on wide screens. Needs an icon we know. */
+/** Whether only the icon shows on wide screens. Needs an icon to draw. */
 function isIconOnly(item: MenuLinkItem) {
-  return item.iconOnly && menuIconClass(item.icon) !== undefined;
+  return item.iconOnly && menuItemIcon(item) !== null;
 }
 
 /**
@@ -38,21 +39,14 @@ function ItemContent({
   item: MenuLinkItem;
   iconClassName?: string;
 }) {
-  const icon = menuIconClass(item.icon);
+  const icon = menuItemIcon(item);
   const iconOnly = isIconOnly(item);
   return (
     <>
-      {icon && (
-        <span
-          aria-hidden="true"
-          className={clsx(
-            icon,
-            iconClassName,
-            'mr-2 shrink-0',
-            iconOnly && 'lg:mr-0',
-          )}
-        />
-      )}
+      <CmsVisual
+        visual={icon}
+        className={clsx(iconClassName, 'mr-2 shrink-0', iconOnly && 'lg:mr-0')}
+      />
       {iconOnly ? <span className="lg:hidden">{item.label}</span> : item.label}
       {item.newTab && !iconOnly && (
         <span className="sr-only"> {NEW_TAB_TEXT}</span>
@@ -85,7 +79,7 @@ function HeaderLinkItem({ item }: { item: MenuLinkItem }) {
     <NavLink
       as={NextLink}
       href={item.href}
-      className={clsx(menuIconClass(item.icon) && 'flex items-center')}
+      className={clsx(menuItemIcon(item) && 'flex items-center')}
       {...newTabProps(item)}
       {...iconOnlyProps(item)}
     >

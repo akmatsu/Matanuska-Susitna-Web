@@ -1442,6 +1442,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1523,6 +1524,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1564,6 +1566,7 @@ export interface components {
             key: string;
             title: string;
             description: string | null;
+            visual: components["schemas"]["IconVisualResource"] | components["schemas"]["LogoVisualResource"] | null;
             /** @enum {string} */
             layout: "stacked" | "imageLeft" | "imageRight";
             image: {
@@ -1608,6 +1611,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1685,6 +1689,7 @@ export interface components {
             title: string;
             description: string;
             heroImage: string | null;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1811,6 +1816,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1883,6 +1889,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -1906,8 +1913,8 @@ export interface components {
         /** FeaturedItemResource */
         FeaturedItemResource: {
             id: string;
-            /** @description An Iconify class, like `icon-[mdi--home]`, or null. */
-            icon: string | null;
+            icon: components["schemas"]["PageIcon"] | null;
+            visual: components["schemas"]["IconVisualResource"] | null;
             linkedItem: components["schemas"]["InternalLinkResource"] | null;
         };
         /** FeaturedLinksWidgetResource */
@@ -1923,6 +1930,7 @@ export interface components {
             items: {
                 label: string;
                 icon: components["schemas"]["PageIcon"] | null;
+                visual: components["schemas"]["IconVisualResource"] | components["schemas"]["LogoVisualResource"] | null;
                 description: string | null;
                 linkText: string | null;
                 target: {
@@ -1989,6 +1997,25 @@ export interface components {
             updatedAt: string | null;
             layout: components["schemas"]["PageLayoutResource"];
         };
+        /** IconVisualResource */
+        IconVisualResource: {
+            /** @constant */
+            type: "icon";
+            /** @description The icon's library and name, like `mdi:paw`. */
+            key: string;
+            viewBox: string;
+            /**
+             * @description The shapes, in drawing order. Each one is a tag name, like `path`,
+             *     and its attributes. Attribute names are written as in SVG, like
+             *     `stroke-width`.
+             */
+            nodes: [
+                string,
+                {
+                    [key: string]: string;
+                }
+            ][];
+        };
         /** ImageResource */
         ImageResource: {
             id: string;
@@ -2040,6 +2067,16 @@ export interface components {
             state: string;
             zip: string;
         };
+        /** LogoVisualResource */
+        LogoVisualResource: {
+            /** @constant */
+            type: "logo";
+            url: string;
+            width: number;
+            height: number;
+            /** @constant */
+            alt: "";
+        };
         /**
          * MenuAction
          * @description Menu buttons that the website handles itself instead of linking somewhere. The values are the names the website uses, so don't change them.
@@ -2048,7 +2085,7 @@ export interface components {
         MenuAction: "cookieSettings" | "signInOut";
         /**
          * MenuIcon
-         * @description Icons a menu item can show. The values are Material Design Icons names. The website can only show icons it knows about when it is built (it creates their styles ahead of time), so editors pick from this list. Only add a case after the website supports it.
+         * @description The old names of menu item icons, for the API's `icon` field. The values are Material Design Icons names. Don't add cases. Editors pick from the icon library, and the API's `visual` field can show any icon in it.
          * @enum {string}
          */
         MenuIcon: "magnify" | "email-fast-outline" | "facebook" | "twitter" | "youtube" | "instagram" | "rss";
@@ -2070,6 +2107,7 @@ export interface components {
             href: string | null;
             action: components["schemas"]["MenuAction"] | null;
             icon: components["schemas"]["MenuIcon"] | null;
+            visual: components["schemas"]["IconVisualResource"] | null;
             variant: components["schemas"]["MenuItemVariant"] | null;
             /** @description Show only the icon on wide screens. */
             iconOnly: boolean;
@@ -2127,8 +2165,8 @@ export interface components {
              * @enum {string|null}
              */
             unitType: "office" | "department" | "division" | null;
-            /** @description An Iconify class, like `icon-[mdi--map]`. */
-            icon: string | null;
+            icon: components["schemas"]["PageIcon"] | null;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /**
              * @description Whether the org unit has its own page on the website. Keystone
              *     stores 'yes', 'no', or nothing, and only 'no' hides the page.
@@ -2184,7 +2222,7 @@ export interface components {
         };
         /**
          * PageIcon
-         * @description Icons that org units, the home page's featured items, and hub page featured links can show. The values are Iconify classes, copied from Keystone's `iconSelect` options. The website can only show icons it knows about when it is built (it creates their styles ahead of time), so editors pick from this list. Only add a case after the website supports it.
+         * @description The old names of page icons, for Keystone and for the API's `icon` field. The values are Iconify classes, copied from Keystone's `iconSelect` options. Don't add cases. Editors pick from the icon library, and the API's `visual` field can show any icon in it.
          * @enum {string}
          */
         PageIcon: "icon-[mdi--pets]" | "icon-[mdi--message-alert]" | "icon-[mdi--home]" | "icon-[mdi--map]" | "icon-[mdi--briefcase]" | "icon-[mdi--legal]" | "icon-[mdi--excavator]" | "icon-[mdi--user-tie]" | "icon-[mdi--file-document]" | "icon-[mdi--house-group]" | "icon-[mdi--fire-truck]" | "icon-[mdi--money]" | "icon-[mdi--server]" | "icon-[mdi--pier-crane]" | "icon-[mdi--microphone]" | "icon-[mdi--road-variant]" | "icon-[mdi--cart]" | "icon-[mdi--cart-variant]" | "icon-[mdi--contract-outline]" | "icon-[mdi--account-group]" | "icon-[fa7-solid--magnifying-glass-dollar]";
@@ -2210,7 +2248,7 @@ export interface components {
         /** PageLayoutResource */
         PageLayoutResource: {
             /** @constant */
-            schemaVersion: 2;
+            schemaVersion: 3;
             hero: {
                 /** @enum {string} */
                 variant: "large" | "compact" | "none";
@@ -2221,6 +2259,7 @@ export interface components {
                 buttons: {
                     label: string;
                     variant: components["schemas"]["MenuItemVariant"];
+                    visual: components["schemas"]["IconVisualResource"] | null;
                     target: {
                         type: string;
                         id: string;
@@ -2284,6 +2323,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -2335,6 +2375,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -2398,6 +2439,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -2453,6 +2495,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** @description The place the news is about. Keystone's default is "Matsu". */
             location: string;
             /** Format: date-time */
@@ -2505,6 +2548,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /**
@@ -2619,6 +2663,7 @@ export interface components {
             content: components["schemas"]["TipTapDoc"] | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -2809,6 +2854,7 @@ export interface components {
             content: components["schemas"]["TipTapDoc"] | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /** Format: date-time */
             publishAt: string | null;
             /** Format: date-time */
@@ -2853,6 +2899,7 @@ export interface components {
             } | null;
             heroImage: string | null;
             hideSideNav: boolean;
+            visual: components["schemas"]["IconVisualResource"] | null;
             /**
              * @description The club or group that looks after the trail.
              * @enum {string|null}

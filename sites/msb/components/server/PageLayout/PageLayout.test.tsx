@@ -288,6 +288,26 @@ describe('PageLayoutHero', () => {
       expect(html).toMatch(/<a [^>]*class="[^"]*bg-primary[^"]*"[^>]*>Explore/);
     });
 
+    it('shows the icon of a button before its label', () => {
+      const icon = {
+        type: 'icon',
+        key: 'mdi:square',
+        viewBox: '0 0 24 24',
+        nodes: [['path', { d: 'M3,3V21H21V3' }]],
+      };
+      const html = renderHero({
+        buttons: [
+          { ...button('Reserve', 'primary', '/reserve'), visual: icon },
+          { ...button('Explore', 'secondary', '/trails'), visual: null },
+        ],
+      });
+
+      expect(html).toMatch(
+        /<a [^>]*href="\/reserve"[^>]*><svg [^>]*aria-hidden="true"[^>]*>.*?<\/svg>Reserve<\/a>/,
+      );
+      expect(html).toMatch(/<a [^>]*href="\/trails"[^>]*>Explore<\/a>/);
+    });
+
     it('leaves out buttons with no label or no safe link, and keeps two', () => {
       const html = renderHero({
         buttons: [

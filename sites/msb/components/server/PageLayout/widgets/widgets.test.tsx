@@ -43,6 +43,8 @@ import type {
   DocumentCollectionWidget as DocumentCollectionData,
   FeaturedLinksWidget as FeaturedLinksData,
   HighlightsWidget as HighlightsData,
+  IconVisual,
+  LogoVisual,
   PageCardsWidget as PageCardsData,
   QuickSearchWidget as QuickSearchData,
 } from '@msb/cms-sdk';
@@ -91,6 +93,22 @@ const highlight = {
   createdAt: null,
   linkedItem: null,
   href: '/planning/services/plowing',
+};
+
+// An icon that isn't in the old fixed lists.
+const rocket: IconVisual = {
+  type: 'icon',
+  key: 'mdi:rocket',
+  viewBox: '0 0 24 24',
+  nodes: [['path', { d: 'M3,3V21H21V3' }]],
+};
+
+const logo: LogoVisual = {
+  type: 'logo',
+  url: 'https://images.matsu.gov/logo.png?v=2',
+  width: 240,
+  height: 300,
+  alt: '',
 };
 
 const highlights: HighlightsData = {
@@ -449,6 +467,58 @@ describe('FeaturedLinksWidget', () => {
     expect(linkTexts(html)[0]).toMatch(/^Plans/);
   });
 
+  describe('with a visual', () => {
+    /** Parses and renders one link, like a page does. */
+    function renderLink(
+      changes: Record<string, unknown>,
+      variant: FeaturedLinksData['variant'] = 'cards',
+    ) {
+      const widget = parseFeaturedLinksWidget(
+        loose(featuredLinks, {
+          variant,
+          items: [{ ...featuredLink, ...changes }],
+        }),
+      );
+      return renderToStaticMarkup(
+        <FeaturedLinksWidget widget={widget!} context={context} />,
+      );
+    }
+
+    it('draws an icon outside the old list', () => {
+      for (const variant of ['cards', 'buttons'] as const) {
+        const html = renderLink({ icon: null, visual: rocket }, variant);
+        expect(html).toContain('<path d="M3,3V21H21V3">');
+        expect(html).toContain('rounded-full');
+      }
+    });
+
+    it('shows no icon and no empty circle for null', () => {
+      for (const variant of ['cards', 'buttons'] as const) {
+        const html = renderLink({ visual: null }, variant);
+        expect(html).not.toMatch(/mdi--map|rounded-full/);
+      }
+    });
+
+    it('shows a logo on a card, and not on a button', () => {
+      const html = renderLink({ icon: null, visual: logo });
+      expect(html).toContain('src="https://images.matsu.gov/logo.png"');
+      expect(html).toContain('alt=""');
+      expect(html).not.toContain('rounded-full');
+
+      expect(renderLink({ visual: logo }, 'buttons')).not.toMatch(
+        /<img|rounded-full/,
+      );
+    });
+
+    it('drops a logo with an unsafe address and keeps the card', () => {
+      const html = renderLink({
+        visual: { ...logo, url: 'javascript:alert(1)' },
+      });
+      expect(html).not.toMatch(/<img|javascript/);
+      expect(linkTexts(html)[0]).toMatch(/^Plans/);
+    });
+  });
+
   it('shows the link text on a card, inside the one link', () => {
     const html = renderToStaticMarkup(
       <FeaturedLinksWidget
@@ -777,6 +847,31 @@ describe('CardWidget', () => {
     expect(html).not.toContain('<a ');
     expect(html).not.toContain('<img');
     expect(html).toContain('A scenic venue.');
+  });
+
+  it('shows an icon or logo beside the title, after the image', () => {
+    const render = (visual: CardData['visual']) =>
+      renderToStaticMarkup(
+        <CardWidget
+          widget={parseCardWidget({ ...card, visual })!}
+          context={context}
+        />,
+      );
+
+    const withIcon = render(rocket);
+    expect(withIcon.indexOf('chalet.jpg')).toBeLessThan(
+      withIcon.indexOf('<svg'),
+    );
+    expect(withIcon.indexOf('<svg')).toBeLessThan(withIcon.indexOf('<h3'));
+    expect(linkTexts(withIcon)[0]).toMatch(/^The Chalet/);
+
+    const withLogo = render(logo);
+    expect(withLogo).toContain('src="https://images.matsu.gov/logo.png"');
+    expect(withLogo).not.toContain('rounded-full');
+
+    for (const visual of [null, undefined]) {
+      expect(render(visual)).not.toMatch(/<svg|rounded-full/);
+    }
   });
 
   it('parses: needs a key and title, drops unsafe parts, defaults the layout', () => {

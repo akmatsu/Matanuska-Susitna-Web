@@ -3,6 +3,23 @@ import type { TipTapDoc } from './tiptap';
 
 type Schemas = components['schemas'];
 
+/** An icon from the CMS's icon library, sent as the shapes to draw. */
+export type IconVisual = Schemas['IconVisualResource'];
+/** A logo a card shows in place of an icon. */
+export type LogoVisual = Schemas['LogoVisualResource'];
+/** What a card shows beside its title. */
+export type CardVisual = IconVisual | LogoVisual;
+
+/**
+ * Makes `visual` optional. The spec says it is always sent, but it is
+ * missing from responses of a CMS older than the icon library, and from
+ * ones cached before it. Missing means "use the old `icon`". Null means
+ * "show no icon".
+ */
+type WithOptionalVisual<T extends { visual: unknown }> = Omit<T, 'visual'> & {
+  visual?: T['visual'];
+};
+
 /**
  * A service. `content` is typed with the hand-written TipTap node union
  * instead of the spec's generic node.
@@ -23,7 +40,9 @@ export type Topic = Omit<Schemas['TopicResource'], 'content'> & {
  * An org unit (a department, office or division). `content` is typed with
  * the hand-written TipTap node union instead of the spec's generic node.
  */
-export type OrgUnit = Omit<Schemas['OrgUnitResource'], 'content'> & {
+export type OrgUnit = WithOptionalVisual<
+  Omit<Schemas['OrgUnitResource'], 'content'>
+> & {
   content: TipTapDoc | null;
 };
 
@@ -116,7 +135,7 @@ export type HomePage = Schemas['HomePageResource'];
 /** A card that links to a page, shown on the home page and landing pages. */
 export type Highlight = Schemas['HighlightResource'];
 /** A link with an icon in the home page's toolbelt. */
-export type FeaturedItem = Schemas['FeaturedItemResource'];
+export type FeaturedItem = WithOptionalVisual<Schemas['FeaturedItemResource']>;
 /**
  * A landing page, like Government. `content` is null until the page is
  * saved once with the rich text editor. Fall back to markdown `body` then.
@@ -129,15 +148,25 @@ type SpecPageLayoutSection = Schemas['PageLayoutSectionResource'];
 type SpecPageLayoutWidget =
   SpecPageLayoutSection['columns'][number]['widgets'][number];
 
+type SpecFeaturedLinksWidget = Extract<
+  SpecPageLayoutWidget,
+  { type: 'featuredLinks' }
+>;
+
 /**
  * One widget in a page layout: every type the spec knows. The text
- * widget's `content` is typed with the TipTap node union.
+ * widget's `content` is typed with the TipTap node union. `visual` is
+ * optional (see `WithOptionalVisual`).
  */
 export type PageLayoutWidget =
   | (Omit<Extract<SpecPageLayoutWidget, { type: 'text' }>, 'content'> & {
       content: TipTapDoc;
     })
-  | Exclude<SpecPageLayoutWidget, { type: 'text' }>;
+  | (Omit<SpecFeaturedLinksWidget, 'items'> & {
+      items: WithOptionalVisual<SpecFeaturedLinksWidget['items'][number]>[];
+    })
+  | WithOptionalVisual<Extract<SpecPageLayoutWidget, { type: 'card' }>>
+  | Exclude<SpecPageLayoutWidget, { type: 'text' | 'featuredLinks' | 'card' }>;
 export type TextWidget = Extract<PageLayoutWidget, { type: 'text' }>;
 export type HighlightsWidget = Extract<
   PageLayoutWidget,
@@ -157,7 +186,10 @@ export type DocumentCollectionWidget = Extract<
   { type: 'documentCollection' }
 >;
 export type CardWidget = Extract<PageLayoutWidget, { type: 'card' }>;
-/** An icon class, like `icon-[mdi--pets]`, a featured link can show. */
+/**
+ * An icon class, like `icon-[mdi--pets]`, from the old fixed list. Only
+ * used when `visual` is missing.
+ */
 export type PageIcon = Schemas['PageIcon'];
 
 /** A band of one to three columns in a page layout. */
@@ -179,18 +211,28 @@ export type HubPage = Omit<Schemas['HubPageResource'], 'layout'> & {
 /** A live website, as listed by `listSites()`. */
 export type SiteSummary = Schemas['SiteSummaryResource'];
 /** A live website with its settings and menus, from `getSite()`. */
-export type Site = Schemas['SiteResource'];
+export type Site = Omit<Schemas['SiteResource'], 'menus'> & {
+  menus: Record<keyof Schemas['SiteResource']['menus'], Menu | null>;
+};
 /** One of a site's menus (header, footer or utility). */
-export type Menu = Schemas['MenuResource'];
+export type Menu = Omit<Schemas['MenuResource'], 'items'> & {
+  items: MenuItem[];
+};
 /**
  * A menu item. `href` is already resolved for the site, and is null for
  * groups, actions, and links whose page is missing or unpublished.
  */
-export type MenuItem = Schemas['MenuItemResource'];
+export type MenuItem = Omit<
+  WithOptionalVisual<Schemas['MenuItemResource']>,
+  'children'
+> & { children: MenuItem[] };
 export type MenuItemKind = Schemas['MenuItemKind'];
 /** A menu button the website handles itself, like cookie settings. */
 export type MenuAction = Schemas['MenuAction'];
-/** A Material Design Icons name a menu item can show. */
+/**
+ * A Material Design Icons name from the old fixed list. Only used when
+ * `visual` is missing.
+ */
 export type MenuIcon = Schemas['MenuIcon'];
 export type MenuItemVariant = Schemas['MenuItemVariant'];
 /** A site's look. Each theme is defined in `packages/tw-config`. */

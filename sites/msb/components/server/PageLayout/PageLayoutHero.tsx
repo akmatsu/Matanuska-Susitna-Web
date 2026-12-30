@@ -2,7 +2,9 @@ import { Hero } from '@matsugov/ui';
 import type { PageLayout } from '@msb/cms-sdk';
 import clsx from 'clsx';
 import { safeLinkHref } from '@/components/server/RichContent/safeUrl';
+import { CmsVisual } from '@/components/static/CmsVisual';
 import { LinkButton } from '@/components/static/LinkButton/LinkButton';
+import { resolveIcon, type DrawableIcon } from '@/utils/cmsVisual';
 import { headingText } from './headings';
 import { LayoutSearch } from './LayoutSearch';
 
@@ -28,7 +30,12 @@ function heroVariant(variant: unknown): HeroVariant {
 /** The most buttons a hero shows. The CMS allows the same. */
 const MAX_HERO_BUTTONS = 2;
 
-type HeroButton = { label: string; href: string; primary: boolean };
+type HeroButton = {
+  label: string;
+  href: string;
+  primary: boolean;
+  icon: DrawableIcon | null;
+};
 
 /**
  * The hero's buttons the page can show: ones with a label and a safe
@@ -44,7 +51,14 @@ function heroButtons(hero: PageLayout['hero'] | undefined): HeroButton[] {
       const label = headingText(item?.label);
       const href = safeLinkHref(item?.href);
       return label && href
-        ? [{ label, href, primary: item.variant === 'primary' }]
+        ? [
+            {
+              label,
+              href,
+              primary: item.variant === 'primary',
+              icon: resolveIcon(item.visual),
+            },
+          ]
         : [];
     })
     .slice(0, MAX_HERO_BUTTONS);
@@ -68,6 +82,7 @@ function HeroButtons({ buttons }: { buttons: HeroButton[] }) {
           size="lg"
           blockOnMobile
         >
+          <CmsVisual visual={button.icon} className="mr-2 size-5 shrink-0" />
           {button.label}
         </LinkButton>
       ))}

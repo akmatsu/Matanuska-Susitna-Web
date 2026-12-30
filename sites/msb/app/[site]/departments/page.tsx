@@ -7,6 +7,7 @@ import { NEXT_DEFAULT_REVALIDATE } from '@/configs/config';
 import { LinkIconCard } from '@/components/static/LinkIconCard';
 import { DarkFlatCard } from '@/components/static/LandingPage/ProminentCard';
 import { LandingPageBody } from '@/components/static/landing/LandingPageBody';
+import { resolveIcon } from '@/utils/cmsVisual';
 import { landingPageMetadata, loadLandingPage } from '@/utils/landingPages';
 
 const LANDING_PAGE_KEY = 'departments';
@@ -53,7 +54,7 @@ export default async function DepartmentsPage({
               <DarkFlatCard
                 key={o.id}
                 title={o.title}
-                icon={o.icon}
+                visual={resolveIcon(o.visual, o.icon)}
                 description={o.description}
                 href={`/departments/${o.slug}`}
               />
@@ -69,7 +70,7 @@ export default async function DepartmentsPage({
               <LinkIconCard
                 key={d.id}
                 href={`/departments/${d.slug}`}
-                icon={d.icon}
+                visual={resolveIcon(d.visual, d.icon)}
                 title={d.title}
                 description={d.description}
               />
