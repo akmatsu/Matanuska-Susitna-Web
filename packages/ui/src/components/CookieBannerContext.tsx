@@ -1,22 +1,42 @@
 'use client';
-import { createContext, useContext, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 
 type CookieConsent = 'accepted' | 'declined' | null;
 
+const STORAGE_KEY = 'cookie-consent';
+
+function subscribeToConsent(onChange: () => void) {
+  window.addEventListener('storage', onChange);
+  return () => window.removeEventListener('storage', onChange);
+}
+
+function storedConsent() {
+  return localStorage.getItem(STORAGE_KEY) as CookieConsent;
+}
+
+function storeConsent(consent: 'accepted' | 'declined') {
+  localStorage.setItem(STORAGE_KEY, consent);
+  // The browser only sends this event to other tabs, so send it here too.
+  window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
+}
+
+const acceptCookies = () => storeConsent('accepted');
+const declineCookies = () => storeConsent('declined');
+
 const CookieBannerContext = createContext<{
-  shouldShowCookieBanner: boolean;
-  consent: CookieConsent;
+  /** Null until the visitor opens or closes the banner. */
+  isOpen: boolean | null;
   showCookieBanner: () => void;
   hideCookieBanner: () => void;
-  acceptCookies: () => void;
-  declineCookies: () => void;
 }>({
-  shouldShowCookieBanner: false,
-  consent: null,
+  isOpen: false,
   showCookieBanner: () => {},
   hideCookieBanner: () => {},
-  acceptCookies: () => {},
-  declineCookies: () => {},
 });
 
 export function CookieBannerProvider({
@@ -24,43 +44,14 @@ export function CookieBannerProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [shouldShowCookieBanner, setShouldShowCookieBanner] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return !localStorage.getItem('cookie-consent');
-  });
-  const [consent, setConsent] = useState<CookieConsent>(() => {
-    if (typeof window === 'undefined') return null;
-    const stored = localStorage.getItem('cookie-consent');
-    return (stored as CookieConsent) || null;
-  });
-
-  function hideCookieBanner() {
-    setShouldShowCookieBanner(false);
-  }
-
-  function showCookieBanner() {
-    setShouldShowCookieBanner(true);
-  }
-
-  function acceptCookies() {
-    localStorage.setItem('cookie-consent', 'accepted');
-    setConsent('accepted');
-  }
-
-  function declineCookies() {
-    localStorage.setItem('cookie-consent', 'declined');
-    setConsent('declined');
-  }
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
 
   return (
     <CookieBannerContext.Provider
       value={{
-        shouldShowCookieBanner,
-        consent,
-        showCookieBanner,
-        hideCookieBanner,
-        acceptCookies,
-        declineCookies,
+        isOpen,
+        showCookieBanner: () => setIsOpen(true),
+        hideCookieBanner: () => setIsOpen(false),
       }}
     >
       {children}
@@ -68,4 +59,32 @@ export function CookieBannerProvider({
   );
 }
 
-export const useCookieBanner = () => useContext(CookieBannerContext);
+/**
+ * The visitor's cookie choice, and whether the cookie banner should show.
+ * Until they open or close the banner, it shows when they haven't chosen.
+ *
+ * The server can't read the choice, so it is undefined there and while
+ * React hydrates. That way both render the same HTML. Keep this read in the
+ * hook, not in the provider: a component inside `<Suspense>` hydrates after
+ * the provider, and would get the real choice too early.
+ */
+export function useCookieBanner() {
+  const { isOpen, showCookieBanner, hideCookieBanner } =
+    useContext(CookieBannerContext);
+  const stored = useSyncExternalStore(
+    subscribeToConsent,
+    storedConsent,
+    () => undefined,
+  );
+  const consent = stored || null;
+
+  return {
+    shouldShowCookieBanner:
+      isOpen ?? (stored !== undefined && consent === null),
+    consent,
+    showCookieBanner,
+    hideCookieBanner,
+    acceptCookies,
+    declineCookies,
+  };
+}
