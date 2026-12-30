@@ -96,9 +96,9 @@ export default async function GovernmentPage({
               </section>
               <section>
                 <Text type="heading2">Officers</Text>
-                {offices?.length && (
+                {!!offices.length && (
                   <div className="flex flex-wrap items-stretch justify-center gap-4 lg:justify-between">
-                    {offices?.map((o) => (
+                    {offices.map((o) => (
                       <DarkFlatCard
                         key={o.id}
                         title={o.title}
