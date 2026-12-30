@@ -101,7 +101,7 @@ export default async function AssemblyPage({
                   <Image
                     src={district.photo?.url || ''}
                     alt={district.memberName || 'district member photo'}
-                    className="rounded-full"
+                    className="size-25 rounded-full object-cover object-top"
                     width={100}
                     height={100}
                   />
