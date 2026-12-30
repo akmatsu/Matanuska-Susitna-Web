@@ -46,7 +46,7 @@ export function AssemblyMemberInfo(props: {
             {page.photo?.file?.url && (
               <Image
                 src={page.photo.file.url}
-                className="size-20 rounded-full"
+                className="size-20 rounded-full object-cover object-top"
                 alt={page.memberName || `Assembly Member of ${page.title}`}
                 width={80}
                 height={80}
