@@ -13,6 +13,7 @@ import {
 } from '@/utils/menuItems';
 import { CmsVisual } from '../CmsVisual';
 import { LinkButton } from '../LinkButton';
+import { MenuGroupLink } from './MenuGroupLink';
 
 /** Whether only the icon shows on wide screens. Needs an icon to draw. */
 function isIconOnly(item: MenuLinkItem) {
@@ -91,14 +92,13 @@ function HeaderLinkItem({ item }: { item: MenuLinkItem }) {
 /** A link inside a group's list, in the desktop header. */
 function GroupLinkItem({ item }: { item: MenuLinkItem }) {
   return (
-    <NextLink
+    <MenuGroupLink
       href={item.href}
-      className="text-msb-base-darker hover:bg-msb-base-lightest hover:text-primary focus-ring flex items-center rounded px-3 py-2 text-sm font-bold no-underline"
       {...newTabProps(item)}
       {...iconOnlyProps(item)}
     >
       <ItemContent item={item} iconClassName="size-5" />
-    </NextLink>
+    </MenuGroupLink>
   );
 }
 

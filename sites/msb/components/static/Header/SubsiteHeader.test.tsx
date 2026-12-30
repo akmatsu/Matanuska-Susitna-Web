@@ -62,6 +62,22 @@ const header = menu('header', [
   item({ label: 'Home', href: '/chalet' }),
   item({ label: 'Trails', href: '/chalet/trails' }),
   item({ label: 'Events', href: '/chalet/events' }),
+  item({
+    label: 'Rentals',
+    kind: 'group',
+    href: null,
+    children: [
+      item({ label: 'Pricing', href: '/chalet/pricing' }),
+      item({ label: 'Gallery', href: '/chalet/gallery' }),
+      item({ label: 'Draft page', href: null }),
+    ],
+  }),
+  item({
+    label: 'Empty group',
+    kind: 'group',
+    href: null,
+    children: [item({ label: 'Gone', href: null })],
+  }),
 ]);
 
 function site(overrides: Partial<Site> = {}): Site {
@@ -119,6 +135,55 @@ describe('SubsiteHeader', () => {
     );
     expect(html).toMatch(/href="\/chalet\/trails"[^>]*aria-current="page"/);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  });
+
+  it('shows a group in its menu as a closed dropdown of its links', () => {
+    const listId = html.match(
+      /<button[^>]*aria-expanded="false"[^>]*aria-controls="([^"]+)"[^>]*>Rentals/,
+    )?.[1];
+    expect(listId).toBeDefined();
+    const list = html
+      .split(`<ul id="${listId}" hidden=""`)[1]
+      .split('</ul>')[0];
+    expect(list).toContain('href="/chalet/pricing"');
+    expect(list).toContain('href="/chalet/gallery"');
+    expect(html).not.toContain('Draft page');
+    expect(html).not.toContain('Empty group');
+  });
+
+  it('marks a group when one of its links is the current page', () => {
+    const button = (href: string) =>
+      renderToStaticMarkup(
+        <SiteHeader
+          site={site({
+            menus: {
+              main,
+              header: menu('header', [
+                item({
+                  label: 'Rentals',
+                  kind: 'group',
+                  href: null,
+                  children: [item({ label: 'Child', href })],
+                }),
+              ]),
+              footer: null,
+              utility: null,
+            },
+          })}
+        />,
+      ).match(/<button[^>]*>Rentals/)?.[0];
+
+    expect(button('/chalet/trails')).toContain('border-secondary-light');
+    expect(button('/chalet/events')).not.toContain('border-secondary-light');
+  });
+
+  it('never shows a utility menu', () => {
+    const withUtility = renderToStaticMarkup(
+      <SiteHeader
+        site={site({ menus: { main, header, footer: null, utility: main } })}
+      />,
+    );
+    expect(withUtility).toBe(html);
   });
 
   it('renders no main site links nav when the menu is missing', () => {

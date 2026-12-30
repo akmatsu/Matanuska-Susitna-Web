@@ -14,13 +14,16 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
  * click or tap outside the group, move focus out of it, or go to another
  * page.
  *
- * `children` are the list's `<li>` items, rendered on the server.
+ * `children` are the list's `<li>` items.
  */
 export function HeaderMenuGroup({
   label,
+  buttonClassName,
   children,
 }: {
   label: string;
+  /** Replaces the button's default look, which is the main header's. */
+  buttonClassName?: string;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -61,17 +64,15 @@ export function HeaderMenuGroup({
     };
   }, [open]);
 
-  return (
-    <div ref={rootRef} className="relative">
-      <NavLink
-        as="button"
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
-        aria-controls={listId}
-        onClick={() => (open ? close() : setOpenOnPath(pathname))}
-        className="flex cursor-pointer items-center"
-      >
+  const buttonProps = {
+    ref: buttonRef,
+    type: 'button' as const,
+    'aria-expanded': open,
+    'aria-controls': listId,
+    onClick: () => (open ? close() : setOpenOnPath(pathname)),
+    className: clsx('flex cursor-pointer items-center', buttonClassName),
+    children: (
+      <>
         {label}
         <span
           aria-hidden="true"
@@ -80,7 +81,17 @@ export function HeaderMenuGroup({
             open && 'rotate-180',
           )}
         />
-      </NavLink>
+      </>
+    ),
+  };
+
+  return (
+    <div ref={rootRef} className="relative">
+      {buttonClassName ? (
+        <button {...buttonProps} />
+      ) : (
+        <NavLink as="button" {...buttonProps} />
+      )}
       <ul
         id={listId}
         hidden={!open}
