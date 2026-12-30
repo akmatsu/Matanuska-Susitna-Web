@@ -51,7 +51,7 @@ These are always-on instructions for the Matanuska-Susitna Borough public web mo
 ## Auth, analytics, environment
 
 - Authentication is centralized in [sites/msb/auth.ts](../sites/msb/auth.ts) (NextAuth v5 + Microsoft Entra). Call `auth()`, `signIn`, `signOut` through server actions (see Footer in [sites/msb/app/layout.tsx](../sites/msb/app/layout.tsx)). The proxy wrapper in [sites/msb/proxy.ts](../sites/msb/proxy.ts) is what lets anonymous users see CMS redirects while admins skip them — leave it in place when adding handlers.
-- Analytics goes through [sites/msb/components/client/AnalyticsScript.tsx](../sites/msb/components/client/AnalyticsScript.tsx), which checks `CookieBannerProvider` consent before loading Crazy Egg.
+- Analytics goes through [sites/msb/components/client/AnalyticsScript.tsx](../sites/msb/components/client/AnalyticsScript.tsx), which checks `CookieBannerProvider` consent before loading Crazy Egg. The site layout renders it only when `DEPLOY_ENV` is `production`, which `amplify.yml` sets on the `main` branch only. Don't check `NODE_ENV` for this: it is `production` on stage too.
 - Critical env vars: `CMS_API_URL`, `CMS_API_KEY` and `CMS_REVALIDATE_SECRET` (server only), `NEXT_PUBLIC_DEFAULT_REVALIDATE`, `NEXT_PUBLIC_BASE_PATH`, the `NEXT_PUBLIC_TYPESENSE_*` credentials consumed by [sites/msb/components/static/search/InstantSearchWrapper.tsx](../sites/msb/components/static/search/InstantSearchWrapper.tsx), and NextAuth Entra secrets. Keep them in sync across deployment targets.
 
 ## Coding conventions
