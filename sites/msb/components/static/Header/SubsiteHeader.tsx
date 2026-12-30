@@ -1,15 +1,32 @@
 import type { Site } from '@msb/cms-sdk';
 import NextLink from 'next/link';
 import { LayoutSearch } from '@/components/server/PageLayout/LayoutSearch';
-import { SubsiteNav } from '@/components/client/SubsiteNav';
-import { newTabProps, visibleMenuItems } from '@/utils/menuItems';
+import {
+  SubsiteNav,
+  type SubsiteNavItem,
+  type SubsiteNavLink,
+} from '@/components/client/SubsiteNav';
+import {
+  newTabProps,
+  visibleMenuItems,
+  type MenuActionItem,
+  type MenuLinkItem,
+} from '@/utils/menuItems';
 import { sitePath } from '@/utils/siteResolver';
 import { SiteLogoImage } from '../SiteLogoImage';
+
+/** Only what the nav needs, because it is sent to the browser. */
+function navLink(item: MenuLinkItem | MenuActionItem): SubsiteNavLink[] {
+  return item.kind === 'action'
+    ? []
+    : [{ label: item.label, href: item.href, newTab: item.newTab }];
+}
 
 /**
  * The header of a subsite (a site that is not the primary one): the seal
  * and a two-line title, the main site's links and a search box on the
- * right, and the subsite's own menu in a dark bar below.
+ * right, and the subsite's own menu in a dark bar below. A group in that
+ * menu is a button that opens its links.
  *
  * The main site's links go to full addresses on the main site. Only links
  * are shown: its buttons (search, email updates) are left out, because
@@ -25,12 +42,12 @@ export function SubsiteHeader({ site }: { site: Site }) {
         (item) => (item.kind === 'link' ? [item] : []),
       )
     : [];
-  const ownLinks = site.menus.header
+  const ownItems = site.menus.header
     ? visibleMenuItems(site.menus.header.items, { actions: false }).flatMap(
-        (item) =>
-          item.kind === 'link' || item.kind === 'cta'
-            ? [{ label: item.label, href: item.href, newTab: item.newTab }]
-            : [],
+        (item): SubsiteNavItem[] =>
+          item.kind === 'group'
+            ? [{ label: item.label, children: item.children.flatMap(navLink) }]
+            : navLink(item),
       )
     : [];
 
@@ -87,10 +104,10 @@ export function SubsiteHeader({ site }: { site: Site }) {
         </div>
       </div>
 
-      {ownLinks.length > 0 && (
+      {ownItems.length > 0 && (
         <nav aria-label="Main" className="bg-surface-primary">
           <div className="mx-auto max-w-5xl px-4">
-            <SubsiteNav items={ownLinks} homeHref={homeHref} />
+            <SubsiteNav items={ownItems} homeHref={homeHref} />
           </div>
         </nav>
       )}
