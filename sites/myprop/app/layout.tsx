@@ -2,9 +2,9 @@ import Image from 'next/image';
 import './global.tw.css';
 import Link from 'next/link';
 import NextTopLoader from 'nextjs-toploader';
+import { AnalyticsScript } from '@/components/AnalyticsScript';
 import { FeedbackButton } from '@/components/FeedbackButton';
 import { Suspense } from 'react';
-import Script from 'next/script';
 
 export const metadata = {
   metadataBase:
@@ -40,13 +40,11 @@ export default function RootLayout(props: { children: React.ReactNode }) {
           </header>
           {props.children}
         </div>
-        {/* Only track production traffic so stage and local visits don't skew the heatmaps. */}
+        {/* Only track production traffic so stage and local visits don't skew the analytics. */}
         {process.env.DEPLOY_ENV === 'production' && (
-          <Script
-            src="//script.crazyegg.com/pages/scripts/0127/8089.js"
-            async
-            type="text/javascript"
-          />
+          <Suspense>
+            <AnalyticsScript />
+          </Suspense>
         )}
       </body>
     </html>
