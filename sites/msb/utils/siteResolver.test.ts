@@ -60,9 +60,26 @@ describe('resolveSite', () => {
     expect(keyFor(prod, 'parks.localhost:3000')).toBe('parks');
   });
 
-  it('treats unknown hosts as the main site', () => {
+  it('treats hosts outside our domains as the main site', () => {
     expect(keyFor(prod, 'main.d2hc61286ccr51.amplifyapp.com')).toBe('main');
+    expect(keyFor(prod, '127.0.0.1:3000')).toBe('main');
     expect(keyFor(prod, '')).toBe('main');
+  });
+
+  it.each([
+    'prks.matsu.gov',
+    'www.prks.matsu.gov',
+    'PRKS.matsu.gov',
+    'prks.stage.matsu.gov',
+    'prks.localhost:3000',
+  ])("returns null for %s, a subdomain that isn't a live site", (host) => {
+    expect(resolveSite(prod, host, '/')).toBeNull();
+    // A path site's prefix doesn't make an unknown host known.
+    expect(resolveSite(prod, host, '/planning')).toBeNull();
+  });
+
+  it("doesn't treat a domain that only ends like ours as a subdomain", () => {
+    expect(keyFor(prod, 'notmatsu.gov')).toBe('main');
   });
 
   it('matches a path prefix and strips it', () => {
