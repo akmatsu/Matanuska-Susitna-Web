@@ -46,15 +46,18 @@ function hostOf(url: string): string | null {
  *    `parks.stage.matsu.gov` are parks too. This is how local dev and stage
  *    work: stage reads the production CMS, so its `baseUrl`s are production
  *    addresses.
- * 3. Anything else is the main site. Only domains we add in Amplify and DNS
- *    reach the app, so this covers stage, localhost and Amplify's own
- *    domain.
+ * 3. The host is where the main site itself runs: stage or localhost.
+ * 4. Any other subdomain of those is unknown, and returns `null`. The DNS
+ *    wildcards send every subdomain here, so this is a mistyped address or a
+ *    site that is still a draft. Showing the main site there would put a
+ *    copy of it on every possible address.
+ * 5. Anything else is the main site, like Amplify's own domain.
  */
 function hostSite(
   sites: SiteSummary[],
   primary: SiteSummary,
   host: string,
-): SiteSummary {
+): SiteSummary | null {
   const domainSites = sites.filter((s) => !s.pathPrefix);
 
   const exact = domainSites.find(
@@ -70,14 +73,21 @@ function hostSite(
     return host.startsWith(`${subdomain}.`) || host === subdomain;
   });
 
-  return bySubdomain ?? primary;
+  if (bySubdomain) return bySubdomain;
+
+  const mainHosts = [primaryHost, `stage.${primaryHost}`, 'localhost'];
+  if (mainHosts.includes(host)) return primary;
+
+  const isUnknownSubdomain = mainHosts.some((h) => host.endsWith(`.${h}`));
+  return isUnknownSubdomain ? null : primary;
 }
 
 /**
  * Works out which site a request is for, from its host and path. Sites come
  * from `listSites()`. A site with a `pathPrefix` (like `planning` for
  * `matsu.gov/planning`) matches when the path starts with that prefix on
- * the site's host. Returns `null` only when there is no main site.
+ * the site's host. Returns `null` when the host is a subdomain no live site
+ * uses, or when there is no main site.
  */
 export function resolveSite(
   sites: SiteSummary[],
@@ -88,6 +98,8 @@ export function resolveSite(
   if (!primary) return null;
 
   const domain = hostSite(sites, primary, normalizeHost(host ?? ''));
+  if (!domain) return null;
+
   const domainHost = normalizeHost(domain.host);
 
   for (const site of sites) {

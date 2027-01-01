@@ -41,7 +41,7 @@ export function canonicalAlternates(page: { canonicalUrl: string | null }) {
 /**
  * Finds the site for a host, for routes outside `app/[site]` that don't go
  * through the proxy's rewrite, like the sitemap and API routes. Pass the
- * request's `Host` header.
+ * request's `Host` header. Returns `null` for a subdomain no live site uses.
  */
 export async function findSiteForHost(
   host: string | null,
